@@ -87,7 +87,4 @@ add({id:'fracorder',g:'g6',ref:'g6-6-0',title:'分數四則：1/2 ＋ 1/2 × 4',
  {say:'1/2 × 4 是 4 個半圓，兩個半圓拼成一個整圓，所以是 2 個整圓。',draw:t=>[0,1].map(k=>`<path d="M0 -36A36 36 0 0 1 0 36Z" transform="translate(${150+k*110+L(30,0,t)} 110)" fill="${Y}" stroke="${INK}" stroke-width="1.5"/><path d="M0 -36A36 36 0 0 0 0 36Z" transform="translate(${150+k*110-L(30,0,t)} 110)" fill="${P}" stroke="${INK}" stroke-width="1.5"/>`).join('')+T(200,190,'1/2 × 4 ＝ 2',20,RED,'middle',t)},
  {say:'再加前面的 1/2：1/2 ＋ 2 ＝ 2 又 1/2。如果先算 1/2 ＋ 1/2 再乘 4，就變成 4，算錯了。',draw:t=>good(200,80,'1/2 ＋ 1/2 × 4',1,22)+good(200,125,'＝ 1/2 ＋ 2 ＝ 2 又 1/2',t,22)+bad(200,175,'（1/2 ＋ 1/2）× 4 ＝ 4',t,17)}]});
 
-/* 依年級、單元排序 */
-const GO={g3:0,g4:1,g5:2,g6:3,all:4},key=l=>{const[g,u,i]=l.ref.split('-');return[GO[g]??9,+u,+i]};
-window.LESSONS.sort((a,b)=>{const A=key(a),B2=key(b);return A[0]-B2[0]||A[1]-B2[1]||A[2]-B2[2]});
 }
