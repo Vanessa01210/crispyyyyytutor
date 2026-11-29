@@ -271,6 +271,16 @@ footer a{margin:0 8px}
 .trials{font-size:15px;color:var(--pink-dark);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .trials a{color:var(--pink-dark);background:var(--pink-soft);border-radius:99px;padding:0 10px;text-decoration:none;font-size:14px}
 .trial-note a{color:var(--pink-dark)}
+.paper-price{display:block;font-size:17px;color:var(--muted)}
+.ship-note{font-size:14px;margin:-4px 0 0}
+.fmt{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
+.fmt label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.fmt input{accent-color:var(--pink-dark);width:auto}
+.ship-box{background:var(--card);border:2px dashed var(--honey);border-radius:16px;padding:12px 14px 2px;margin-bottom:14px}
+.ship-box b{font-weight:400;color:var(--pink-dark);display:block;margin-bottom:6px}
+.hint-s{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.hint-s a{color:var(--pink-dark)}
+.sub-row{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);padding-top:8px}
 /* ---------- cart & modal ---------- */
 .cart-fab{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--pink);color:#fff;border:2px solid var(--pink-dark);border-radius:99px;padding:12px 20px;font-size:17px;box-shadow:3px 4px 0 var(--pink-dark);cursor:pointer;display:none}
 .cart-fab.show{display:flex;gap:8px;align-items:center}
@@ -596,10 +606,17 @@ function renderRes(){
 }
 
 /* ---------- 商品與購物車 ---------- */
+// 購物車代碼：電子檔 = 選項代碼（例 math-3a）；紙本 = 代碼加上 -paper（例 math-3a-paper）
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("susu-cart") || "[]"); } catch(e) {}
 const saveCart = () => { try { localStorage.setItem("susu-cart", JSON.stringify(cart)); } catch(e) {} updateFab(); };
-const findOption = code => { for (const p of PRODUCTS) for (const o of p.options) if (o.code === code) return {p, o}; };
+const findOption = code => {
+  const paper = /-paper$/.test(code), base = code.replace(/-paper$/, "");
+  for (const p of PRODUCTS) for (const o of p.options) if (o.code === base)
+    return { p, o, paper, price: paper ? (o.paperPrice || p.paperPrice) : o.price, fmt: paper ? "紙本" : (p.paperPrice ? "電子檔" : "") };
+};
+const SHIP_FEE = (SITE.shipping && SITE.shipping.fee) || 0;
+const hasPaper = () => cart.some(c => /-paper$/.test(c));
 function priceText(p){
   const ps = p.options.filter(o => !o.hidden).map(o => o.price), lo = Math.min(...ps), hi = Math.max(...ps);
   return lo === hi ? `NT$ ${lo}` : `NT$ ${lo}～${hi}`;
@@ -611,52 +628,68 @@ function renderShop(){
       <div class="meta"><span class="pill s">${p.tag}</span></div>
       <h3 style="margin:0">${p.name}</h3>
       <p>${p.desc}</p>
-      <div class="price" id="price-${p.id}">${priceText(p)}</div>
+      <div class="price" id="price-${p.id}">${p.paperPrice ? `電子檔 NT$ ${p.options[0].price}<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : priceText(p)}</div>
+      ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
       ${p.preview ? `<a class="trial" target="_blank" rel="noopener" href="${viewUrl(p.preview)}">📖 免費試閱</a>` : ""}
       ${p.options.some(o => o.preview && !o.hidden) ? `<div class="trials">📖 免費試閱：${p.options.filter(o => o.preview && !o.hidden).map(o => `<a target="_blank" rel="noopener" href="${viewUrl(o.preview)}">${o.short || o.label}</a>`).join("")}</div>` : ""}
       <div class="spacer"></div>
       <select id="sel-${p.id}" onchange="showPrice('${p.id}')">
         <option value="">請選擇${p.options.length > 2 ? "年級／版本" : "適用年級"}</option>
-        ${p.options.filter(o => !o.hidden).map(o => `<option value="${o.code}">${o.label}（$${o.price}）</option>`).join("")}
+        ${p.options.filter(o => !o.hidden).map(o => `<option value="${o.code}">${o.label}${p.paperPrice ? "" : `（$${o.price}）`}</option>`).join("")}
       </select>
+      ${p.paperPrice ? `<div class="fmt" id="fmt-${p.id}">
+        <label><input type="radio" name="fmt-${p.id}" value="digital" checked onchange="showPrice('${p.id}')"> 電子檔 PDF</label>
+        <label><input type="radio" name="fmt-${p.id}" value="paper" onchange="showPrice('${p.id}')"> 紙本（7-11 店到店）</label>
+      </div>` : ""}
       <button class="btn btn-primary" onclick="addToCart('${p.id}')">加入購物車</button>
     </div>`).join("");
 }
+const isPaperSel = id => { const r = document.querySelector(`input[name="fmt-${id}"]:checked`); return !!r && r.value === "paper"; };
 function showPrice(id){
   const p = PRODUCTS.find(x => x.id === id), o = p.options.find(x => x.code === document.getElementById("sel-"+id).value);
+  if (p.paperPrice) {
+    if (!o) return;
+    document.getElementById("price-"+id).innerHTML = isPaperSel(id) ? `紙本 NT$ ${o.paperPrice || p.paperPrice}<span class="paper-price">＋運費 ${SHIP_FEE}</span>` : `電子檔 NT$ ${o.price}`;
+    return;
+  }
   document.getElementById("price-"+id).textContent = o ? `NT$ ${o.price}` : priceText(p);
 }
 function addToCart(id){
   const sel = document.getElementById("sel-"+id);
   if (!sel.value) { toast("請先選擇品項"); sel.focus(); return; }
-  if (cart.includes(sel.value)) { toast("這個品項已在購物車裡"); return; }
-  cart.push(sel.value); saveCart(); toast("已加入購物車");
+  const code = sel.value + (isPaperSel(id) ? "-paper" : "");
+  if (cart.includes(code)) { toast("這個品項已在購物車裡"); return; }
+  cart.push(code); saveCart(); toast("已加入購物車");
 }
 function updateFab(){
   document.getElementById("cartCount").textContent = cart.length;
   document.getElementById("cartFab").classList.toggle("show", cart.length > 0);
 }
-const total = () => cart.reduce((s,c) => s + (findOption(c)?.o.price || 0), 0);
+const subtotal = () => cart.reduce((s,c) => s + (findOption(c)?.price || 0), 0);
+const shipFee = () => hasPaper() ? SHIP_FEE : 0;
+const total = () => subtotal() + shipFee();
+const sumRows = () => `${hasPaper() ? `<div class="sub-row"><span>商品小計</span><span>NT$ ${subtotal()}</span></div><div class="sub-row"><span>7-11 店到店運費</span><span>NT$ ${shipFee()}</span></div>` : ""}<div class="total"><span>合計</span><span>NT$ ${total()}</span></div>`;
 
 /* ---------- 結帳流程 ---------- */
-let step = 1, form = {name:"", email:"", last5:"", paidDate:"", note:""}, lastOrderId = "";
+let step = 1, form = {name:"", email:"", last5:"", paidDate:"", note:"", shipName:"", shipPhone:"", shipStore:""}, lastOrderId = "", lastHadPaper = false;
 function openCheckout(){ document.getElementById("toast").classList.remove("show"); step = 1; renderModal(); document.getElementById("overlay").classList.add("open"); document.body.style.overflow="hidden"; }
 function closeCheckout(){ document.getElementById("overlay").classList.remove("open"); document.body.style.overflow=""; }
 const stepsBar = () => `<div class="steps">${[1,2,3].map(i => `<span class="${i<=step?'on':''}"></span>`).join("")}</div>`;
 const head = t => `<div class="modal-head"><h3>${t}</h3><button class="x" onclick="closeCheckout()" aria-label="關閉">×</button></div>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function renderModal(){
   const m = document.getElementById("modal"), b = SITE.bank;
   if (step === 1) {
     m.innerHTML = head("確認品項") + stepsBar() + (cart.length ? cart.map(c => {
-      const {p,o} = findOption(c) || {};
-      return p ? `<div class="line-item"><div>${p.name}<small>${o.label}</small></div><div>$${o.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
-    }).join("") + `<div class="total"><span>合計</span><span>NT$ ${total()}</span></div>
+      const it = findOption(c);
+      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>$${it.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
+    }).join("") + sumRows() + `
       <div class="modal-actions"><button class="btn btn-ghost" onclick="closeCheckout()">繼續選購</button><button class="btn btn-primary" onclick="step=2;renderModal()">下一步：匯款</button></div>`
       : `<div class="empty">購物車是空的</div>`);
   }
   if (step === 2) {
     m.innerHTML = head("匯款資訊") + stepsBar() + `
-      <p style="margin:0 0 10px">請匯款 <span style="color:var(--pink-dark);font-size:24px">NT$ ${total()}</span> 至以下帳戶：</p>
+      <p style="margin:0 0 10px">請匯款 <span style="color:var(--pink-dark);font-size:24px">NT$ ${total()}</span> 至以下帳戶：${hasPaper() ? `<br><small style="color:var(--muted)">（含 7-11 店到店運費 NT$ ${shipFee()}）</small>` : ""}</p>
       <div class="bank"><dl>
         <dt>銀行</dt><dd>${b.bankName}</dd><dt>銀行代碼</dt><dd>${b.bankCode}<button class="copy" onclick="copyText('${b.bankCode}','已複製銀行代碼')">複製</button></dd><dt>分行</dt><dd>${b.branch}</dd>
         <dt>帳號</dt><dd>${b.account}<button class="copy" onclick="copyText('${b.account.replace(/\D/g,"")}')">複製</button></dd>
@@ -667,14 +700,21 @@ function renderModal(){
   }
   if (step === 3) {
     const demo = !SITE.ORDER_API_URL ? `<div class="demo">示範模式：尚未連接 Google 試算表，訂單不會真的送出。</div>` : "";
+    const paper = hasPaper();
     m.innerHTML = head("填寫購買資料") + stepsBar() + demo + `
       <form id="orderForm" novalidate>
-        <div class="field"><label>購買人姓名</label><input name="name" value="${form.name}" autocomplete="name"><div class="err">請填寫姓名</div></div>
-        <div class="field"><label>Email（檔案會寄到這裡）</label><input name="email" type="email" value="${form.email}" autocomplete="email" inputmode="email"><div class="err">請填寫正確的 Email</div></div>
-        <div class="field"><label>匯款帳號末五碼</label><input name="last5" value="${form.last5}" inputmode="numeric" maxlength="5"><div class="err">請填寫 5 位數字</div></div>
-        <div class="field"><label>匯款日期</label><input name="paidDate" type="date" value="${form.paidDate}"><div class="err">請選擇匯款日期</div></div>
-        <div class="field"><label>備註（選填）</label><textarea name="note" rows="2">${form.note}</textarea></div>
-        <div class="total" style="padding-top:0"><span>合計</span><span>NT$ ${total()}</span></div>
+        <div class="field"><label>訂購人姓名</label><input name="name" value="${esc(form.name)}" autocomplete="name"><div class="err">請填寫姓名</div></div>
+        <div class="field"><label>Email（${paper ? "訂單通知" : "檔案"}會寄到這裡）</label><input name="email" type="email" value="${esc(form.email)}" autocomplete="email" inputmode="email"><div class="err">請填寫正確的 Email</div></div>
+        <div class="field"><label>匯款帳號末五碼</label><input name="last5" value="${esc(form.last5)}" inputmode="numeric" maxlength="5"><div class="err">請填寫 5 位數字</div></div>
+        <div class="field"><label>匯款日期</label><input name="paidDate" type="date" value="${esc(form.paidDate)}"><div class="err">請選擇匯款日期</div></div>
+        ${paper ? `<div class="ship-box"><b>紙本寄送資料（7-11 店到店）</b>
+          <div class="field"><label>取件人姓名（空白＝同訂購人）</label><input name="shipName" value="${esc(form.shipName)}" autocomplete="name"><div class="err">請填寫取件人姓名</div></div>
+          <div class="field"><label>取件人手機</label><input name="shipPhone" value="${esc(form.shipPhone)}" inputmode="tel" maxlength="10" placeholder="09xxxxxxxx" autocomplete="tel"><div class="err">請填寫 09 開頭的 10 碼手機號碼</div></div>
+          <div class="field"><label>7-11 門市名稱</label><input name="shipStore" value="${esc(form.shipStore)}" placeholder="例：高師大門市"><div class="err">請填寫取件門市</div>
+            <small class="hint-s">不確定門市名稱？可到 <a href="https://emap.pcsc.com.tw/" target="_blank" rel="noopener">7-11 門市查詢</a></small></div>
+        </div>` : ""}
+        <div class="field"><label>備註（選填）</label><textarea name="note" rows="2">${esc(form.note)}</textarea></div>
+        ${sumRows()}
         <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="step=2;renderModal()">上一步</button><button class="btn btn-primary" id="submitBtn">送出訂單</button></div>
       </form>`;
     document.getElementById("orderForm").addEventListener("submit", submitOrder);
@@ -683,7 +723,7 @@ function renderModal(){
     m.innerHTML = head("訂單已送出") + `
       <div class="success"><svg width="56" height="56"><use href="#i-heart"/></svg>
         <p>謝謝你的購買！你的訂單編號是</p><div class="order-id">${lastOrderId}</div>
-        <p class="notice">確認入帳後，檔案會在 1～2 天內寄到<br>${form.email}<br>沒收到的話請檢查垃圾郵件匣，或私訊 IG ${SITE.contact.handle}。</p>
+        <p class="notice">確認入帳後，${lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br>沒收到的話請檢查垃圾郵件匣，或私訊 IG ${SITE.contact.handle}。</p>
         <button class="btn btn-primary" style="margin-top:16px" onclick="closeCheckout()">完成</button></div>`;
   }
 }
@@ -692,18 +732,23 @@ async function submitOrder(e){
   e.preventDefault();
   const f = e.target, fd = Object.fromEntries(new FormData(f));
   Object.assign(form, fd);
+  const paper = hasPaper();
   const checks = { name: fd.name.trim().length > 0, email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fd.email.trim()), last5: /^\d{5}$/.test(fd.last5.trim()), paidDate: !!fd.paidDate };
+  if (paper) { fd.shipName = fd.shipName.trim() || fd.name.trim(); }
+  if (paper) Object.assign(checks, { shipName: fd.shipName.length > 0, shipPhone: /^09\d{8}$/.test(fd.shipPhone.trim()), shipStore: fd.shipStore.trim().length > 0 });
   let ok = true;
   for (const k in checks) { const err = f[k].parentElement.querySelector(".err"); err.style.display = checks[k] ? "none" : "block"; if (!checks[k]) ok = false; }
   if (!ok) return;
   const d = new Date(), pad = n => String(n).padStart(2,"0");
   lastOrderId = `SU${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
   const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: fd.note.trim(),
-    items: cart.map(c => { const {p,o} = findOption(c); return {code:c, name:`${p.name}｜${o.label}`, price:o.price}; }), total: total() };
+    items: cart.map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}`, price:it.price, paper: it.paper}; }),
+    shippingFee: shipFee(), total: total(),
+    shipping: paper ? { method: "7-11 店到店", name: fd.shipName.trim(), phone: fd.shipPhone.trim(), store: fd.shipStore.trim() } : null };
   const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = "送出中…";
   try {
     if (SITE.ORDER_API_URL) await fetch(SITE.ORDER_API_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) });
-    cart = []; saveCart(); step = 4; renderModal();
+    lastHadPaper = paper; cart = []; saveCart(); step = 4; renderModal();
   } catch(err) { btn.disabled = false; btn.textContent = "送出訂單"; toast("送出失敗，請稍後再試或私訊 IG"); }
 }
 

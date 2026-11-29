@@ -18,6 +18,9 @@ const SITE = {
     note: "匯款後請填寫下方表單，確認入帳後 1～2 天內寄出檔案至您的 Email。",
   },
 
+  // 紙本寄送設定
+  shipping: { method: "7-11 店到店", fee: 60 },
+
   contact: {
     instagram: "https://www.instagram.com/crispyyyyy0121/",
     threads: "https://www.threads.net/@crispyyyyy0121",
@@ -244,6 +247,7 @@ const PRODUCTS = [
     id: "math",
     name: "《加點心　酥學點心鋪》",
     tag: "數學自編講義・三～六年級・第二版",
+    paperPrice: 180,   // 紙本價格（有填就會出現「電子檔／紙本」選項）
     desc: "加點心、減壓力、乘信心、除煩惱。依課綱整理的數學複習講義，重點觀念、例題與練習題，讓孩子考前複習有方向。",
     options: [
       { label: "三年級上學期", code: "math-3a", price: 150, short: "三上", preview: "1_5Ku41pqjLFLK5-t9FHDOC-LG50G9Z5_" },
@@ -270,15 +274,22 @@ const PRODUCTS = [
   {
     id: "review",
     name: "國語、社會考前複習包",
-    tag: "三～六年級・分版本",
+    tag: "二～六年級・分版本",
     desc: "段考前的重點整理與練習，依年級與教科書版本選購。",
     options: [
-      { label: "上學期第一次期中｜三年級 國語（南一）", code: "review-3-ch-n", price: 89 },
-      { label: "上學期第一次期中｜四年級 國語（南一）", code: "review-4-ch-n", price: 89 },
-      { label: "上學期第一次期中｜五年級 國語（康軒）", code: "review-5-ch-k", price: 89 },
-      { label: "上學期第一次期中｜五年級 社會（康軒）", code: "review-5-so-k", price: 89 },
-      { label: "上學期第一次期中｜六年級 國語（康軒）", code: "review-6-ch-k", price: 89 },
-      { label: "上學期第一次期中｜六年級 社會（康軒）", code: "review-6-so-k", price: 89 },
+      { label: "上學期期中考｜三年級 國語（南一）", code: "review-3-ch-n", price: 99 },
+      { label: "上學期期中考｜四年級 國語（南一）", code: "review-4-ch-n", price: 99 },
+      { label: "上學期期中考｜五年級 國語（康軒）", code: "review-5-ch-k", price: 99 },
+      { label: "上學期期中考｜五年級 社會（康軒）", code: "review-5-so-k", price: 99 },
+      { label: "上學期期中考｜六年級 國語（康軒）", code: "review-6-ch-k", price: 99 },
+      { label: "上學期期中考｜六年級 社會（康軒）", code: "review-6-so-k", price: 99 },
+      { label: "上學期期末考｜二年級 國語（康軒）", code: "mid2-2-ch-k", price: 99 },
+      { label: "上學期期末考｜三年級 國語（南一）", code: "mid2-3-ch-n", price: 99 },
+      { label: "上學期期末考｜四年級 國語（南一）", code: "mid2-4-ch-n", price: 99 },
+      { label: "上學期期末考｜五年級 國語（康軒）", code: "mid2-5-ch-k", price: 99 },
+      { label: "上學期期末考｜五年級 社會（康軒）", code: "mid2-5-so-k", price: 99 },
+      { label: "上學期期末考｜六年級 社會（康軒）", code: "mid2-6-so-k", price: 99 },
+      { label: "上學期期末考｜六年級 國語（康軒）", code: "final-6-ch-k", price: 99 },
     ],
   },
 ];
