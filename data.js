@@ -286,6 +286,7 @@ const PRODUCTS = [
     name: "國語、社會考前複習包",
     tag: "二～六年級・分版本",
     desc: "段考前的重點整理與練習，依年級與教科書版本選購。",
+    previews: [["國語範例", "trials/review-chinese-trial.pdf"], ["社會範例", "trials/review-social-trial.pdf"]],   // 試閱版（看格式用）
     options: [
       { label: "上學期期中考｜三年級 國語（南一）", code: "review-3-ch-n", price: 99 },
       { label: "上學期期中考｜四年級 國語（南一）", code: "review-4-ch-n", price: 99 },

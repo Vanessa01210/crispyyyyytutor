@@ -551,7 +551,7 @@ document.querySelectorAll("h2.ul, h1.ul2").forEach(h => h.appendChild(document.g
 
 /* ---------- 免費資源 ---------- */
 const dlUrl = id => `https://drive.google.com/uc?export=download&id=${id}`;
-const viewUrl = id => `https://drive.google.com/file/d/${id}/view`;
+const viewUrl = id => /[\/.]/.test(id) ? id : `https://drive.google.com/file/d/${id}/view`;   // 雲端 ID，或網站內的檔案路徑（例 trials/xxx.pdf）
 const CN = ["","一","二","三","四","五","六"];
 const GRADES = [[2,"二年級"],[3,"三年級"],[4,"四年級"],[5,"五年級"],[6,"六年級"],["tool","不分年級"]];
 const SUBJECT_ORDER = ["國語","數學","社會","自然","英語","學習工具"];
@@ -631,6 +631,7 @@ function renderShop(){
       <div class="price" id="price-${p.id}">${p.paperPrice ? `電子檔 NT$ ${p.options[0].price}<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : priceText(p)}</div>
       ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
       ${p.preview ? `<a class="trial" target="_blank" rel="noopener" href="${viewUrl(p.preview)}">📖 免費試閱</a>` : ""}
+      ${p.previews ? `<div class="trials">📖 免費試閱：${p.previews.map(([t,id]) => `<a target="_blank" rel="noopener" href="${viewUrl(id)}">${t}</a>`).join("")}</div>` : ""}
       ${p.options.some(o => o.preview && !o.hidden) ? `<div class="trials">📖 免費試閱：${p.options.filter(o => o.preview && !o.hidden).map(o => `<a target="_blank" rel="noopener" href="${viewUrl(o.preview)}">${o.short || o.label}</a>`).join("")}</div>` : ""}
       <div class="spacer"></div>
       <select id="sel-${p.id}" onchange="showPrice('${p.id}')">
