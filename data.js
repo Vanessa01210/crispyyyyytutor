@@ -179,6 +179,8 @@ const RESOURCES = [
   { grade: 5, sem: "上", subject: "社會", type: "簡報", version: "康軒", title: "五上社會單元複習", files: [
     ["第一單元", "1EgBbXK_LZc3HAaAyWzUen1riuOju6F-J"],
     ["第二單元", "16vIt7HBE_uBwVDH5NN1gemM-sYgTBypC"],
+    ["第三單元", "1Dp9tOIp61f_JiehIdvIHiQC_w8LuCKhw"],
+    ["第四單元", "1gb7VPzxNvcQWqJmo06N_Jt-xY6i1Ocpo"],
   ]},
 
   // ===== 六年級 =====
@@ -196,6 +198,8 @@ const RESOURCES = [
     ["1-3", "1mEGErFhC7k4P8mU0RBccrCdm6GmDzvMs"],
     ["2-1", "1cfNUODar9kaLFkUjHoERM4Cl3skXpV__"],
     ["2-2", "13F25MPIPdhe_z_fr-mYaXRmY-dlznmrV"],
+    ["第三單元", "1J6lZkfiFJTsnB6L8PjG5CrWtNHEFo05S"],
+    ["第四單元", "1uodUuYw94yL_B7r7LQJ5GIfeEH09eoJ4"],
   ]},
   { grade: 6, sem: "上", subject: "數學", type: "練習卷", title: "六上數學第一次期中練習題", files: [
     ["練習題", "1SbSxL1MSrhvZHIbGaMYiyC-mjcEZmZ9J"],
