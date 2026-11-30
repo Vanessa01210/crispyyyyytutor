@@ -191,6 +191,12 @@ const RESOURCES = [
     ["第 4 課　臺灣美食詩選", "1IqFysODW2RXZMfFYWi9LEmCKXt2ESc3X"],
     ["第 5 課　最好的味覺禮物", "1E18miP_zwzTECSQRPLEUVuPcRj180LoJ"],
     ["第 6 課　珍珠奶茶", "1IoATV8iP6kbqc5K7Q4CmgIOcdGAlkvbM"],
+    ["第 7 課　大小剛好的鞋子", "1U-cRWMw2dJLj1YkeAIZXwiIlm-xysP_j"],
+    ["第 8 課　狐假虎威", "1wDYMw-ovWHn6ib0GUkBQ8L1hIMTmseIv"],
+    ["第 9 課　空城計", "1mGqNZRvilUIeYCUO_65kYEK_Cvnada0H"],
+    ["第 10 課　耶誕節", "1a4ysQXEilC_PtBadCoaGdrZWlcQq7FB-"],
+    ["第 11 課　下午茶風波", "1xqErHgG3yuIMhvT39acmvky5_5DNRNw-"],
+    ["第 12 課　橘子", "1Fx_bq-U8FBq-gJ-athQy_uMcZJemI0GR"],
   ]},
   { grade: 6, sem: "上", subject: "社會", type: "複習簡報", version: "康軒", title: "六上社會複習簡報", files: [
     ["1-1", "1wj4WSKIR33Dd8r1g08vtfK2Xjx6ccd2m"],
