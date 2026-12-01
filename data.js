@@ -18,6 +18,10 @@ const SITE = {
     note: "匯款後請填寫下方表單，確認入帳後 1～2 天內寄出檔案至您的 Email。",
   },
 
+  // 優惠活動（台灣日期，含頭尾兩天）。活動結束後自動恢復原價；不辦活動時可整段刪除
+  // 有優惠的品項在商品或選項上加 sale: 優惠價（紙本不適用）
+  promo: { name: "早鳥優惠", start: "2026-12-01", end: "2026-12-30" },
+
   // 紙本寄送設定
   shipping: { method: "7-11 店到店", fee: 60 },
 
@@ -261,13 +265,13 @@ const PRODUCTS = [
     desc: "加點心、減壓力、乘信心、除煩惱。依課綱整理的數學複習講義，重點觀念、例題與練習題，讓孩子考前複習有方向。",
     options: [
       { label: "三年級上學期", code: "math-3a", price: 150, short: "三上", preview: "1_5Ku41pqjLFLK5-t9FHDOC-LG50G9Z5_" },
-      { label: "三年級下學期", code: "math-3b", price: 150, short: "三下", preview: "1R05LTmw8IJ3V_QwXdU_8JJCerwCFK3sX" },
+      { label: "三年級下學期", code: "math-3b", price: 150, sale: 110, short: "三下", preview: "1R05LTmw8IJ3V_QwXdU_8JJCerwCFK3sX" },
       { label: "四年級上學期", code: "math-4a", price: 150, short: "四上", preview: "1ku6F8mZiKa6l1L6R2uScJVYG0RZNzU6i" },
-      { label: "四年級下學期", code: "math-4b", price: 150, short: "四下", preview: "1k8yyzGPRId8HkCpJLi7FaW02IqjLwwUd" },
+      { label: "四年級下學期", code: "math-4b", price: 150, sale: 110, short: "四下", preview: "1k8yyzGPRId8HkCpJLi7FaW02IqjLwwUd" },
       { label: "五年級上學期", code: "math-5a", price: 150, short: "五上", preview: "1Cmw13a9vnlQdxuEIk1LqrwT6nL4v6pob" },
-      { label: "五年級下學期", code: "math-5b", price: 150, short: "五下", preview: "1kr7XxwsIUo1oB0qfXMdflkthy7WR2GDA" },
+      { label: "五年級下學期", code: "math-5b", price: 150, sale: 110, short: "五下", preview: "1kr7XxwsIUo1oB0qfXMdflkthy7WR2GDA" },
       { label: "六年級上學期", code: "math-6a", price: 150, short: "六上", preview: "1YNhvYY3MqsZGampuMHGww-XiGtbEB6A8" },
-      { label: "六年級下學期", code: "math-6b", price: 150, short: "六下", preview: "11ejop4rqEDuTh--BJ-vy0GNKkXVezfu6" },
+      { label: "六年級下學期", code: "math-6b", price: 150, sale: 110, short: "六下", preview: "11ejop4rqEDuTh--BJ-vy0GNKkXVezfu6" },
     ],
   },
   {
@@ -287,6 +291,7 @@ const PRODUCTS = [
     tag: "二～六年級・分版本",
     desc: "段考前的重點整理與練習，依年級與教科書版本選購。",
     previews: [["國語範例", "trials/review-chinese-trial.pdf"], ["社會範例", "trials/review-social-trial.pdf"]],   // 試閱版（看格式用）
+    sale: 79,   // 早鳥優惠價（SITE.promo 期間內，所有選項適用）
     options: [
       { label: "上學期期中考｜三年級 國語（南一）", code: "review-3-ch-n", price: 99 },
       { label: "上學期期中考｜四年級 國語（南一）", code: "review-4-ch-n", price: 99 },

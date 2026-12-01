@@ -271,6 +271,10 @@ footer a{margin:0 8px}
 .trials{font-size:15px;color:var(--pink-dark);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .trials a{color:var(--pink-dark);background:var(--pink-soft);border-radius:99px;padding:0 10px;text-decoration:none;font-size:14px}
 .trial-note a{color:var(--pink-dark)}
+.pill.promo{background:#fde2d8;color:var(--pink-dark)}
+.orig{display:inline-block;margin-left:8px;font-size:16px;color:var(--muted)}
+.orig-s{color:var(--muted);font-size:14px}
+.sale-note{color:var(--pink-dark)!important}
 .paper-price{display:block;font-size:17px;color:var(--muted)}
 .ship-note{font-size:14px;margin:-4px 0 0}
 .fmt{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
@@ -610,25 +614,34 @@ function renderRes(){
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("susu-cart") || "[]"); } catch(e) {}
 const saveCart = () => { try { localStorage.setItem("susu-cart", JSON.stringify(cart)); } catch(e) {} updateFab(); };
+// 優惠活動：SITE.promo 期間內（台灣日期），電子檔有 sale 價格的品項自動用優惠價
+const todayTW = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+const promoOn = () => { const pr = SITE.promo; if (!pr) return false; const t = todayTW(); return t >= pr.start && t <= pr.end; };
+const saleOf = (p, o) => promoOn() ? (o.sale ?? p.sale ?? null) : null;
+const dPrice = (p, o) => saleOf(p, o) ?? o.price;
+const promoTag = () => { const pr = SITE.promo; const md = d => d.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/"); return `${pr.name}・${md(pr.start)}～${md(pr.end)}`; };
 const findOption = code => {
   const paper = /-paper$/.test(code), base = code.replace(/-paper$/, "");
-  for (const p of PRODUCTS) for (const o of p.options) if (o.code === base)
-    return { p, o, paper, price: paper ? (o.paperPrice || p.paperPrice) : o.price, fmt: paper ? "紙本" : (p.paperPrice ? "電子檔" : "") };
+  for (const p of PRODUCTS) for (const o of p.options) if (o.code === base) {
+    const sale = paper ? null : saleOf(p, o);
+    return { p, o, paper, sale, orig: o.price, price: paper ? (o.paperPrice || p.paperPrice) : (sale ?? o.price), fmt: paper ? "紙本" : (p.paperPrice ? "電子檔" : "") };
+  }
 };
 const SHIP_FEE = (SITE.shipping && SITE.shipping.fee) || 0;
 const hasPaper = () => cart.some(c => /-paper$/.test(c));
 function priceText(p){
-  const ps = p.options.filter(o => !o.hidden).map(o => o.price), lo = Math.min(...ps), hi = Math.max(...ps);
-  return lo === hi ? `NT$ ${lo}` : `NT$ ${lo}～${hi}`;
+  const vis = p.options.filter(o => !o.hidden), ps = vis.map(o => dPrice(p, o)), lo = Math.min(...ps), hi = Math.max(...ps);
+  const allSale = vis.every(o => saleOf(p, o) != null), orig = Math.max(...vis.map(o => o.price));
+  return (lo === hi ? `NT$ ${lo}` : `NT$ ${lo}～${hi}`) + (allSale && lo === hi ? `<s class="orig">原價 ${orig}</s>` : "");
 }
 function renderShop(){
   const tapes = ["", "sage", "honey"];
   document.getElementById("shopGrid").innerHTML = PRODUCTS.filter(p => !p.hidden).map((p,k) => `
     <div class="card product"><span class="tape ${tapes[k%3]}"></span>
-      <div class="meta"><span class="pill s">${p.tag}</span></div>
+      <div class="meta"><span class="pill s">${p.tag}</span>${p.options.some(o => !o.hidden && saleOf(p, o) != null) ? `<span class="pill promo">🎉 ${promoTag()}</span>` : ""}</div>
       <h3 style="margin:0">${p.name}</h3>
       <p>${p.desc}</p>
-      <div class="price" id="price-${p.id}">${p.paperPrice ? `電子檔 NT$ ${p.options[0].price}<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : priceText(p)}</div>
+      <div class="price" id="price-${p.id}">${p.paperPrice ? `電子檔 NT$ ${p.options[0].price}${p.options.some(o => !o.hidden && saleOf(p, o) != null) ? `<span class="paper-price sale-note">下學期電子檔早鳥價 NT$ ${Math.min(...p.options.filter(o => !o.hidden && saleOf(p, o) != null).map(o => saleOf(p, o)))}</span>` : ""}<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : priceText(p)}</div>
       ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
       ${p.preview ? `<a class="trial" target="_blank" rel="noopener" href="${viewUrl(p.preview)}">📖 免費試閱</a>` : ""}
       ${p.previews ? `<div class="trials">📖 免費試閱：${p.previews.map(([t,id]) => `<a target="_blank" rel="noopener" href="${viewUrl(id)}">${t}</a>`).join("")}</div>` : ""}
@@ -636,7 +649,7 @@ function renderShop(){
       <div class="spacer"></div>
       <select id="sel-${p.id}" onchange="showPrice('${p.id}')">
         <option value="">請選擇${p.options.length > 2 ? "年級／版本" : "適用年級"}</option>
-        ${p.options.filter(o => !o.hidden).map(o => `<option value="${o.code}">${o.label}${p.paperPrice ? "" : `（$${o.price}）`}</option>`).join("")}
+        ${p.options.filter(o => !o.hidden).map(o => `<option value="${o.code}">${o.label}${saleOf(p, o) != null ? `（早鳥 $${saleOf(p, o)}）` : (p.paperPrice ? "" : `（$${o.price}）`)}</option>`).join("")}
       </select>
       ${p.paperPrice ? `<div class="fmt" id="fmt-${p.id}">
         <label><input type="radio" name="fmt-${p.id}" value="digital" checked onchange="showPrice('${p.id}')"> 電子檔 PDF</label>
@@ -650,10 +663,10 @@ function showPrice(id){
   const p = PRODUCTS.find(x => x.id === id), o = p.options.find(x => x.code === document.getElementById("sel-"+id).value);
   if (p.paperPrice) {
     if (!o) return;
-    document.getElementById("price-"+id).innerHTML = isPaperSel(id) ? `紙本 NT$ ${o.paperPrice || p.paperPrice}<span class="paper-price">＋運費 ${SHIP_FEE}</span>` : `電子檔 NT$ ${o.price}`;
+    document.getElementById("price-"+id).innerHTML = isPaperSel(id) ? `紙本 NT$ ${o.paperPrice || p.paperPrice}<span class="paper-price">＋運費 ${SHIP_FEE}${saleOf(p, o) != null ? "（紙本無早鳥優惠）" : ""}</span>` : (saleOf(p, o) != null ? `電子檔 NT$ ${saleOf(p, o)}<s class="orig">原價 ${o.price}</s>` : `電子檔 NT$ ${o.price}`);
     return;
   }
-  document.getElementById("price-"+id).textContent = o ? `NT$ ${o.price}` : priceText(p);
+  document.getElementById("price-"+id).innerHTML = o ? (saleOf(p, o) != null ? `NT$ ${saleOf(p, o)}<s class="orig">原價 ${o.price}</s>` : `NT$ ${o.price}`) : priceText(p);
 }
 function addToCart(id){
   const sel = document.getElementById("sel-"+id);
@@ -683,7 +696,7 @@ function renderModal(){
   if (step === 1) {
     m.innerHTML = head("確認品項") + stepsBar() + (cart.length ? cart.map(c => {
       const it = findOption(c);
-      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>$${it.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
+      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
     }).join("") + sumRows() + `
       <div class="modal-actions"><button class="btn btn-ghost" onclick="closeCheckout()">繼續選購</button><button class="btn btn-primary" onclick="step=2;renderModal()">下一步：匯款</button></div>`
       : `<div class="empty">購物車是空的</div>`);
@@ -743,7 +756,7 @@ async function submitOrder(e){
   const d = new Date(), pad = n => String(n).padStart(2,"0");
   lastOrderId = `SU${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
   const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: fd.note.trim(),
-    items: cart.map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}`, price:it.price, paper: it.paper}; }),
+    items: cart.map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}${it.sale != null ? "（早鳥價）" : ""}`, price:it.price, paper: it.paper}; }),
     shippingFee: shipFee(), total: total(),
     shipping: paper ? { method: "7-11 店到店", name: fd.shipName.trim(), phone: fd.shipPhone.trim(), store: fd.shipStore.trim() } : null };
   const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = "送出中…";
