@@ -275,6 +275,15 @@ footer a{margin:0 8px}
 .orig{display:inline-block;margin-left:8px;font-size:16px;color:var(--muted)}
 .orig-s{color:var(--muted);font-size:14px}
 .sale-note{color:var(--pink-dark)!important}
+.picker{display:flex;flex-direction:column;gap:12px}
+.pk-t{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pk-t small{color:var(--pink-dark);font-size:14px;width:100%;padding-left:32px}
+.pk-n{width:24px;height:24px;border-radius:50%;background:var(--pink);color:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.pk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pk-chips .chip{font:inherit;font-size:16px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:44px}
+.pk-chips .chip.on{background:var(--pink);border-color:var(--pink-dark);color:#fff}
+.pk-done{background:var(--sage-soft);border-radius:14px;padding:10px 14px;font-size:16px}
+.pk-done b{font-weight:400;color:var(--sage-dark)}
 .paper-price{display:block;font-size:17px;color:var(--muted)}
 .ship-note{font-size:14px;margin:-4px 0 0}
 .fmt{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
@@ -634,7 +643,8 @@ function priceText(p){
   const allSale = vis.every(o => saleOf(p, o) != null), orig = Math.max(...vis.map(o => o.price));
   return (lo === hi ? `NT$ ${lo}` : `NT$ ${lo}～${hi}`) + (allSale && lo === hi ? `<s class="orig">原價 ${orig}</s>` : "");
 }
-function renderShop(){
+function renderShop(){ renderShopCards(); PRODUCTS.filter(p => p.steps && !p.hidden).forEach(p => renderPicker(p.id)); }
+function renderShopCards(){
   const tapes = ["", "sage", "honey"];
   document.getElementById("shopGrid").innerHTML = PRODUCTS.filter(p => !p.hidden).map((p,k) => `
     <div class="card product"><span class="tape ${tapes[k%3]}"></span>
@@ -647,7 +657,8 @@ function renderShop(){
       ${p.previews ? `<div class="trials">📖 免費試閱：${p.previews.map(([t,id]) => `<a target="_blank" rel="noopener" href="${viewUrl(id)}">${t}</a>`).join("")}</div>` : ""}
       ${p.options.some(o => o.preview && !o.hidden) ? `<div class="trials">📖 免費試閱：${p.options.filter(o => o.preview && !o.hidden).map(o => `<a target="_blank" rel="noopener" href="${viewUrl(o.preview)}">${o.short || o.label}</a>`).join("")}</div>` : ""}
       <div class="spacer"></div>
-      <select id="sel-${p.id}" onchange="showPrice('${p.id}')">
+      ${p.steps ? `<div class="picker" id="pk-${p.id}"></div>` : ""}
+      <select id="sel-${p.id}" onchange="showPrice('${p.id}')"${p.steps ? ' hidden' : ''}>
         <option value="">請選擇${p.options.length > 2 ? "年級／版本" : "適用年級"}</option>
         ${p.options.filter(o => !o.hidden).map(o => `<option value="${o.code}">${o.label}${saleOf(p, o) != null ? `（早鳥 $${saleOf(p, o)}）` : (p.paperPrice ? "" : `（$${o.price}）`)}</option>`).join("")}
       </select>
@@ -658,6 +669,26 @@ function renderShop(){
       <button class="btn btn-primary" onclick="addToCart('${p.id}')">加入購物車</button>
     </div>`).join("");
 }
+/* ---------- 分步驟選擇（商品有 steps 時）：選項名稱用「｜」或空白分段，一段一步 ---------- */
+const pick = {};
+const tokens = o => o.label.split(/｜|\s+/).filter(Boolean);
+function renderPicker(id){
+  const p = PRODUCTS.find(x => x.id === id), box = document.getElementById("pk-"+id); if (!box) return;
+  const opts = p.options.filter(o => !o.hidden), sel = pick[id] || (pick[id] = []);
+  let html = "", pool = opts;
+  p.steps.forEach((title, i) => {
+    if (i > sel.length) return;
+    const vals = [...new Set(pool.map(o => tokens(o)[i]))];
+    html += `<div class="pk-step"><div class="pk-t"><span class="pk-n">${i+1}</span>${title}${i === p.steps.length-1 && p.stepNote ? `<small>${p.stepNote}</small>` : ""}</div><div class="pk-chips">${vals.map(v =>
+      `<button type="button" class="chip${sel[i] === v ? " on" : ""}" onclick="choosePick('${id}',${i},'${v}')">${v}</button>`).join("")}</div></div>`;
+    if (sel[i] != null) pool = pool.filter(o => tokens(o)[i] === sel[i]);
+  });
+  const done = sel.length === p.steps.length && pool.length === 1 ? pool[0] : null;
+  document.getElementById("sel-"+id).value = done ? done.code : "";
+  if (done) html += `<div class="pk-done">✅ 你選的是：<b>${done.label}</b></div>`;
+  box.innerHTML = html; showPrice(id);
+}
+function choosePick(id, i, v){ const sel = pick[id]; sel.length = i; sel[i] = v; renderPicker(id); }
 const isPaperSel = id => { const r = document.querySelector(`input[name="fmt-${id}"]:checked`); return !!r && r.value === "paper"; };
 function showPrice(id){
   const p = PRODUCTS.find(x => x.id === id), o = p.options.find(x => x.code === document.getElementById("sel-"+id).value);
@@ -670,7 +701,7 @@ function showPrice(id){
 }
 function addToCart(id){
   const sel = document.getElementById("sel-"+id);
-  if (!sel.value) { toast("請先選擇品項"); sel.focus(); return; }
+  if (!sel.value) { toast(PRODUCTS.find(x => x.id === id).steps ? "請依序點選，選到最後一步" : "請先選擇品項"); sel.focus(); return; }
   const code = sel.value + (isPaperSel(id) ? "-paper" : "");
   if (cart.includes(code)) { toast("這個品項已在購物車裡"); return; }
   cart.push(code); saveCart(); toast("已加入購物車");
@@ -697,7 +728,7 @@ function renderModal(){
     m.innerHTML = head("確認品項") + stepsBar() + (cart.length ? cart.map(c => {
       const it = findOption(c);
       return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
-    }).join("") + sumRows() + `
+    }).join("") + (cart.some(c => findOption(c)?.p.steps) ? `<p class="notice" style="margin:10px 0 0">📌 請再確認<b>年級、考試範圍和版本</b>，跟孩子的課本一樣喔！</p>` : "") + sumRows() + `
       <div class="modal-actions"><button class="btn btn-ghost" onclick="closeCheckout()">繼續選購</button><button class="btn btn-primary" onclick="step=2;renderModal()">下一步：匯款</button></div>`
       : `<div class="empty">購物車是空的</div>`);
   }

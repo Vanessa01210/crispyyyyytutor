@@ -292,20 +292,22 @@ const PRODUCTS = [
     desc: "段考前的重點整理與練習，依年級與教科書版本選購。",
     previews: [["國語範例", "trials/review-chinese-trial.pdf"], ["社會範例", "trials/review-social-trial.pdf"]],   // 試閱版（看格式用）
     sale: 79,   // 早鳥優惠價（SITE.promo 期間內，所有選項適用）
+    steps: ["選考試範圍", "選年級", "選科目與版本"],   // 分步驟點選（依選項名稱的「｜」和空白分段）
+    stepNote: "請確認版本和孩子的課本一樣",
     options: [
+      { label: "上學期期末考｜二年級 國語（康軒）", code: "mid2-2-ch-k", price: 99 },
+      { label: "上學期期末考｜三年級 國語（南一）", code: "mid2-3-ch-n", price: 99 },
+      { label: "上學期期末考｜四年級 國語（南一）", code: "mid2-4-ch-n", price: 99 },
+      { label: "上學期期末考｜五年級 國語（康軒）", code: "mid2-5-ch-k", price: 99 },
+      { label: "上學期期末考｜五年級 社會（康軒）", code: "mid2-5-so-k", price: 99 },
+      { label: "上學期期末考｜六年級 國語（康軒）", code: "final-6-ch-k", price: 99 },
+      { label: "上學期期末考｜六年級 社會（康軒）", code: "mid2-6-so-k", price: 99 },
       { label: "上學期期中考｜三年級 國語（南一）", code: "review-3-ch-n", price: 99 },
       { label: "上學期期中考｜四年級 國語（南一）", code: "review-4-ch-n", price: 99 },
       { label: "上學期期中考｜五年級 國語（康軒）", code: "review-5-ch-k", price: 99 },
       { label: "上學期期中考｜五年級 社會（康軒）", code: "review-5-so-k", price: 99 },
       { label: "上學期期中考｜六年級 國語（康軒）", code: "review-6-ch-k", price: 99 },
       { label: "上學期期中考｜六年級 社會（康軒）", code: "review-6-so-k", price: 99 },
-      { label: "上學期期末考｜二年級 國語（康軒）", code: "mid2-2-ch-k", price: 99 },
-      { label: "上學期期末考｜三年級 國語（南一）", code: "mid2-3-ch-n", price: 99 },
-      { label: "上學期期末考｜四年級 國語（南一）", code: "mid2-4-ch-n", price: 99 },
-      { label: "上學期期末考｜五年級 國語（康軒）", code: "mid2-5-ch-k", price: 99 },
-      { label: "上學期期末考｜五年級 社會（康軒）", code: "mid2-5-so-k", price: 99 },
-      { label: "上學期期末考｜六年級 社會（康軒）", code: "mid2-6-so-k", price: 99 },
-      { label: "上學期期末考｜六年級 國語（康軒）", code: "final-6-ch-k", price: 99 },
     ],
   },
 ];
