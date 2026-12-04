@@ -283,6 +283,7 @@ footer a{margin:0 8px}
 .pk-chips .chip{font:inherit;font-size:16px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:44px}
 .pk-chips .chip.on{background:var(--pink);border-color:var(--pink-dark);color:#fff}
 .pk-done{background:var(--sage-soft);border-radius:14px;padding:10px 14px;font-size:16px}
+.pk-trial{display:block;margin-top:6px;color:var(--pink-dark);font-size:15px}
 .pk-done b{font-weight:400;color:var(--sage-dark)}
 .paper-price{display:block;font-size:17px;color:var(--muted)}
 .ship-note{font-size:14px;margin:-4px 0 0}
@@ -655,7 +656,7 @@ function renderShopCards(){
       ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
       ${p.preview ? `<a class="trial" target="_blank" rel="noopener" href="${viewUrl(p.preview)}">📖 免費試閱</a>` : ""}
       ${p.previews ? `<div class="trials">📖 免費試閱：${p.previews.map(([t,id]) => `<a target="_blank" rel="noopener" href="${viewUrl(id)}">${t}</a>`).join("")}</div>` : ""}
-      ${p.options.some(o => o.preview && !o.hidden) ? `<div class="trials">📖 免費試閱：${p.options.filter(o => o.preview && !o.hidden).map(o => `<a target="_blank" rel="noopener" href="${viewUrl(o.preview)}">${o.short || o.label}</a>`).join("")}</div>` : ""}
+      ${!p.steps && p.options.some(o => o.preview && !o.hidden) ? `<div class="trials">📖 免費試閱：${p.options.filter(o => o.preview && !o.hidden).map(o => `<a target="_blank" rel="noopener" href="${viewUrl(o.preview)}">${o.short || o.label}</a>`).join("")}</div>` : ""}
       <div class="spacer"></div>
       ${p.steps ? `<div class="picker" id="pk-${p.id}"></div>` : ""}
       <select id="sel-${p.id}" onchange="showPrice('${p.id}')"${p.steps ? ' hidden' : ''}>
@@ -685,7 +686,7 @@ function renderPicker(id){
   });
   const done = sel.length === p.steps.length && pool.length === 1 ? pool[0] : null;
   document.getElementById("sel-"+id).value = done ? done.code : "";
-  if (done) html += `<div class="pk-done">✅ 你選的是：<b>${done.label}</b></div>`;
+  if (done) html += `<div class="pk-done">✅ 你選的是：<b>${done.label}</b>${done.preview ? `<a class="pk-trial" target="_blank" rel="noopener" href="${viewUrl(done.preview)}">📖 先試閱這一份</a>` : ""}</div>`;
   box.innerHTML = html; showPrice(id);
 }
 function choosePick(id, i, v){ const sel = pick[id]; sel.length = i; sel[i] = v; renderPicker(id); }
