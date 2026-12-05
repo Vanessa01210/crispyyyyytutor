@@ -250,6 +250,26 @@ table.sd td.f{background:var(--butter)}
 .area small{display:block;color:var(--pink-d);font-size:14px;line-height:1.3}
 .area b{display:block;font-size:21px;line-height:1.3}
 .area span span{font-size:15px;color:var(--mute)}
+.gamegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.gamegrid .card{margin-top:18px}.game.g2{background:#fbeee9}.game.g3{background:#eaf2f8}.game.g4{background:#fbf3dc}
+@media(max-width:600px){.gamegrid{grid-template-columns:minmax(0,1fr)}}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.mcard{position:relative;height:96px;border:3px solid #c97770;border-radius:18px;background:#e8a09a;cursor:pointer;font:inherit;font-size:17px;color:#5b4a3f;padding:6px;transition:transform .25s}
+.mcard .mf{font-size:34px}.mcard .mb{display:none;line-height:1.25}
+.mcard.up{background:#fffdf8;animation:flip .25s}@keyframes flip{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mcard.up .mf{display:none}.mcard.up .mb{display:block}
+.mcard.got{background:#e3efd9;border-color:#6f8e5e}.mcard.miss{border-color:#b33;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bubbox{position:relative;height:440px;overflow:hidden;border:3px dashed #9bb38a;border-radius:24px;background:linear-gradient(#f4f9f1,#eaf2f8);margin-top:10px;touch-action:manipulation}
+.bub{position:absolute;bottom:-90px;width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff,#f2d58a 60%);box-shadow:0 2px 6px #0002;font:inherit;font-size:17px;color:#5b4a3f;cursor:pointer;animation:rise 6s linear forwards;padding:0}
+.bub.ok{background:#9bb38a;color:#fff;animation-play-state:paused;transform:scale(1.25)}.bub.no{background:#e8a09a;animation-play-state:paused}
+@keyframes rise{to{transform:translateY(-560px)}}
+@media(prefers-reduced-motion:reduce){.bub{animation-duration:12s!important}}
+.lpull{display:flex;align-items:center;gap:12px;margin:12px 2px 0;font-size:15px;color:var(--muted,#8a7a6d);padding:6px 12px;border:2px dashed transparent;border-radius:18px}
+.lpull span{white-space:nowrap}
+.lpull input{flex:1;min-width:0;height:32px;accent-color:#c97770;cursor:grab}
+.lpull.must{background:#fbeee9;border-color:#e8a09a;color:#5b4a3f;font-weight:700}
+.lpull.must input{animation:lnudge 1.8s ease-in-out infinite}
+@keyframes lnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.lpull.must input{animation:none}}
 .lboard{background:#fffdf8;border:10px solid #b47c48;border-radius:18px;box-shadow:inset 0 0 0 2px #8a5a2b;margin-top:8px}
 .lboard svg{display:block;width:100%;height:auto;font-family:inherit}
 .ldots{display:flex;gap:6px;justify-content:center;margin:10px 0 0}.ldots i{width:26px;height:8px;border-radius:4px;background:var(--line)}.ldots i.on{background:var(--pink)}
@@ -313,7 +333,7 @@ table.sd td.f{background:var(--butter)}
 <script src="gen.js"></script>
 <script src="diag.js"></script>
 <script src="guides.js"></script>
-<script src="lessons.js"></script><script src="lessons2.js"></script><script src="lessons3.js"></script><script src="lessons4.js"></script><script src="lessons5.js"></script><script src="lessons6.js"></script><script src="lessons7.js"></script><script src="lessons-end.js"></script>
+<script src="lessons.js"></script><script src="lessons2.js"></script><script src="lessons3.js"></script><script src="lessons4.js"></script><script src="lessons5.js"></script><script src="lessons6.js"></script><script src="lessons7.js"></script><script src="lessons8.js"></script><script src="lessons-end.js"></script>
 <script src="hub.js"></script>
 <script src="app.js"></script>
 </body>
