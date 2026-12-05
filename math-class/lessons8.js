@@ -42,6 +42,15 @@ add({id:'sameheight',g:'g5',ref:'g5-3-0',title:'等底等高的三角形',desc:'
  {say:'把頂點沿著綠色的線左右拉，三角形變得很斜。面積會變嗎？拉拉看！',pull:'拉：移動頂點',draw:t=>{const ax=L(30,370,t);return frame+tri(ax)+T(ax>300?ax-10:ax+10,140,'高 4',13,RED,ax>300?'end':'start')+T(80,30,'面積 ＝ 6 × 4 ÷ 2 ＝ 12',15,DG,'start')}},
  {say:'不管多斜，底一樣是 6，頂點到底線的垂直距離一樣是 4，面積都是 12。高可以畫在三角形外面。',draw:t=>frame+tri(340)+Gp(.35,tri(60))+tri(200)+T(200,30,'底一樣、高一樣 → 面積一樣',16,INK,'middle',t)}]})}
 
+/* V 形斜線：底 12 是直的，高 25 是橫的 */
+{const u=6.4,x0=40,y0=35,H=26,xm=x0+25*u,x1=x0+50*u,yb=y0+H*u,frame=`<rect x="${x0}" y="${y0}" width="${50*u}" height="${H*u}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="6 4"/>`+ln(xm,y0,xm,yb,INK,1.2,1,'4 4');
+ const shapes=t=>{const top=L(yb-12*u,y0,t),bot=L(yb,y0+12*u,t);return poly([[x0,y0],[x0,y0+12*u],[xm,bot],[xm,top]],P)+poly([[x1,y0],[x1,y0+12*u],[xm,bot],[xm,top]],B)};
+ const labs=T((x0+xm)/2,yb+20,'25',14)+T((xm+x1)/2,yb+20,'25',14)+T(x1+16,y0+6*u+5,'12',14,RED)+T(x0-14,y0+6*u+5,'12',14,RED);
+add({id:'vshape',g:'g5',ref:'g5-3-1',title:'V 形斜線：底是直的 12',desc:'動手拉：把平行四邊形推正。',steps:[
+ {say:'長方形的長是 50，一半是 25。兩塊斜線是平行四邊形，底是直立的 12。面積怎麼算？高在哪裡？',draw:t=>frame+Gp(t,shapes(0))+labs},
+ {say:'底是直的 12，高就是和它垂直、橫著的 25。把平行四邊形往上推正，變成長 25、寬 12 的長方形，面積不會變。拉拉看！',pull:'拉：把平行四邊形推正',draw:t=>frame+shapes(t)+labs+ln(x0,y0+6*u,xm,y0+6*u,DG,2.5,ck(t,.7,1),'6 4')+T((x0+xm)/2,y0+6*u-6,'高 25',13,DG,'middle',ck(t,.7,1))},
+ {say:'一塊是 25 × 12 ＝ 300，兩塊一樣大：25 × 12 × 2 ＝ 600。底不一定躺在下面，直的那條也可以當底，高就是和它垂直的距離。',draw:t=>frame+shapes(1)+labs+good(200,yb-30,'25 × 12 × 2 ＝ 600',t,20)+bad(200,yb-6,'用斜邊的長度算',t,13)}]})}
+
 /* ===== 整數四則 ===== */
 
 /* 連除三次：9900 ÷ 25 ÷ 4 ÷ 9 */

@@ -186,7 +186,7 @@ function play(app){playG=playG||S.grade;const DG=window.DIAG.filter(t=>t.g===pla
  <div class="card game"><h3 style="margin:0">⏱️ 60 秒點心快手</h3><p>60 秒內答對越多越好，題目都是${GN[playG]}常卡的觀念。<br>最高：<b>${S.best}</b> 題</p><div class="btns"><button class="btn" type="button" id="gstart">開始挑戰</button></div></div>
  <div class="card game g2"><h3 style="margin:0">🧁 點心翻翻樂</h3><p>翻開兩張牌，找出一樣大的兩個數，配成一對。<br>最少：<b>${S.mem||'—'}</b> 次</p><div class="btns"><button class="btn" type="button" id="gmem">開始翻牌</button></div></div>
  <div class="card game g3"><h3 style="margin:0">🫧 數字泡泡</h3><p>30 秒內，只點符合規則的泡泡，點錯會扣分。<br>最高：<b>${S.bub||0}</b> 分</p><div class="btns"><button class="btn" type="button" id="gbub">開始點泡泡</button></div></div>
- <div class="card game g4"><h3 style="margin:0">🎯 數線飛鏢</h3><p>把分數、小數射到數線上，越接近分數越高。<br>最高：<b>${S.dart||0}</b> 分</p><div class="btns"><button class="btn" type="button" id="gdart">開始射飛鏢</button></div></div>
+ <div class="card game g4"><h3 style="margin:0">🍰 數線接點心</h3><p>點心從天上掉下來！把盤子移到數線上正確的位置接住它，越接越快，掉 3 個就結束。<br>最高：<b>${S.dart||0}</b> 分</p><div class="btns"><button class="btn" type="button" id="gdart">開始接點心</button></div></div>
  </div>
  <div class="card"><h3 style="margin:0">一題一題練</h3><p class="small">選一個單元，每按一次出新題，答錯有詳解。</p><div class="chips">${window.ISLAND.find(x=>x.id===playG).units.map((u,i)=>`<button class="chip" type="button" data-pu="${i}">${esc(u.name)}</button>`).join('')}</div><div id="pbox" class="panel hide"></div></div></div>`;
  window.scrollTo(0,0);
@@ -277,16 +277,28 @@ const DART={
  g4:()=>pick([()=>{const v=rnd(1,99)/100;return{v,t:v,max:1,ticks:10}},()=>{const d=pick([2,4,5,10]),n=rnd(1,d-1);return{v:n/d,t:`${n}/${d}`,max:1,ticks:10}},()=>{const v=rnd(1,99)*100;return{v,t:v,max:10000,ticks:10}}])(),
  g5:()=>pick([()=>{const d=rnd(3,12),n=rnd(1,d-1);return{v:n/d,t:`${n}/${d}`,max:1,ticks:10}},()=>{const w=rnd(0,2),d=pick([2,3,4,5]),n=rnd(1,d-1);return{v:w+n/d,t:w?`${w} 又 ${n}/${d}`:`${n}/${d}`,max:3,ticks:6}},()=>{const v=rnd(1,29)/10;return{v,t:v,max:3,ticks:6}}])(),
  g6:()=>pick([()=>{const v=rnd(1,19)*5;return{v:v/100,t:`${v}%`,max:1,ticks:10}},()=>{const d=rnd(3,12),n=rnd(1,d-1);return{v:n/d,t:`${n}/${d}`,max:1,ticks:10}},()=>{const a=rnd(1,5),b=rnd(2,6),m=Math.max(1,Math.ceil(a/b));return{v:a/b,t:`${a} ÷ ${b}`,max:m,ticks:m===1?10:m*4}}])()};
-function dart(app){let round=0,score=0,q,lock=false;const N=8,X0=30,X1=370;
- app.innerHTML=`<div class="col quiz">${gtop('數線飛鏢',`第 <span id="drd">1</span> / ${N} 鏢`)}<div class="qcard"><p class="qs">點數線，把這個數射到正確的位置！</p><p class="qq" id="dq" style="font-size:34px;text-align:center;margin:6px 0"></p><svg viewBox="0 0 400 130" id="dsvg" style="width:100%;display:block;touch-action:manipulation;cursor:crosshair"></svg><p id="dmsg" class="small" style="text-align:center;min-height:24px">得分：0</p></div></div>`;
- const svg=$('#dsvg'),line=()=>{let s=`<line x1="${X0}" y1="70" x2="${X1}" y2="70" stroke="#5b4a3f" stroke-width="3"/>`;for(let i=0;i<=q.ticks;i++){const x=X0+(X1-X0)*i/q.ticks;const tv=q.max*i/q.ticks;if(q.max<=3&&i%q.ticks&&tv%1===0)s+=`<text x="${x}" y="106" text-anchor="middle" font-size="16" fill="#5b4a3f">${tv}</text>`;s+=`<line x1="${x}" y1="${i%q.ticks?62:56}" x2="${x}" y2="${i%q.ticks?78:84}" stroke="#5b4a3f" stroke-width="${i%q.ticks?1.2:2.5}"/>`}return s+`<text x="${X0}" y="106" text-anchor="middle" font-size="16" fill="#5b4a3f">0</text><text x="${X1}" y="106" text-anchor="middle" font-size="16" fill="#5b4a3f">${q.max}</text>`};
- const next=()=>{if(!$('#dsvg'))return;round++;if(round>N)return end();q=DART[playG]();lock=false;$('#drd').textContent=round;$('#dq').textContent=q.t;svg.innerHTML=line()};
- svg.onclick=e=>{if(lock)return;lock=true;const r=svg.getBoundingClientRect(),x=Math.max(X0,Math.min(X1,(e.clientX-r.left)/r.width*400)),val=(x-X0)/(X1-X0)*q.max,err=Math.abs(val-q.v)/q.max,tx=X0+(X1-X0)*q.v/q.max,pt=err<.02?3:err<.05?2:err<.1?1:0;score+=pt;if(pt)track('prac');
-  svg.innerHTML=line()+`<line x1="${tx}" y1="40" x2="${tx}" y2="70" stroke="#6f8e5e" stroke-width="3"/><circle cx="${tx}" cy="70" r="7" fill="#6f8e5e"/><text x="${tx}" y="32" text-anchor="middle" font-size="15" fill="#6f8e5e">${esc(q.t)}</text><path d="M${x} 70l-8 -22h16z" fill="#c97770"/><circle cx="${x}" cy="70" r="5" fill="#c97770"/>`;
-  $('#dmsg').innerHTML=`${['差一點點，再加油！','有射中附近 ＋1','很接近 ＋2','正中紅心！＋3'][pt]}　得分：<b>${score}</b>`;setTimeout(next,1500)};
- function end(){const nb=score>(S.dart||0);if(nb)S.dart=score;save();gameEnd(app,nb?'新紀錄！':'八鏢射完！',`${score} 分`,`滿分 ${N*3} 分，最高分 ${S.dart} 分。綠色是正確位置，紅色是你射的位置。`,()=>dart(app))}
- next()}
-
+function dart(app){let lives=3,score=0,combo=0,n=0,q,px=200,phase='aim',T=6500,tol=.07,t0=0,raf=0,fast=false;const X0=30,X1=370,LY=205,TT=window.LZ.T,L=window.LZ.L;
+ app.innerHTML=`<div class="col quiz">${gtop('數線接點心','<span id="chp">❤️❤️❤️</span>')}<div class="qcard" style="padding-top:14px"><p class="small" style="text-align:center;margin:0">拖動盤子到正確的位置，時間到點心就會掉下來！<br>得分：<b id="csc">0</b>　<span id="ccb"></span></p><svg viewBox="0 0 400 240" id="csvg" tabindex="0" aria-label="數線，用左右鍵移動盤子" style="width:100%;display:block;touch-action:none;cursor:pointer;outline:none"></svg><div class="btns c" style="margin-top:4px"><button class="btn" type="button" id="cdrop">放手！</button></div><p id="cmsg" class="small" style="text-align:center;min-height:26px;margin:6px 0 0"></p></div></div>`;
+ const svg=$('#csvg'),xof=v=>X0+(X1-X0)*v/q.max,val=x=>(x-X0)/(X1-X0)*q.max;
+ const line=()=>{let s=`<line x1="${X0}" y1="${LY}" x2="${X1}" y2="${LY}" stroke="#5b4a3f" stroke-width="3"/>`;for(let i=0;i<=q.ticks;i++){const x=X0+(X1-X0)*i/q.ticks,tv=q.max*i/q.ticks,end=i===0||i===q.ticks;s+=`<line x1="${x}" y1="${end?LY-10:LY-6}" x2="${x}" y2="${end?LY+10:LY+6}" stroke="#5b4a3f" stroke-width="${end?2.5:1.2}"/>`;if(end||(q.max<=3&&tv%1===0))s+=`<text x="${x}" y="${LY+28}" text-anchor="middle" font-size="16" fill="#5b4a3f">${tv}</text>`}return s};
+ const plate=x=>`<ellipse cx="${x}" cy="${LY-5}" rx="${(X1-X0)*tol}" ry="8" fill="#f6dcd8" stroke="#c97770" stroke-width="3"/><path d="M${x} ${LY-14}v-10" stroke="#c97770" stroke-width="2"/>`;
+ const cake=(x,y,c='#f6dcd8')=>`<g transform="translate(${x} ${y})"><rect x="-50" y="-30" width="100" height="56" rx="14" fill="${c}" stroke="#5b4a3f" stroke-width="2"/>${TT(0,10,q.t,26)}</g>`;
+ const draw=(cx,cy,rem,extra='')=>{svg.innerHTML=`<rect x="20" y="4" width="360" height="8" rx="4" fill="#efe6da"/><rect x="20" y="4" width="${360*rem}" height="8" rx="4" fill="${rem<.3?'#c97770':'#9bb38a'}"/>`+line()+plate(px)+cake(cx,cy)+extra};
+ const hp=()=>{$('#chp').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives);$('#csc').textContent=score;$('#ccb').textContent=combo>=2?`連續接到 ${combo} 個！`:''};
+ const loop=now=>{if(!$('#csvg'))return;const rem=Math.max(0,1-(now-t0)/T);draw(200+Math.sin(now/260)*8,52,rem);if(rem<=0)return drop();raf=requestAnimationFrame(loop)};
+ const next=()=>{if(!$('#csvg'))return;q=DART[playG]();n++;px=200;phase='aim';fast=false;$('#cmsg').textContent='';t0=performance.now();raf=requestAnimationFrame(loop)};
+ function drop(){if(phase!=='aim')return;phase='fall';cancelAnimationFrame(raf);const s0=performance.now();
+  const fall=now=>{if(!$('#csvg'))return;const k=Math.min(1,(now-s0)/450),e=k*k;draw(L(200,px,k),L(52,LY-36,e),0);if(k<1)return requestAnimationFrame(fall);judge()};requestAnimationFrame(fall)}
+ function judge(){const err=Math.abs(val(px)-q.v)/q.max,ok=err<=tol,tx=xof(q.v);
+  if(ok){combo++;const gain=1+(combo>=3?1:0)+(fast?1:0);score+=gain;T=Math.max(2600,T*.9);tol=Math.max(.035,tol-.004);track('prac');draw(px,LY-36,0);$('#cmsg').innerHTML=`<b style="color:var(--sage-d)">接到了！＋${gain}</b>${fast?'（快手加分）':''}${combo>=3?'（連續加分）':''}`}
+  else{lives--;combo=0;draw(px,LY-16,0,`<line x1="${tx}" y1="${LY-40}" x2="${tx}" y2="${LY}" stroke="#6f8e5e" stroke-width="3"/><circle cx="${tx}" cy="${LY}" r="7" fill="#6f8e5e"/><text x="${tx}" y="${LY-46}" text-anchor="middle" font-size="14" fill="#6f8e5e">在這裡</text>`);$('#cmsg').innerHTML=`<b style="color:var(--berry)">掉到地上了！</b>綠色才是 ${esc(q.t)} 的位置`}
+  hp();setTimeout(()=>{if(!$('#csvg'))return;lives>0?next():end()},ok?900:1700)}
+ const setX=e=>{if(phase!=='aim')return;const r=svg.getBoundingClientRect();px=Math.max(X0,Math.min(X1,(e.clientX-r.left)/r.width*400))};
+ let down=false;svg.onpointerdown=e=>{down=true;svg.setPointerCapture(e.pointerId);setX(e)};svg.onpointermove=e=>{if(down||e.pointerType==='mouse')setX(e)};svg.onpointerup=()=>{down=false};
+ svg.onkeydown=e=>{if(e.key==='ArrowLeft'){px=Math.max(X0,px-4);e.preventDefault()}else if(e.key==='ArrowRight'){px=Math.min(X1,px+4);e.preventDefault()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#cdrop').click()}};
+ $('#cdrop').onclick=()=>{if(phase!=='aim')return;fast=(performance.now()-t0)/T<.5;drop()};
+ function end(){const nb=score>(S.dart||0);if(nb)S.dart=score;save();gameEnd(app,nb?'新紀錄！':'點心掉光了！',`${score} 分`,`一共接了 ${n} 個點心。最高分 ${S.dart} 分。<br>越接越快、盤子會越變越小；連續接到 3 個以上、或提早放手接到，都會多加分。`,()=>dart(app))}
+ hp();next()}
 window.HUB={scene,lessons,reading,play,exam,daily,cards,track};
 
 }

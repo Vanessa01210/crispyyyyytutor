@@ -2,7 +2,17 @@
 {
 const Y='#f2d58a',P='#e8a09a',G='#9bb38a',B='#a9c9e0',INK='#5b4a3f',W='#fffdf8',MU='#9a8573';
 const L=(a,b,t)=>a+(b-a)*t;
-const T=(x,y,s,sz=16,f=INK,a='middle',o=1)=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${f}" text-anchor="${a}" opacity="${o}">${s}</text>`;
+const T0=(x,y,s,sz=16,f=INK,a='middle',o=1)=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${f}" text-anchor="${a}" opacity="${o}">${s}</text>`;
+/* 分數用上下排的數學寫法：字串裡的 3/4、2 又 1/2 會自動排成分數 */
+const FRE=/(\d+)\s*又\s*(\d+)\/(\d+)|(\d+)\/(\d+)/g;
+const cw=(ch,sz)=>/[⺀-￯]/.test(ch)?sz:ch===' '?sz*.3:/[0-9]/.test(ch)?sz*.56:/[×÷]/.test(ch)?sz*.62:sz*.5;
+const tw=(s,sz)=>[...String(s)].reduce((a,c)=>a+cw(c,sz),0);
+const T=(x,y,s,sz=16,f=INK,a='middle',o=1)=>{const str=String(s);if(!/\d\/\d/.test(str))return T0(x,y,s,sz,f,a,o);
+ const tk=[];let last=0;str.replace(FRE,(m,w,n1,d1,n2,d2,off)=>{if(off>last)tk.push({t:str.slice(last,off)});if(w)tk.push({t:w+' '});tk.push({n:w?n1:n2,d:w?d1:d2});last=off+m.length});if(last<str.length)tk.push({t:str.slice(last)});
+ const fs=sz*.74;tk.forEach(k=>{k.w=k.t!=null?tw(k.t,sz):Math.max(tw(k.n,fs),tw(k.d,fs))+sz*.36});
+ const W=tk.reduce((a,k)=>a+k.w,0);let cx=a==='middle'?x-W/2:a==='end'?x-W:x;const yb=y-sz*.33;
+ let out='';tk.forEach(k=>{if(k.t!=null)out+=`<text x="${cx}" y="${y}" font-size="${sz}" fill="${f}" text-anchor="start" xml:space="preserve">${k.t}</text>`;else{const m=cx+k.w/2;out+=`<text x="${m}" y="${yb-sz*.12}" font-size="${fs}" fill="${f}" text-anchor="middle">${k.n}</text><line x1="${cx+sz*.12}" y1="${yb}" x2="${cx+k.w-sz*.12}" y2="${yb}" stroke="${f}" stroke-width="${Math.max(1.2,sz/14)}"/><text x="${m}" y="${yb+fs*.9}" font-size="${fs}" fill="${f}" text-anchor="middle">${k.d}</text>`}cx+=k.w});
+ return`<g opacity="${o}">${out}</g>`};
 const R=(x,y,w,h,f,o=1,st=INK)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${h}" fill="${f}" stroke="${st}" stroke-width="1.5" opacity="${o}"/>`;
 const rad=d=>d*Math.PI/180;
 const sect=(r,a,sp)=>`M0 0L${(r*Math.cos(rad(a-sp))).toFixed(1)} ${(r*Math.sin(rad(a-sp))).toFixed(1)}A${r} ${r} 0 0 1 ${(r*Math.cos(rad(a+sp))).toFixed(1)} ${(r*Math.sin(rad(a+sp))).toFixed(1)}Z`;
