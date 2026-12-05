@@ -304,6 +304,7 @@ const PRODUCTS = [
       { label: "上學期期末考｜六年級 社會（康軒）", code: "mid2-6-so-k", price: 99 },
       { label: "上學期期末考｜三年級 自然（康軒）", code: "sci-3-final-k", price: 99, preview: "trials/sci-3-final-trial.pdf" },
       { label: "上學期期末考｜四年級 自然（康軒）", code: "sci-4-final-k", price: 99, preview: "trials/sci-4-final-trial.pdf" },
+      { label: "上學期期末考｜三年級 社會（翰林）", code: "so-3-final-h", price: 99, preview: "trials/so-3-final-h-trial.pdf" },
       { label: "上學期期中考｜三年級 國語（南一）", code: "review-3-ch-n", price: 99 },
       { label: "上學期期中考｜四年級 國語（南一）", code: "review-4-ch-n", price: 99 },
       { label: "上學期期中考｜五年級 國語（康軒）", code: "review-5-ch-k", price: 99 },
@@ -312,6 +313,7 @@ const PRODUCTS = [
       { label: "上學期期中考｜六年級 社會（康軒）", code: "review-6-so-k", price: 99 },
       { label: "上學期期中考｜三年級 自然（康軒）", code: "sci-3-mid-k", price: 99, preview: "trials/sci-3-mid-trial.pdf" },
       { label: "上學期期中考｜四年級 自然（康軒）", code: "sci-4-mid-k", price: 99, preview: "trials/sci-4-mid-trial.pdf" },
+      { label: "上學期期中考｜三年級 社會（翰林）", code: "so-3-mid-h", price: 99, preview: "trials/so-3-mid-h-trial.pdf" },
     ],
   },
 ];
