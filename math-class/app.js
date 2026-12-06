@@ -35,49 +35,93 @@ function parent(pre){if(pre&&pre!==ps.g){ps.g=pre;ps.sel=null}
   <p class="small" style="margin:-4px 0 8px">還沒教到的請點一下取消，只考學過的內容才準。</p>
   <div class="chips">${cur.map(chip).join('')}</div>
   ${prev.length?`<p class="small" style="margin:12px 0 6px">上學期的單元（想一起複習可以加選）</p><div class="chips">${prev.map(chip).join('')}</div>`:''}
-  <div class="btns"><button class="btn" type="button" id="startD" ${n?'':'disabled'}>開始診斷（${n} 題，約 ${Math.max(3,Math.round(n/2))} 分鐘）</button></div>
-  <p class="small">請讓孩子自己作答，家長先不要提示。選錯的答案會告訴我們孩子是怎麼想的。每次診斷都會換新的數字。</p></div></div>`;top0();
+  <div class="btns"><button class="btn" type="button" id="startD" ${n?'':'disabled'}>開始診斷（${n} 題起，約 ${Math.max(5,n)} 分鐘）</button></div>
+  <p class="small">請讓孩子自己作答，家長先不要提示。每題選完答案，還會問孩子「你是怎麼想的」和「有多確定」；答錯的地方會再追問一題找錯題，確認是觀念還是粗心。每次診斷都會換新的數字。</p></div></div>`;top0();
  app.onclick=e=>{const t=e.target;const g=t.closest('[data-pg]');if(g){ps.g=g.dataset.pg;ps.sel=null;parent();return}
   const m=t.closest('[data-sem]');if(m){ps.sem=m.dataset.sem;ps.sel=null;parent();return}
   const k=t.closest('[data-k]');if(k){const v=k.dataset.k;ps.sel=ps.sel.includes(v)?ps.sel.filter(x=>x!==v):[...ps.sel,v];parent();return}
   if(t.id==='startD'&&ps.sel.length){app.onclick=null;quiz(ps.sel)}}}
-const nQ=c=>c>=10?10:Math.min(10,c*2);
-function buildDiag(keys){const pool=shufA(DG.filter(t=>keys.includes(t.k))),n=nQ(pool.length),order=[];
- for(let i=0;i<n;i++)order.push(pool[i%pool.length]);return shufA(order).map(t=>({...t.f(),t}))}
+const nQ=c=>Math.min(8,Math.max(c,Math.min(8,c*2)));
 const shufA=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 每個題型會考到哪些迷思（抽樣幾次找出來） */
+const TREFS={};DG.forEach(t=>{const s=new Set();for(let k=0;k<12;k++)t.f().o.forEach(o=>o[1]&&s.add(o[1]));TREFS[t.k]=[...s]});
+const D2=window.DIAG2||{};
+function buildDiag(keys){const pool=shufA(DG.filter(t=>keys.includes(t.k))),n=nQ(pool.length),order=[];
+ for(let i=0;i<n;i++)order.push(pool[i%pool.length]);return shufA(order).map(t=>({type:'calc',...t.f(),t}))}
+/* 找錯題：小明的算法對不對？ */
+function fixQ(ref){const d=D2[ref];if(!d)return null;
+ const o=shufA([['對，他算得沒錯','accept'],['不對，'+d[3],'ok']]);o.push(['不對，但我說不出哪裡錯','half'],['我不確定','unsure']);return{type:'fix',ref,work:d[2],o}}
+function recheckQ(ref,usedT){const c=DG.filter(t=>TREFS[t.k].includes(ref));if(!c.length)return null;const t=c.find(x=>x.k!==usedT)||c[0];for(let k=0;k<12;k++){const r=t.f();if(r.o.some(o=>o[1]===ref))return{type:'calc',...r,t,re:ref}}return null}
 
 /* ---------- 診斷作答 ---------- */
 let st={};
-function quiz(keys){st={keys,qs:buildDiag(keys),i:0,p:[]};const n=st.qs.length;
- const draw=()=>{const q=st.qs[st.i];app.innerHTML=`<div class="col quiz"><div class="qtop"><button class="back" type="button" id="qback">${st.i?'← 上一題':'← 重新選單元'}</button><div class="stars" aria-label="第 ${st.i+1} 題，共 ${n} 題">${st.qs.map((_,k)=>star(k<st.i?'y':k===st.i?'c':'')).join('')}</div></div>
-  <div class="qcard"><p class="qs">第 ${st.i+1} / ${n} 題・${q.t.label}</p><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt${st.p[st.i]===k?' on':''}" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div></div>
-  <p class="small center">選了就會到下一題，不會當場對答案。</p></div>`;top0()};
- app.onclick=e=>{const o=e.target.closest('[data-o]');if(o){st.p[st.i]=+o.dataset.o;if(st.i<n-1){st.i++;draw()}else{app.onclick=null;diagResult()}return}
-  if(e.target.id==='qback'){if(st.i){st.i--;draw()}else{app.onclick=null;parent()}}};draw()}
+const MAXQ=18,CONF=[['sure','很確定'],['so','有點確定'],['guess','不確定／用猜的']];
+function quiz(keys){st={keys,q:buildDiag(keys),i:0,log:[],fixed:new Set(),rech:new Set()};
+ const total=()=>Math.min(MAXQ,st.q.length);
+ const head=()=>`<div class="qtop"><button class="back" type="button" id="qback">← 重新選單元</button><div class="qprog" aria-label="第 ${st.i+1} 題"><span style="width:${Math.round(st.i/total()*100)}%"></span></div></div>`;
+ const reasons=q=>{const refs=[...new Set(q.o.map(o=>o[1]).filter(Boolean))].filter(r=>D2[r]);const ok=refs.length?D2[refs[0]][1]:null;const list=[...(ok?[[ok,'ok']]:[]),...refs.slice(0,2).map(r=>[D2[r][0],r])];return shufA(list).concat([['我說不出來，是用猜的','guess']])};
+ const draw=(tier=1)=>{const q=st.q[st.i];let body;
+  if(q.type==='fix')body=`<p class="qs">第 ${st.i+1} 題・找錯題</p><p class="qq" style="font-size:19px">小明這樣算：</p><div class="mingwork">${q.work}</div><p class="qq" style="font-size:19px;margin-top:10px">小明算對了嗎？</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-f="${k}">${o[0]}</button>`).join('')}</div>`;
+  else if(tier===1)body=`<p class="qs">第 ${st.i+1} 題・${q.t.label}${q.re?'（再確認一次）':''}</p><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div>`;
+  else{q.rs=q.rs||reasons(q);body=`<p class="qs">第 ${st.i+1} 題・${q.t.label}</p><p class="qq" style="font-size:17px;color:var(--mute)">${q.q}</p><p class="picked2">你選了：${q.o[q.pick][0]}</p><p class="qq" style="font-size:19px;margin-top:12px">你是怎麼想的？</p><div class="opts">${q.rs.map((r,k)=>`<button class="opt r2${q.rsn===k?' on':''}" type="button" data-r="${k}">${r[0]}</button>`).join('')}</div>
+   <p class="qq" style="font-size:19px;margin-top:14px">你有多確定？</p><div class="chips">${CONF.map(([v,s])=>`<button class="chip" type="button" data-cf="${v}" aria-pressed="${q.cf===v}">${s}</button>`).join('')}</div>
+   <div class="btns"><button class="btn" type="button" id="qnext" ${q.rsn!=null&&q.cf?'':'disabled'}>下一題 →</button></div>`}
+  app.innerHTML=`<div class="col quiz">${head()}<div class="qcard">${body}</div><p class="small center">${q.type==='fix'?'找找看，小明哪裡算錯了？':tier===1?'選了就會到下一步，不會當場對答案。':'選一個最像你心裡想法的，沒有對錯，照實選就好。'}</p></div>`;top0()};
+ const after=()=>{st.i++;if(st.i>=total()){app.onclick=null;diagResult();return}draw()};
+ const queue=(x)=>{if(x&&st.q.length<MAXQ)st.q.splice(st.i+1,0,x)};
+ app.onclick=e=>{const t=e.target,q=st.q[st.i];
+  if(t.closest('#qback')){app.onclick=null;parent();return}
+  const o=t.closest('[data-o]');if(o){q.pick=+o.dataset.o;draw(2);return}
+  const r=t.closest('[data-r]');if(r){q.rsn=+r.dataset.r;draw(2);return}
+  const c=t.closest('[data-cf]');if(c){q.cf=c.dataset.cf;draw(2);return}
+  if(t.closest('#qnext')&&q.rsn!=null&&q.cf){const wrong=q.o[q.pick][1],rs=q.rs[q.rsn][1];st.log.push({type:'calc',q,wrong,rs,cf:q.cf,refs:TREFS[q.t.k]});
+   const sus=[...new Set([wrong,D2[rs]?rs:null].filter(Boolean))];
+   if(q.re){/* 再確認題不再追問 */}else sus.forEach(ref=>{if(!st.fixed.has(ref)){st.fixed.add(ref);queue(fixQ(ref))}});
+   after();return}
+  const f=t.closest('[data-f]');if(f&&q.type==='fix'){const res=q.o[+f.dataset.f][1];st.log.push({type:'fix',ref:q.ref,res,pick:q.o[+f.dataset.f][0]});
+   const calcBad=st.log.some(l=>l.type==='calc'&&l.wrong===q.ref);
+   if(res==='ok'&&calcBad&&!st.rech.has(q.ref)){st.rech.add(q.ref);const used=st.log.find(l=>l.type==='calc'&&l.wrong===q.ref).q.t.k;queue(recheckQ(q.ref,used))}
+   after()}};
+ draw()}
 
-/* ---------- 家長結果頁 ---------- */
-function diagResult(){window.HUB.track('diag');const qs=st.qs,P=st.p,n=qs.length,right=qs.filter((q,k)=>!q.o[P[k]][1]).length,hit={};
- qs.forEach((q,k)=>{const r=q.o[P[k]][1];if(!r)return;if(!hit[r])hit[r]={ref:r,c:0,t:q.t,pick:plain(q.o[P[k]][0]),q:plain(q.q)};hit[r].c++});
- const list=Object.values(hit).sort((a,b)=>b.c-a.c),main=list[0],rest=list.slice(1);
- const topics={};qs.forEach((q,k)=>{const L=q.t.label;topics[L]=topics[L]||{ok:0,all:0};topics[L].all++;if(!q.o[P[k]][1])topics[L].ok++});
- let h=`<div class="col"><div class="talk"><img src="avatar.jpg" alt=""><div class="bubble">${main?`<b>答對 ${right} / ${n} 題</b>最需要先補的是「${esc(item(main.ref).it.t)}」，下面告訴你今天怎麼陪孩子練。`:`<b>${n} 題全對，太棒了！</b>這些單元最常卡的觀念都沒問題。`}</div></div>
- <div class="tally">${Object.entries(topics).map(([L,v])=>`<span class="${v.ok===v.all?'y':'n'}">${v.ok===v.all?'✓':'✗'} ${L}</span>`).join('')}</div>`;
- if(main){const{it}=item(main.ref),g=GD[main.ref];
-  h+=`<div class="acc focus" data-ref="${main.ref}" data-open data-gen="${main.t.gen}" data-g="${main.t.g}" data-label="${esc(main.t.label)}"><span class="flag">最需要先補</span><div class="ab">
-  <h2 style="margin:4px 0 8px">${esc(it.t)}</h2><p class="picked">題目：${esc(main.q)}<br>孩子選了「${esc(main.pick)}」${main.c>1?`（同類型錯了 ${main.c} 次）`:''}</p>
+/* ---------- 家長結果頁：依據多題判斷 ---------- */
+const STN={stuck:'確定卡住',sus:'待觀察',care:'可能是粗心',unsure:'還不穩（用猜的）',ok:'已掌握'};
+function judgeAll(){const E={},ev=r=>E[r]=E[r]||{ref:r,pos:[],neg:[],mid:[],guess:0,tested:0,t:null,pick:'',q:''};let k=0;
+ st.log.forEach(l=>{k++;if(l.type==='calc'){const q=l.q,pick=plain(q.o[q.pick][0]),cft=CONF.find(c=>c[0]===l.cf)[1];
+   l.refs.forEach(r=>{const e=ev(r);e.tested++;e.t=e.t||q.t;if(l.cf==='guess'&&!l.wrong)e.guess++});
+   if(l.wrong){const e=ev(l.wrong);e.t=q.t;e.pick=pick;e.q=plain(q.q);e.pos.push(`第 ${k} 題選了「${pick}」（${cft}）`);
+    if(l.rs===l.wrong)e.pos.push(`第 ${k} 題說明想法時選了「${D2[l.wrong][0]}」`);else if(l.rs==='ok')e.neg.push(`第 ${k} 題的想法是對的，答案卻選錯`)}
+   if(D2[l.rs]&&l.rs!==l.wrong){const e=ev(l.rs);e.t=e.t||q.t;e.pos.push(`第 ${k} 題${l.wrong?'':'答對了，但'}想法選了「${D2[l.rs][0]}」`)}}
+  else{const e=ev(l.ref);e.tested++;if(l.res==='accept')e.pos.push(`第 ${k} 題找錯題，認為小明「${D2[l.ref][2]}」是對的`);else if(l.res==='ok')e.neg.push(`第 ${k} 題找錯題，找出了小明的錯誤`);else if(l.res==='unsure')e.guess++;else if(l.res==='half')e.mid.push(`第 ${k} 題找錯題，知道小明算錯，但說不出原因`)}});
+ Object.values(E).forEach(e=>{const p=e.pos.length;e.s=p>=2?'stuck':p===1?(e.neg.length?'care':'sus'):e.guess?'unsure':'ok'});return Object.values(E).filter(e=>e.tested||e.pos.length)}
+function diagResult(){window.HUB.track('diag');const all=judgeAll(),by=s=>all.filter(e=>e.s===s).sort((a,b)=>b.pos.length-a.pos.length),stuck=by('stuck'),sus=by('sus'),care=by('care'),uns=by('unsure'),ok=by('ok');
+ const main=stuck[0]||sus[0],g0=st.log[0].q.t.g,nq=st.log.length;
+ const why=e=>`<ul class="why">${[...e.pos,...e.mid,...e.neg].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ let h=`<div class="col"><div class="talk"><img src="avatar.jpg" alt=""><div class="bubble">${main?`<b>做了 ${nq} 題</b>${stuck.length?`有 ${stuck.length} 個觀念確定卡住`:'沒有確定卡住的觀念'}${sus.length?`、${sus.length} 個待觀察`:''}。最需要先補的是「${esc(item(main.ref).it.t)}」。`:`<b>做了 ${nq} 題，表現很穩！</b>這些單元最常卡的觀念，都沒有看到卡住的跡象。`}</div></div>
+ <div class="tally">${[['stuck',stuck],['sus',sus],['care',care],['unsure',uns],['ok',ok]].filter(x=>x[1].length).map(([s,l])=>`<span class="${s==='ok'?'y':'n'}">${STN[s]} ${l.length}</span>`).join('')}</div>`;
+ if(main){const{it}=item(main.ref),g=GD[main.ref],tt=main.t||st.log[0].q.t;
+  h+=`<div class="acc focus" data-ref="${main.ref}" data-open data-gen="${tt.gen}" data-g="${tt.g}" data-label="${esc(tt.label)}"><span class="flag">${main.s==='stuck'?'最需要先補':'先觀察這個'}</span><div class="ab">
+  <h2 style="margin:4px 0 8px">${esc(it.t)}</h2><div class="gsec"><h4>判斷依據</h4>${why(main)}</div>
   <div class="gsec"><h4>孩子心裡可能這樣想</h4><p>${esc(g?g.think:it.w)}</p></div>
   <div class="gsec"><h4>今天 10 分鐘，陪孩子這樣做</h4>${g?`<ol class="gsteps">${g.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p>${esc(it.p)}</p>`}</div>
   ${g?`<div class="gsec"><h4>接下來一週</h4><p>${esc(g.prac)}</p><p class="done" style="margin-top:6px">學會的標準：${esc(g.done)}</p></div>`:''}
   <div class="btns">${it.v?'<button class="btn s g" type="button" data-act="viz" aria-expanded="false">看圖解</button>':''}<button class="btn s w" type="button" data-act="prac" aria-expanded="false">練 5 題</button><button class="btn s" type="button" data-sheet>免費下載補強練習卷</button></div>
   <p class="msg hide" data-smsg></p><div class="panel vbox hide"></div><div class="panel pbox hide"></div></div></div>`;
-  h+=trialCTA(main.t.g,DG.find(x=>x.k===main.t.k).sem,it.t);
-  if(rest.length){h+=`<h2 style="margin-top:30px">其他卡關點（${rest.length}）</h2><p class="small" style="margin-top:-6px">先把上面那個補好，再來看這些。點標題可以打開。</p>`;rest.forEach((w,k)=>{h+=accHTML(w.ref,k+2,`${w.t.label}・孩子選了 ${w.pick}`,false)})}}
- else{const sem=DG.find(x=>x.k===qs[0].t.k).sem;h+=`<div class="plan"><h2>接下來可以</h2><p>勾選更多單元再測一次，或試試${sem==='a'?'下學期':'更高年級'}的單元。想往下學，講義有每個單元的重點和分級練習。</p></div>`+trialCTA(qs[0].t.g,sem)}
- h+=`<div class="btns c"><button class="btn s w" type="button" id="again">一週後再測一次（會換新題目）</button><button class="btn s w" type="button" id="share">複製結果傳給老師</button><button class="btn s w" type="button" id="back2">換年級或單元</button></div><p class="msg center hide" id="copied"></p></div>`;
+  const sem=(DG.find(x=>x.k===tt.k)||{}).sem||'a';h+=trialCTA(tt.g,sem,it.t)}
+ let num=2;const sec=(title,note,list)=>{if(!list.length)return;h+=`<h2 style="margin-top:28px">${title}（${list.length}）</h2><p class="small" style="margin-top:-6px">${note}</p>`;list.forEach(e=>{h+=accHTML(e.ref,num++,(e.t?e.t.label+'・':'')+[...e.pos,...e.mid,...e.neg].join('；'),false)})};
+ sec('確定卡住',`錯了 2 次以上，或答案和想法都指向同一個迷思。`,stuck.filter(e=>e!==main));
+ sec('待觀察','只有 1 題看到這個迷思，可能是一時看錯，過幾天再測一次。',sus.filter(e=>e!==main));
+ sec('可能是粗心','選錯了一題，但想法或找錯題是對的，觀念應該懂，提醒孩子細心檢查。',care);
+ sec('還不穩（用猜的）','答對了，但孩子說是用猜的，觀念還不夠穩。',uns);
+ if(ok.length)h+=`<h2 style="margin-top:28px">已掌握（${ok.length}）</h2><div class="tally">${ok.map(e=>`<span class="y">✓ ${esc(item(e.ref).it.t)}</span>`).join('')}</div>`;
+ if(!main)h+=`<div class="plan"><h2>接下來可以</h2><p>勾選更多單元再測一次，或試試更高年級的單元。想往下學，講義有每個單元的重點和分級練習。</p></div>`+trialCTA(g0,(DG.find(x=>x.k===st.log[0].q.t.k)||{}).sem||'a');
+ h+=`<p class="small" style="margin-top:22px;padding:12px 16px;background:var(--card);border:2px dashed var(--line);border-radius:16px">這份結果是「快篩」：同一個迷思會從答案、想法、找錯題多方面判斷，但題數仍有限，不能取代老師平常的觀察。建議一週後再測一次，看看結果是否一樣。</p>
+ <div class="btns c"><button class="btn s w" type="button" id="again">一週後再測一次（會換新題目）</button><button class="btn s w" type="button" id="share">複製結果傳給老師</button><button class="btn s w" type="button" id="back2">換年級或單元</button></div><p class="msg center hide" id="copied"></p></div>`;
  app.innerHTML=h;top0();
  app.onclick=e=>{const t=e.target;if(t.closest('[data-sheet]')){const c=t.closest('.acc');sheet(c.dataset.gen,c.dataset.g,c.dataset.label,t,c.querySelector('[data-smsg]'));return}
   if(accClick(e))return;if(t.id==='again'){quiz(st.keys);return}if(t.id==='back2'){parent();return}
-  if(t.id==='share'){copy(`【酥酥老師數學診斷】${GN[qs[0].t.g]}：答對 ${right}/${n} 題。${list.length?'卡關點：'+list.map(w=>item(w.ref).it.t).join('、'):'全對！'}`,document.getElementById('copied'),'已複製，可以貼到 LINE 傳給老師')}}}
+  if(t.id==='share'){const nm=l=>l.map(x=>item(x.ref).it.t).join('、');copy(`【酥酥老師數學診斷】${GN[g0]}，做了 ${nq} 題。${stuck.length?'確定卡住：'+nm(stuck)+'。':''}${sus.length?'待觀察：'+nm(sus)+'。':''}${care.length?'可能是粗心：'+nm(care)+'。':''}${!stuck.length&&!sus.length?'沒有看到卡住的觀念！':''}`,document.getElementById('copied'),'已複製，可以貼到 LINE 傳給老師')}}}
+
 function trialCTA(g,sem,topic){return`<div class="cta"><h2>《加點心》${GN[g]}${SEMN[sem]}講義</h2><p>${topic?`「${esc(topic)}」這個觀念，講義裡有完整的重點圖解和分級練習。`:'每個單元都有重點圖解、小心陷阱和分級練習。'}先免費看試閱，適合再帶回家。</p>
  <div class="btns"><a class="btn" href="${trialURL(g,sem)}" target="_blank" rel="noopener">免費看試閱</a><a class="btn w" href="${SITE}#shop" target="_blank" rel="noopener">購買講義</a>${LINE_OA?`<a class="btn g" href="${LINE_OA}" target="_blank" rel="noopener">加 LINE 問老師</a>`:`<a class="btn g" href="${THREADS}" target="_blank" rel="noopener">私訊酥酥老師</a>`}</div></div>`}
 function sheet(gen,g,label,btn,msgEl){const p={seed:Math.floor(Math.random()*1e9),g,n:10,keys:[gen]};makePDF(p,btn,msgEl,`${label}補強練習卷`)}
