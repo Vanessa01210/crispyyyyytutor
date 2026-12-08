@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>酥酥紓壓小屋｜酥酥老師家教</title>
+<meta name="description" content="上課累了、寫作業卡住了，先休息一下再出發。捏泡泡紙、敲鍵盤、捏麻糬、深呼吸、丟煩惱，給孩子和老師的紓壓小遊戲。">
+<meta name="theme-color" content="#fbf4ea">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="../daily-reading/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf4ea; --paper-2:#f6ead9; --card:#fffdf8;
+  --ink:#5a4033; --muted:#8a7263;
+  --pink:#e9a29a; --pink-dark:#c9776d; --pink-soft:#f8dfda;
+  --sage:#9fb38a; --sage-dark:#6f8a5c; --sage-soft:#e6eedc;
+  --honey:#e7c27d; --honey-soft:#f8ebcd;
+  --line:#e6d5c2;
+  --hand:"ToneOZ Tsuipita","Iansui","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{color:var(--ink);font-family:var(--hand);font-size:17px;line-height:1.7;letter-spacing:.02em;background-color:var(--paper);
+  background-image:radial-gradient(rgba(233,162,154,.18) 2px,transparent 2px);background-size:26px 26px;min-height:100vh}
+button{font-family:inherit;color:var(--ink);cursor:pointer}
+.wrap{max-width:600px;margin:0 auto;padding:14px 16px 40px}
+.back{display:inline-block;font-size:14px;text-decoration:none;color:var(--muted);border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:3px 14px}
+.hero{text-align:center;margin:8px 0 14px}
+.hero img{width:64px;height:64px;border-radius:50%;border:3px solid var(--pink);background:#fff;margin:6px auto 0;display:block}
+h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-spacing:.08em}
+.sub{margin:0;color:var(--muted);font-size:16px}
+.sound{margin-top:8px;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:3px 14px;font-size:14px}
+.sound.on{background:var(--sage-soft);border-color:var(--sage)}
+
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.tab{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 2px 6px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab .ic{font-size:24px;line-height:1.1}
+.tab:focus{outline:none}.tab:focus-visible{outline:2px solid var(--pink-dark)}
+.tab.on{background:var(--pink-soft);border-color:var(--pink-dark);box-shadow:2px 3px 0 var(--pink)}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:4px 5px 0 var(--paper-2);overflow:hidden}
+.stage-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 4px;flex-wrap:wrap}
+.stage-head h2{font-size:21px;font-weight:400;margin:0;color:var(--pink-dark)}
+.stage-head p{margin:0;font-size:14px;color:var(--muted)}
+.game{display:none;padding:10px 14px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.game.on{display:block}
+.stats{display:flex;justify-content:center;gap:18px;font-size:15px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.stats b{font-weight:400;color:var(--pink-dark);font-size:20px}
+.btn{border:2px solid var(--pink-dark);background:var(--pink);color:#fff;border-radius:99px;padding:8px 20px;font-size:16px;box-shadow:2px 3px 0 var(--pink-dark)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:2px 3px 0 var(--line)}
+.center{text-align:center}
+.tip{text-align:center;font-size:13px;color:var(--muted);margin:14px 0 0}
+.float{position:absolute;pointer-events:none;font-size:18px;color:var(--pink-dark);animation:up 1s ease-out forwards;white-space:nowrap;z-index:5}
+@keyframes up{from{opacity:1;transform:translate(-50%,0) scale(.9)}to{opacity:0;transform:translate(-50%,-70px) scale(1.15)}}
+
+/* 1 泡泡紙 */
+.wrapbox{position:relative;background:linear-gradient(135deg,#eef3f7,#dfe9f1);border-radius:16px;padding:10px;touch-action:none}
+.bubbles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.bub{aspect-ratio:1;border-radius:50%;border:none;padding:0;background:radial-gradient(circle at 32% 28%,#fff 0 14%,rgba(255,255,255,.55) 15% 30%,rgba(190,214,232,.55) 62%,rgba(150,185,210,.75) 100%);box-shadow:inset -3px -4px 6px rgba(120,160,190,.35),0 2px 3px rgba(120,150,180,.25);transition:transform .08s}
+.bub:active{transform:scale(.92)}
+.bub.pop{background:radial-gradient(circle,rgba(200,215,228,.35),rgba(200,215,228,.15));box-shadow:inset 2px 2px 4px rgba(120,150,180,.25);transform:scale(.86)}
+.bub.pop::after{content:"";display:block;width:60%;height:2px;margin:auto;background:rgba(140,170,195,.5);transform:rotate(-25deg);position:relative;top:48%}
+
+/* 2 鍵盤 */
+.kbd{background:#e9ddd0;border-radius:16px;padding:10px 8px 12px;display:flex;flex-direction:column;gap:7px;position:relative;box-shadow:inset 0 -4px 0 #d8c8b6}
+.krow{display:flex;gap:6px;justify-content:center}
+.key{flex:1;max-width:46px;height:46px;border:none;border-radius:9px;background:var(--card);box-shadow:0 4px 0 #cbb7a2;font-size:16px;padding:0;transition:transform .04s,box-shadow .04s}
+.key.wide{max-width:none;flex:2.2}
+.key.space{max-width:none;flex:6}
+.key.c1{background:var(--pink-soft)}.key.c2{background:var(--sage-soft)}.key.c3{background:var(--honey-soft)}
+.key.down{transform:translateY(4px);box-shadow:0 0 0 #cbb7a2}
+.kmsg{text-align:center;min-height:30px;font-size:18px;color:var(--sage-dark);margin-bottom:6px}
+
+/* 3 麻糬 */
+.mochi-area{position:relative;height:300px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 78%,var(--paper-2) 78%);border-radius:16px;touch-action:none;cursor:grab}
+.mochi{width:220px;height:170px;margin-bottom:34px;transform-origin:50% 100%;transition:transform .12s}
+.mochi.boing{animation:boing .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boing{0%{transform:scale(1.35,.62)}35%{transform:scale(.86,1.18)}60%{transform:scale(1.06,.95)}80%{transform:scale(.98,1.02)}100%{transform:scale(1,1)}}
+.flavors{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.flv{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:3px 14px;font-size:14px}
+.flv.on{border-color:var(--pink-dark);background:var(--pink-soft)}
+
+/* 4 深呼吸 */
+.breath{position:relative;height:300px;display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;width:240px;height:240px;border-radius:50%;border:2px dashed var(--line)}
+.ball{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sage-soft) 40%,var(--sage) 100%);box-shadow:0 0 0 10px rgba(159,179,138,.15),0 0 40px rgba(159,179,138,.35);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:22px;color:var(--sage-dark);transition:transform 4s ease-in-out}
+.ball small{font-size:15px}
+.modes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+
+/* 5 丟煩惱 */
+.worry textarea{width:100%;height:96px;border:2px dashed var(--line);border-radius:14px;background:#fff;font:inherit;font-size:17px;color:var(--ink);padding:10px 12px;resize:none;line-height:1.6}
+.toss{position:relative;height:250px;border-radius:16px;background:linear-gradient(transparent 80%,var(--paper-2) 80%);overflow:hidden}
+.paper{position:absolute;left:16%;bottom:40px;width:120px;min-height:80px;background:#fff;border:1px solid #e9dccb;box-shadow:2px 3px 6px rgba(90,64,51,.15);padding:8px;font-size:13px;line-height:1.5;overflow:hidden;transition:all .6s cubic-bezier(.5,0,.3,1);display:none}
+.paper.show{display:block}
+.paper.ball{width:62px;min-height:62px;height:62px;border-radius:46% 54% 50% 48%;padding:0;font-size:0;left:22%;bottom:44px;background:
+  radial-gradient(circle at 30% 30%,#fff 0 20%,transparent 21%),repeating-linear-gradient(35deg,#fdfaf4 0 6px,#ece3d6 6px 8px),#fff;transform:rotate(-20deg);cursor:pointer}
+.paper.fly{animation:fly .9s cubic-bezier(.3,0,.6,1) forwards}
+@keyframes fly{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(110px,-140px) rotate(360deg)}100%{transform:translate(200px,10px) rotate(720deg) scale(.7);opacity:.9}}
+.bin{position:absolute;right:14%;bottom:30px;width:84px;height:96px}
+.bin.shake{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(5deg)}}
+.cheer{text-align:center;min-height:30px;color:var(--sage-dark);font-size:18px;margin:8px 0 2px}
+.row-btn{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+
+@media (max-width:380px){.tab{font-size:12px}.key{height:42px}.mochi{width:190px;height:150px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 回酥酥老師家教</a>
+  <div class="hero">
+    <img src="../img/avatar.png" alt="酥酥老師">
+    <h1>酥酥紓壓小屋</h1>
+    <p class="sub">上課累了、寫作業卡住了，先休息一下再出發 💛</p>
+    <button class="sound" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-g="bubble" onclick="show('bubble')"><span class="ic">🫧</span>捏泡泡</button>
+    <button class="tab" data-g="keys" onclick="show('keys')"><span class="ic">⌨️</span>敲鍵盤</button>
+    <button class="tab" data-g="mochi" onclick="show('mochi')"><span class="ic">🍡</span>捏麻糬</button>
+    <button class="tab" data-g="breath" onclick="show('breath')"><span class="ic">🌬️</span>深呼吸</button>
+    <button class="tab" data-g="worry" onclick="show('worry')"><span class="ic">🗑️</span>丟煩惱</button>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head"><h2 id="gTitle">捏泡泡紙</h2><p id="gHint">一顆一顆捏，也可以用手指一路滑過去</p></div>
+
+    <!-- 1 泡泡紙 -->
+    <section class="game on" id="g-bubble">
+      <div class="wrapbox" id="wrapbox"><div class="bubbles" id="bubbles"></div></div>
+      <div class="stats"><span>這張還剩 <b id="bLeft">0</b> 顆</span><span>總共捏破 <b id="bTotal">0</b> 顆</span></div>
+      <div class="center" style="margin-top:10px"><button class="btn ghost" onclick="newSheet()">換一張新的</button></div>
+    </section>
+
+    <!-- 2 鍵盤 -->
+    <section class="game" id="g-keys">
+      <div class="kmsg" id="kmsg">隨便敲，越亂越好～</div>
+      <div class="kbd" id="kbd"></div>
+      <div class="stats"><span>這次敲了 <b id="kNow">0</b> 下</span><span>最快連打 <b id="kCombo">0</b></span><span>總共 <b id="kTotal">0</b> 下</span></div>
+    </section>
+
+    <!-- 3 麻糬 -->
+    <section class="game" id="g-mochi">
+      <div class="mochi-area" id="mochiArea">
+        <svg class="mochi" id="mochi" viewBox="0 0 220 170" aria-label="軟軟的麻糬">
+          <ellipse cx="110" cy="162" rx="92" ry="8" fill="#000" opacity=".08"/>
+          <path id="mBody" d="M14 150 C4 90 40 18 110 18 C180 18 216 90 206 150 C200 164 20 164 14 150Z" fill="#f8dfda" stroke="#e9a29a" stroke-width="3"/>
+          <ellipse cx="70" cy="62" rx="22" ry="12" fill="#fff" opacity=".7" transform="rotate(-25 70 62)"/>
+          <g id="mFace">
+            <circle cx="80" cy="100" r="6" fill="#5a4033"/><circle cx="140" cy="100" r="6" fill="#5a4033"/>
+            <path d="M100 112 Q110 122 120 112" stroke="#5a4033" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </g>
+          <g id="mFace2" style="display:none">
+            <path d="M70 94 L86 102 L70 108" stroke="#5a4033" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M150 94 L134 102 L150 108" stroke="#5a4033" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="110" cy="118" rx="8" ry="6" fill="#5a4033"/>
+          </g>
+          <ellipse cx="62" cy="116" rx="11" ry="6" fill="#e9a29a" opacity=".6"/><ellipse cx="158" cy="116" rx="11" ry="6" fill="#e9a29a" opacity=".6"/>
+        </svg>
+      </div>
+      <div class="flavors">
+        <button class="flv on" onclick="flavor(this,'#f8dfda','#e9a29a')">草莓</button>
+        <button class="flv" onclick="flavor(this,'#e6eedc','#9fb38a')">抹茶</button>
+        <button class="flv" onclick="flavor(this,'#f8ebcd','#e7c27d')">花生</button>
+        <button class="flv" onclick="flavor(this,'#ebe5e2','#a8988f')">芝麻</button>
+      </div>
+      <div class="stats"><span>捏了 <b id="mCount">0</b> 下</span><span>按越久，彈越大力</span></div>
+    </section>
+
+    <!-- 4 深呼吸 -->
+    <section class="game" id="g-breath">
+      <div class="modes">
+        <button class="flv on" onclick="bMode(this,[4,2,6])">一般（吸4・停2・吐6）</button>
+        <button class="flv" onclick="bMode(this,[3,1,4])">小小孩（吸3・停1・吐4）</button>
+      </div>
+      <div class="breath"><div class="ring"></div><div class="ball" id="ball"><span id="bTxt">準備好了嗎</span><small id="bSec"></small></div></div>
+      <div class="center"><button class="btn" id="bBtn" onclick="toggleBreath()">開始深呼吸</button></div>
+      <div class="stats"><span>完成 <b id="bRounds">0</b> 次呼吸</span><span>做 5 次就會覺得好一點</span></div>
+    </section>
+
+    <!-- 5 丟煩惱 -->
+    <section class="game worry" id="g-worry">
+      <textarea id="wText" maxlength="120" placeholder="寫下現在讓你煩惱的事……&#10;（只會留在你的手機上，丟掉就消失了）"></textarea>
+      <div class="row-btn"><button class="btn" onclick="crumple()">揉成紙團</button></div>
+      <div class="toss" id="toss">
+        <div class="paper" id="paper" onclick="throwBall()"></div>
+        <svg class="bin" id="bin" viewBox="0 0 84 96" aria-label="垃圾桶">
+          <rect x="6" y="10" width="72" height="10" rx="5" fill="#9fb38a"/>
+          <path d="M12 22 H72 L66 92 H18Z" fill="#e6eedc" stroke="#9fb38a" stroke-width="3"/>
+          <path d="M30 34 L32 82 M42 34 V82 M54 34 L52 82" stroke="#9fb38a" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="cheer" id="cheer"></div>
+      <div class="stats"><span>已經丟掉 <b id="wCount">0</b> 個煩惱</span></div>
+    </section>
+  </div>
+  <p class="tip">點一下畫面後才會有音效・戴耳機更療癒 🎧<br>安卓手機捏泡泡時會輕輕震動</p>
+</div>
+
+<script>
+/* ---------- 共用：音效、計數儲存 ---------- */
+const store = { get(k, d){ try { const v = localStorage.getItem("susu-relax-"+k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+                set(k, v){ try { localStorage.setItem("susu-relax-"+k, JSON.stringify(v)); } catch(e){} } };
+let soundOn = store.get("sound", true), ac = null;
+function audio(){ if (!soundOn) return null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } } if (ac.state === "suspended") ac.resume(); return ac; }
+function toggleSound(){ soundOn = !soundOn; store.set("sound", soundOn); paintSound(); }
+function paintSound(){ const b = document.getElementById("soundBtn"); b.textContent = soundOn ? "🔊 音效：開" : "🔇 音效：關"; b.classList.toggle("on", soundOn); }
+paintSound();
+function noise(a, dur){ const n = a.createBuffer(1, a.sampleRate*dur, a.sampleRate), d = n.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 3); const s = a.createBufferSource(); s.buffer = n; return s; }
+function tone(a, type, f1, f2, dur, vol, t0=0){ const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t+dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
+const sfx = {
+  pop(){ const a = audio(); if (!a) return; const s = noise(a,.06), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = "bandpass"; f.frequency.value = 1400 + Math.random()*900; f.Q.value = 1.2; g.gain.value = .9; s.connect(f).connect(g).connect(a.destination); s.start();
+    tone(a,"sine",520+Math.random()*200,180,.06,.25); },
+  key(){ const a = audio(); if (!a) return; const s = noise(a,.035), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = "highpass"; f.frequency.value = 2200; g.gain.value = .55; s.connect(f).connect(g).connect(a.destination); s.start();
+    tone(a,"triangle",170+Math.random()*40,90,.05,.35); },
+  boing(p){ const a = audio(); if (!a) return; tone(a,"sine",160+p*60,420+p*200,.18,.35); tone(a,"sine",420+p*200,240,.3,.2,.16); },
+  squish(){ const a = audio(); if (!a) return; tone(a,"sine",260,140,.12,.18); },
+  chime(f){ const a = audio(); if (!a) return; tone(a,"sine",f,f*0.999,1.2,.18); tone(a,"sine",f*2,f*1.998,.8,.06); },
+  crumple(){ const a = audio(); if (!a) return; for (let i=0;i<6;i++){ const s = noise(a,.05), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime+i*.06;
+    f.type="bandpass"; f.frequency.value = 2500+Math.random()*2000; g.gain.value=.5; s.connect(f).connect(g).connect(a.destination); s.start(t); } },
+  whoosh(){ const a = audio(); if (!a) return; const s = noise(a,.5), f = a.createBiquadFilter(), g = a.createGain();
+    f.type="bandpass"; f.frequency.setValueAtTime(400,a.currentTime); f.frequency.exponentialRampToValueAtTime(2400,a.currentTime+.45); g.gain.value=.35; s.connect(f).connect(g).connect(a.destination); s.start(); },
+  thud(){ const a = audio(); if (!a) return; tone(a,"sine",140,50,.25,.6); tone(a,"sine",660,880,.15,.12,.12); tone(a,"sine",880,1320,.25,.1,.24); }
+};
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
+function floatText(parent, x, y, txt){ const el = document.createElement("span"); el.className = "float"; el.textContent = txt; el.style.left = x+"px"; el.style.top = y+"px"; parent.appendChild(el); setTimeout(() => el.remove(), 1000); }
+
+/* ---------- 分頁 ---------- */
+const INFO = {
+  bubble: ["捏泡泡紙", "一顆一顆捏，也可以用手指一路滑過去"],
+  keys:   ["敲鍵盤", "隨便亂敲，電腦鍵盤也可以直接打"],
+  mochi:  ["捏麻糬", "按住麻糬壓扁它，放開會彈回來"],
+  breath: ["深呼吸泡泡", "跟著泡泡變大吸氣、變小吐氣"],
+  worry:  ["丟掉煩惱", "寫下煩惱，揉一揉，丟進垃圾桶"]
+};
+let cur = "bubble";
+function show(g){
+  if (cur === "breath" && g !== "breath" && bRun) toggleBreath();
+  cur = g;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.g === g));
+  document.querySelectorAll(".game").forEach(s => s.classList.toggle("on", s.id === "g-"+g));
+  document.getElementById("gTitle").textContent = INFO[g][0]; document.getElementById("gHint").textContent = INFO[g][1];
+}
+
+/* ---------- 1 捏泡泡紙 ---------- */
+const N = 48; let bTotal = store.get("bubbles", 0), down = false;
+function newSheet(){ document.getElementById("bubbles").innerHTML = Array.from({length:N}, () => `<button class="bub" aria-label="泡泡"></button>`).join(""); updB(); }
+function updB(){ document.getElementById("bLeft").textContent = document.querySelectorAll(".bub:not(.pop)").length; document.getElementById("bTotal").textContent = bTotal; }
+function popIt(el){
+  if (!el || !el.classList.contains("bub") || el.classList.contains("pop")) return;
+  el.classList.add("pop"); sfx.pop(); buzz(12); bTotal++; store.set("bubbles", bTotal); updB();
+  if (!document.querySelector(".bub:not(.pop)")) { const box = document.getElementById("wrapbox"); floatText(box, box.clientWidth/2, box.clientHeight/2, "全部捏完！好舒服 ✨"); setTimeout(newSheet, 900); }
+}
+const wb = document.getElementById("wrapbox");
+wb.addEventListener("pointerdown", e => { down = true; popIt(e.target); });
+wb.addEventListener("pointermove", e => { if (down) popIt(document.elementFromPoint(e.clientX, e.clientY)); });
+addEventListener("pointerup", () => down = false); addEventListener("pointercancel", () => down = false);
+newSheet();
+
+/* ---------- 2 敲鍵盤 ---------- */
+const ROWS = ["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"], WORDS = ["耐心 +1","冷靜 +1","專注 +1","勇氣 +1","開心 +1","不生氣 +1","加油 +1","放鬆 +1","可愛 +1"];
+const CHEERS = ["敲得好！","繼續繼續～","壓力飛走了 🕊️","手指好忙喔","越敲越輕鬆","你真的很棒 💛"];
+let kNow = 0, kTotal = store.get("keys", 0), kCombo = store.get("combo", 0), streak = 0, lastT = 0;
+document.getElementById("kbd").innerHTML = ROWS.map((r,i) => `<div class="krow">${[...r].map((c,j) => `<button class="key c${(i+j)%4}" data-k="${c}">${c}</button>`).join("")}${i===2?`<button class="key wide c2" data-k="BACKSPACE">⌫</button>`:""}</div>`).join("")
+  + `<div class="krow"><button class="key wide c3" data-k="ENTER">Enter</button><button class="key space c1" data-k=" ">空白鍵</button><button class="key wide c3" data-k="!">！</button></div>`;
+function hit(k){
+  const el = document.querySelector(`.key[data-k="${CSS.escape(k)}"]`) || document.querySelector(".key.space");
+  el.classList.add("down"); setTimeout(() => el.classList.remove("down"), 90);
+  sfx.key(); kNow++; kTotal++; store.set("keys", kTotal);
+  const t = performance.now(); streak = t - lastT < 350 ? streak + 1 : 1; lastT = t;
+  if (streak > kCombo) { kCombo = streak; store.set("combo", kCombo); }
+  const kb = document.getElementById("kbd"), r = el.getBoundingClientRect(), br = kb.getBoundingClientRect();
+  if (kNow % 3 === 0 || k === "ENTER") floatText(kb, r.left - br.left + r.width/2, r.top - br.top, WORDS[Math.floor(Math.random()*WORDS.length)]);
+  if (kNow % 25 === 0) document.getElementById("kmsg").textContent = CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  document.getElementById("kNow").textContent = kNow; document.getElementById("kTotal").textContent = kTotal; document.getElementById("kCombo").textContent = kCombo;
+}
+document.getElementById("kbd").addEventListener("pointerdown", e => { const k = e.target.closest(".key"); if (k) { e.preventDefault(); hit(k.dataset.k); } });
+addEventListener("keydown", e => {
+  if (cur !== "keys" || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toUpperCase() : e.key.toUpperCase();
+  if (k.length === 1 || k === "ENTER" || k === "BACKSPACE") { e.preventDefault(); hit(k); }
+});
+document.getElementById("kTotal").textContent = kTotal; document.getElementById("kCombo").textContent = kCombo;
+
+/* ---------- 3 捏麻糬 ---------- */
+let mCount = store.get("mochi", 0), mDown = false, mStart = 0, mRaf = 0;
+const mochi = document.getElementById("mochi"), mArea = document.getElementById("mochiArea");
+document.getElementById("mCount").textContent = mCount;
+function face(squished){ document.getElementById("mFace").style.display = squished ? "none" : ""; document.getElementById("mFace2").style.display = squished ? "" : "none"; }
+function squeeze(){
+  if (!mDown) return;
+  const p = Math.min((performance.now() - mStart) / 900, 1), sx = 1 + .38*p, sy = 1 - .4*p;
+  mochi.style.transform = `scale(${sx},${sy})`; mRaf = requestAnimationFrame(squeeze);
+}
+mArea.addEventListener("pointerdown", e => {
+  e.preventDefault(); mDown = true; mStart = performance.now(); mochi.classList.remove("boing"); mochi.style.transition = "none";
+  face(true); sfx.squish(); buzz(8); squeeze();
+});
+function release(){
+  if (!mDown) return; mDown = false; cancelAnimationFrame(mRaf);
+  const p = Math.min((performance.now() - mStart) / 900, 1);
+  mochi.style.transform = ""; mochi.style.transition = ""; void mochi.offsetWidth; mochi.classList.add("boing");
+  sfx.boing(p); buzz(15); mCount++; store.set("mochi", mCount); document.getElementById("mCount").textContent = mCount;
+  if (p > .8) floatText(mArea, mArea.clientWidth/2, 40, ["Q 彈～","啵嚶！","好軟喔","再捏一次"][Math.floor(Math.random()*4)]);
+  setTimeout(() => face(false), 350);
+}
+mArea.addEventListener("pointerup", release); mArea.addEventListener("pointerleave", release); mArea.addEventListener("pointercancel", release);
+function flavor(btn, fill, stroke){ document.querySelectorAll("#g-mochi .flv").forEach(b => b.classList.toggle("on", b === btn)); const b = document.getElementById("mBody"); b.setAttribute("fill", fill); b.setAttribute("stroke", stroke); }
+
+/* ---------- 4 深呼吸 ---------- */
+let pattern = [4,2,6], bRun = false, bTimer = 0, bRounds = 0;
+const ball = document.getElementById("ball");
+function bMode(btn, p){ document.querySelectorAll("#g-breath .flv").forEach(b => b.classList.toggle("on", b === btn)); pattern = p; if (bRun) { toggleBreath(); toggleBreath(); } }
+function phase(i){
+  if (!bRun) return;
+  const [inh, hold, exh] = pattern, steps = [["吸氣", inh, 2.1, 392], ["停一下", hold, 2.1, 440], ["吐氣", exh, 1, 330]];
+  if (i === 3) { bRounds++; document.getElementById("bRounds").textContent = bRounds; i = 0; }
+  const [txt, sec, scale, f] = steps[i];
+  if (sec === 0) return phase(i+1);
+  ball.style.transition = `transform ${sec}s ease-in-out`; ball.style.transform = `scale(${scale})`;
+  document.getElementById("bTxt").textContent = txt; sfx.chime(f);
+  let left = sec; const tick = () => { document.getElementById("bSec").textContent = left > 0 ? left : ""; };
+  tick(); clearInterval(bTimer); bTimer = setInterval(() => { left--; tick(); if (left <= 0) { clearInterval(bTimer); phase(i+1); } }, 1000);
+}
+function toggleBreath(){
+  bRun = !bRun; document.getElementById("bBtn").textContent = bRun ? "先停下來" : "開始深呼吸";
+  if (bRun) { audio(); phase(0); }
+  else { clearInterval(bTimer); ball.style.transition = "transform 1s"; ball.style.transform = "scale(1)"; document.getElementById("bTxt").textContent = bRounds ? "很棒喔 💛" : "準備好了嗎"; document.getElementById("bSec").textContent = ""; }
+}
+
+/* ---------- 5 丟煩惱 ---------- */
+const GOOD = ["煩惱丟掉了！你已經很努力了 💛","垃圾桶幫你收好了，深呼吸一下 🌿","沒關係，一件一件慢慢來 ✨","丟得好準！現在輕鬆一點了嗎？","你比你想的還要勇敢 🦁","休息一下，等等會更好 ☁️"];
+let wCount = store.get("worries", 0), wState = "";
+document.getElementById("wCount").textContent = wCount;
+function crumple(){
+  const t = document.getElementById("wText"), p = document.getElementById("paper");
+  if (!t.value.trim()) { t.focus(); document.getElementById("cheer").textContent = "先寫下一件煩惱吧～"; return; }
+  p.className = "paper show"; p.textContent = t.value; t.value = ""; wState = "paper"; document.getElementById("cheer").textContent = "";
+  setTimeout(() => { p.classList.add("ball"); sfx.crumple(); buzz(30); wState = "ball"; document.getElementById("cheer").textContent = "點一下紙團，把它丟進垃圾桶！"; }, 500);
+}
+function throwBall(){
+  if (wState !== "ball") return; wState = "fly";
+  const p = document.getElementById("paper"), toss = document.getElementById("toss"), bin = document.getElementById("bin");
+  const dx = bin.getBoundingClientRect().left - p.getBoundingClientRect().left + 10;
+  p.style.setProperty("--dx", dx+"px"); p.animate([
+    { transform:"translate(0,0) rotate(0)" }, { transform:`translate(${dx*0.55}px,-150px) rotate(360deg)` }, { transform:`translate(${dx}px,-30px) rotate(620deg) scale(.75)` }, { transform:`translate(${dx}px,20px) rotate(720deg) scale(.6)`, opacity:0 }
+  ], { duration: 950, easing: "cubic-bezier(.3,0,.6,1)", fill: "forwards" });
+  sfx.whoosh();
+  setTimeout(() => {
+    sfx.thud(); buzz([20,40,20]); bin.classList.remove("shake"); void bin.offsetWidth; bin.classList.add("shake");
+    wCount++; store.set("worries", wCount); document.getElementById("wCount").textContent = wCount;
+    document.getElementById("cheer").textContent = GOOD[Math.floor(Math.random()*GOOD.length)];
+    floatText(toss, toss.clientWidth*0.8, 40, "咚！");
+    p.getAnimations().forEach(a => a.cancel()); p.className = "paper"; p.textContent = ""; wState = "";
+  }, 900);
+}
+</script>
+</body>
+</html>
