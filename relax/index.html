@@ -202,28 +202,62 @@ function audio(){ if (!soundOn) return null; if (!ac) { try { ac = new (window.A
 function toggleSound(){ soundOn = !soundOn; store.set("sound", soundOn); paintSound(); }
 function paintSound(){ const b = document.getElementById("soundBtn"); b.textContent = soundOn ? "🔊 音效：開" : "🔇 音效：關"; b.classList.toggle("on", soundOn); }
 paintSound();
-function noise(a, dur){ const n = a.createBuffer(1, a.sampleRate*dur, a.sampleRate), d = n.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 3); const s = a.createBufferSource(); s.buffer = n; return s; }
-function tone(a, type, f1, f2, dur, vol, t0=0){ const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+// ---- 音效合成：每種遊戲用不同的聲音設計 ----
+let master = null;
+function out(a){ if (!master){ const c = a.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; master = a.createGain(); master.gain.value = .9; master.connect(c).connect(a.destination); } return master; }
+const R = (a, b) => a + Math.random()*(b-a);
+function noise(a, dur, pow = 3){ const n = a.createBuffer(1, Math.max(1, a.sampleRate*dur|0), a.sampleRate), d = n.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, pow); const s = a.createBufferSource(); s.buffer = n; return s; }
+// 一小顆「顆粒」聲：濾波後的極短噪音（脆裂、紙張、按鍵都靠它疊出來）
+function grain(a, t, dur, type, freq, q, vol, pow = 3){ const s = noise(a, dur, pow), f = a.createBiquadFilter(), g = a.createGain();
+  f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol; s.connect(f).connect(g).connect(out(a)); s.start(a.currentTime + t); }
+function tone(a, type, f1, f2, dur, vol, t0 = 0, attack = .002){ const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
   o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t+dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+attack); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g).connect(out(a)); o.start(t); o.stop(t+dur+.05); }
 const sfx = {
-  pop(){ const a = audio(); if (!a) return; const s = noise(a,.06), f = a.createBiquadFilter(), g = a.createGain();
-    f.type = "bandpass"; f.frequency.value = 1400 + Math.random()*900; f.Q.value = 1.2; g.gain.value = .9; s.connect(f).connect(g).connect(a.destination); s.start();
-    tone(a,"sine",520+Math.random()*200,180,.06,.25); },
-  key(){ const a = audio(); if (!a) return; const s = noise(a,.035), f = a.createBiquadFilter(), g = a.createGain();
-    f.type = "highpass"; f.frequency.value = 2200; g.gain.value = .55; s.connect(f).connect(g).connect(a.destination); s.start();
-    tone(a,"triangle",170+Math.random()*40,90,.05,.35); },
-  crunch(n){ const a = audio(); if (!a) return; const k = n >= 4 ? 7 : 2 + n;
-    for (let i = 0; i < k; i++){ const s = noise(a,.03 + Math.random()*.03), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + i*(.012 + Math.random()*.02);
-      f.type = "highpass"; f.frequency.value = 2500 + Math.random()*3500; g.gain.value = n >= 4 ? 1 : .75; s.connect(f).connect(g).connect(a.destination); s.start(t); }
-    tone(a,"triangle",320,120,.05,.25); },
-  squish(){ const a = audio(); if (!a) return; tone(a,"sine",260,140,.12,.18); },
-  chime(f){ const a = audio(); if (!a) return; tone(a,"sine",f,f*0.999,1.2,.18); tone(a,"sine",f*2,f*1.998,.8,.06); },
-  crumple(){ const a = audio(); if (!a) return; for (let i=0;i<6;i++){ const s = noise(a,.05), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime+i*.06;
-    f.type="bandpass"; f.frequency.value = 2500+Math.random()*2000; g.gain.value=.5; s.connect(f).connect(g).connect(a.destination); s.start(t); } },
-  whoosh(){ const a = audio(); if (!a) return; const s = noise(a,.5), f = a.createBiquadFilter(), g = a.createGain();
-    f.type="bandpass"; f.frequency.setValueAtTime(400,a.currentTime); f.frequency.exponentialRampToValueAtTime(2400,a.currentTime+.45); g.gain.value=.35; s.connect(f).connect(g).connect(a.destination); s.start(); },
-  thud(){ const a = audio(); if (!a) return; tone(a,"sine",140,50,.25,.6); tone(a,"sine",660,880,.15,.12,.12); tone(a,"sine",880,1320,.25,.1,.24); }
+  // 泡泡紙：一聲很短很乾脆的「啵」，每顆音高不同
+  pop(){ const a = audio(); if (!a) return; const p = R(.8, 1.3);
+    grain(a, 0, .012, "highpass", 1800, .7, 1.3, 1.5);
+    tone(a, "sine", 950*p, 260*p, .045, .5);
+    grain(a, .004, .05, "bandpass", 900*p, 2, .35); },
+  // 機械鍵盤：按下「喀」＋觸底「咚」＋彈回小「嗒」；空白鍵、Enter 比較低沉
+  key(k){ const a = audio(); if (!a) return; const big = k === " " || k === "ENTER" || k === "BACKSPACE", p = R(.92, 1.08);
+    grain(a, 0, .008, "bandpass", (big ? 2600 : 3600)*p, 3, 2, 2);
+    tone(a, "sine", (big ? 150 : 210)*p, (big ? 70 : 110)*p, big ? .09 : .06, big ? 1.2 : .9, .006);
+    grain(a, .006, .03, "lowpass", big ? 500 : 800, 1, .6);
+    if (big) for (let i = 0; i < 3; i++) grain(a, .02 + i*.012, .01, "bandpass", 1800, 4, .25);
+    grain(a, R(.07, .09), .006, "highpass", 4200, 1, .25, 2); },
+  // 脆皮：依造型換聲音；第 4 下整個碎掉，後面還有碎片掉落的小聲音
+  crunch(n, food){ const a = audio(); if (!a) return; const big = n >= 4;
+    const P = { egg:   { f:[3500,7000], q:4, cnt:big?22:6, span:big?.28:.08, vol:2, low:0 },
+                apple: { f:[1200,2800], q:2.5, cnt:big?30:9, span:big?.35:.14, vol:.85, low:1 },
+                milk:  { f:[2200,4200], q:6, cnt:big?14:3, span:big?.22:.04, vol:3.2, low:0 },
+                donut: { f:[5500,9500], q:1.5, cnt:big?40:12, span:big?.4:.18, vol:.6, low:0 } }[food] || {};
+    for (let i = 0; i < P.cnt; i++) grain(a, Math.pow(Math.random(), 1.6)*P.span, R(.006, .02), "bandpass", R(P.f[0], P.f[1]), P.q, P.vol*R(.5, 1), 2);
+    if (P.low) tone(a, "sine", 180, 90, .08, .35);
+    if (food === "milk") tone(a, "square", 900, 600, .03, .3);
+    if (big) for (let i = 0; i < 6; i++) { const t = R(.35, .75); grain(a, t, .01, "bandpass", R(3000, 6000), 5, .25, 2); tone(a, "sine", R(1800, 3200), R(1500, 2600), .05, .05, t); } },
+  // 軟芯：濕濕軟軟的「啾～」（共振濾波器掃頻）
+  squish(){ const a = audio(); if (!a) return; const s = noise(a, .45, 1), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    f.type = "bandpass"; f.Q.value = 9; f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(1600, t+.15); f.frequency.exponentialRampToValueAtTime(280, t+.42);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(6, t+.03); g.gain.exponentialRampToValueAtTime(.0001, t+.44);
+    s.connect(f).connect(g).connect(out(a)); s.start(t); },
+  unsquish(){ const a = audio(); if (!a) return; const s = noise(a, .9, 1), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    f.type = "lowpass"; f.Q.value = 6; f.frequency.setValueAtTime(180, t); f.frequency.exponentialRampToValueAtTime(700, t+.8);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t+.2); g.gain.exponentialRampToValueAtTime(.0001, t+.88);
+    s.connect(f).connect(g).connect(out(a)); s.start(t); },
+  // 深呼吸：像頌缽的柔和鐘聲（慢慢浮出來）
+  chime(f){ const a = audio(); if (!a) return; tone(a, "sine", f, f*.998, 2.6, .22, 0, .08); tone(a, "sine", f*2.76, f*2.75, 1.4, .05, 0, .08); tone(a, "sine", f*5.4, f*5.39, .7, .02, 0, .08); },
+  // 揉紙：一連串大小不一的沙沙聲
+  crumple(){ const a = audio(); if (!a) return; for (let i = 0; i < 34; i++) grain(a, R(0, .6), R(.01, .04), "bandpass", R(1500, 6000), R(.8, 3), R(.2, .7), 2); },
+  whoosh(){ const a = audio(); if (!a) return; const s = noise(a, .55, 1), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    f.type = "bandpass"; f.Q.value = 1.5; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2200, t+.3); f.frequency.exponentialRampToValueAtTime(600, t+.55);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.6, t+.25); g.gain.exponentialRampToValueAtTime(.0001, t+.55); s.connect(f).connect(g).connect(out(a)); s.start(t); },
+  // 丟進垃圾桶：鐵桶「哐」＋成功的「叮咚」
+  thud(){ const a = audio(); if (!a) return; tone(a, "sine", 120, 55, .25, .8);
+    [310, 487, 742, 1130].forEach((f, i) => tone(a, "sine", f, f*.99, .5 - i*.08, .16 - i*.03, .005));
+    grain(a, 0, .05, "lowpass", 900, 1, .6);
+    tone(a, "triangle", 784, 784, .35, .18, .28, .01); tone(a, "triangle", 1175, 1175, .6, .16, .42, .01); }
 };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
 function floatText(parent, x, y, txt){ const el = document.createElement("span"); el.className = "float"; el.textContent = txt; el.style.left = x+"px"; el.style.top = y+"px"; parent.appendChild(el); setTimeout(() => el.remove(), 1000); }
@@ -269,7 +303,7 @@ document.getElementById("kbd").innerHTML = ROWS.map((r,i) => `<div class="krow">
 function hit(k){
   const el = document.querySelector(`.key[data-k="${CSS.escape(k)}"]`) || document.querySelector(".key.space");
   el.classList.add("down"); setTimeout(() => el.classList.remove("down"), 90);
-  sfx.key(); kNow++; kTotal++; store.set("keys", kTotal);
+  sfx.key(k); kNow++; kTotal++; store.set("keys", kTotal);
   const t = performance.now(); streak = t - lastT < 350 ? streak + 1 : 1; lastT = t;
   if (streak > kCombo) { kCombo = streak; store.set("combo", kCombo); }
   const kb = document.getElementById("kbd"), r = el.getBoundingClientRect(), br = kb.getBoundingClientRect();
@@ -343,7 +377,7 @@ function sqSqueeze(){ if (!sqDown) return; const p = Math.min((performance.now()
 sqArea.addEventListener("pointerdown", e => {
   e.preventDefault(); sqPress++; store.set("crispyPress", sqPress); document.getElementById("sqPress").textContent = sqPress;
   if (!sqBroken){
-    sqHits++; sfx.crunch(sqHits); buzz(sqHits < 4 ? 20 : [30,30,40]);
+    sqHits++; sfx.crunch(sqHits, sqFood); buzz(sqHits < 4 ? 20 : [30,30,40]);
     sqEl.classList.remove("tap"); void sqEl.offsetWidth; sqEl.classList.add("tap");
     if (sqHits >= 4){
       sqBroken = true; shatter(); sqCount++; store.set("crispy", sqCount); document.getElementById("sqCount").textContent = sqCount;
@@ -356,7 +390,7 @@ sqArea.addEventListener("pointerdown", e => {
 });
 function sqRelease(){
   if (!sqDown) return; sqDown = false; cancelAnimationFrame(sqRaf);
-  sqEl.classList.remove("hard"); void sqEl.offsetWidth; sqEl.style.transform = "";   // 慢慢回彈
+  sqEl.classList.remove("hard"); void sqEl.offsetWidth; sqEl.style.transform = ""; sfx.unsquish();   // 慢慢回彈
   setTimeout(() => sqFace("smile"), 600);
 }
 sqArea.addEventListener("pointerup", sqRelease); sqArea.addEventListener("pointerleave", sqRelease); sqArea.addEventListener("pointercancel", sqRelease);
