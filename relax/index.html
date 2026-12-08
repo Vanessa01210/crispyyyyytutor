@@ -91,6 +91,8 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 .ring{position:absolute;width:240px;height:240px;border-radius:50%;border:2px dashed var(--line)}
 .ball{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sage-soft) 40%,var(--sage) 100%);box-shadow:0 0 0 10px rgba(159,179,138,.15),0 0 40px rgba(159,179,138,.35);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:22px;color:var(--sage-dark);transition:transform 4s ease-in-out}
 .ball small{font-size:15px}
+.blabel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;font-size:24px;color:var(--sage-dark);line-height:1.3}
+.blabel small{font-size:18px}.blabel small:empty{display:none}
 .modes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 
 /* 5 丟煩惱 */
@@ -169,7 +171,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
         <button class="flv on" onclick="bMode(this,[4,2,6])">一般（吸4・停2・吐6）</button>
         <button class="flv" onclick="bMode(this,[3,1,4])">小小孩（吸3・停1・吐4）</button>
       </div>
-      <div class="breath"><div class="ring"></div><div class="ball" id="ball"><span id="bTxt">準備好了嗎</span><small id="bSec"></small></div></div>
+      <div class="breath"><div class="ring"></div><div class="ball" id="ball"></div><div class="blabel"><span id="bTxt">準備好了嗎</span><small id="bSec"></small></div></div>
       <div class="center"><button class="btn" id="bBtn" onclick="toggleBreath()">開始深呼吸</button></div>
       <div class="stats"><span>完成 <b id="bRounds">0</b> 次呼吸</span><span>做 5 次就會覺得好一點</span></div>
     </section>
