@@ -13,4 +13,5 @@ txt.write_text("".join(sorted(chars)), encoding="utf-8")
 subprocess.run(["pyftsubset", str(here / "zhuyin-src.ttf"), f"--text-file={txt}", "--unicodes=U+E01E0-E01EF",
                 "--layout-features=*", "--no-hinting", "--flavor=woff", f"--output-file={site / 'zhuyin.woff'}"], check=True)
 txt.unlink()
+print("提醒：讀音以教育部《重編國語辭典修訂本》為準，請確認已執行 tools/check_zhuyin.py")
 print("zhuyin.woff:", (site / "zhuyin.woff").stat().st_size // 1024, "KB,", len(chars), "chars")
