@@ -148,6 +148,18 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 .item .pr{color:var(--pink-dark);font-size:14px}
 .item.got{border-color:var(--pink-dark);background:var(--pink-soft)}
 .item .qty{position:absolute;top:-8px;right:-6px;background:var(--pink-dark);color:#fff;border-radius:99px;font-size:12px;min-width:22px;padding:0 5px}
+.cart-zone{position:relative;display:flex;justify-content:center;margin-top:14px;height:130px}
+.cart{position:relative;width:210px;height:126px}
+.cart.bump{animation:bump .35s}
+@keyframes bump{30%{transform:translateY(5px) scale(1.04,.96)}60%{transform:translateY(-3px)}}
+.cart-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.cart-in{position:absolute;left:50px;right:24px;top:0;height:76px;align-items:flex-end;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;gap:0 2px;overflow:hidden;z-index:1;font-size:24px;line-height:1.15}
+.cart-in span{display:inline-block}
+.cart-badge{position:absolute;right:4px;top:0;z-index:3;background:var(--pink-dark);color:#fff;border-radius:99px;min-width:28px;padding:0 7px;font-size:15px;text-align:center;box-shadow:1px 2px 0 rgba(0,0,0,.12)}
+.cart-badge[hidden]{display:none}
+.flyer{position:fixed;z-index:50;font-size:34px;pointer-events:none;line-height:1}
+.cart-in.empty span{animation:outgo .5s ease-in forwards}
+@keyframes outgo{to{transform:translateY(-40px) scale(.3);opacity:0}}
 .receipt{margin:12px auto 0;max-width:300px;background:#fff;border:1px dashed var(--line);padding:12px 16px;font-size:14px;line-height:1.7;box-shadow:2px 3px 0 var(--paper-2);animation:print .6s ease-out}
 .receipt[hidden]{display:none}
 .receipt h3{margin:0 0 4px;text-align:center;font-weight:400;font-size:18px;color:var(--pink-dark)}
@@ -287,6 +299,18 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
     <section class="game" id="g-shop">
       <div class="wallet"><span>酥酥幣餘額</span><b id="shopMoney">0</b></div>
       <div class="shelf" id="shelf"></div>
+      <div class="cart-zone">
+        <div class="cart" id="cart">
+          <div class="cart-in" id="cartIn"></div>
+          <svg viewBox="0 0 200 120" class="cart-svg" aria-label="購物車">
+            <path d="M8 14 H34 L46 30" fill="none" stroke="#c9776d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 30 H190 L174 88 H56Z" fill="rgba(248,223,218,.18)" stroke="#c9776d" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M70 30 L78 88 M100 30 L104 88 M130 30 L130 88 M160 30 L154 88 M48 50 H184 M52 70 H180" stroke="#c9776d" stroke-width="2.5" opacity=".3"/>
+            <circle cx="72" cy="106" r="10" fill="#fff" stroke="#c9776d" stroke-width="5"/><circle cx="160" cy="106" r="10" fill="#fff" stroke="#c9776d" stroke-width="5"/>
+          </svg>
+          <span class="cart-badge" id="cartBadge" hidden>0</span>
+        </div>
+      </div>
       <div class="row-btn"><button class="btn" onclick="shopCheckout()">結帳 🧾</button><button class="btn ghost" onclick="shopReset()">再領一次錢</button></div>
       <div class="receipt" id="receipt" hidden></div>
       <div class="stats"><span>總共買了 <b id="shopTotal">0</b> 樣東西</span><span>全部不用錢 😎</span></div>
@@ -370,6 +394,7 @@ const sfx = {
   // 血拚：收銀機「鏘」、硬幣、收據列印
   ching(){ const a = audio(); if (!a) return; tone(a, "triangle", 1568, 1568, .25, .25, 0, .003); tone(a, "triangle", 2093, 2093, .35, .2, .07, .003); grain(a, 0, .02, "highpass", 5000, 1, .25); },
   coins(){ const a = audio(); if (!a) return; for (let i = 0; i < 6; i++) tone(a, "triangle", R(2200, 3200), R(2100, 3000), .12, .06, i*.06 + R(0,.02), .002); },
+  plopCart(){ const a = audio(); if (!a) return; tone(a, "sine", 260, 150, .1, .35, 0, .003); grain(a, 0, .04, "lowpass", 1200, 1, .5); grain(a, .03, .02, "bandpass", 3000, 4, .25); },
   register(){ const a = audio(); if (!a) return; for (let i = 0; i < 14; i++) grain(a, i*.045, .03, "bandpass", 1800, 4, .3, 1); tone(a, "triangle", 2093, 2093, .5, .14, .7, .003); tone(a, "triangle", 2637, 2637, .6, .12, .78, .003); },
   // 丟進垃圾桶：鐵桶「哐」＋成功的「叮咚」
   thud(){ const a = audio(); if (!a) return; tone(a, "sine", 120, 55, .25, .8);
@@ -693,7 +718,7 @@ snake = [{x:7,y:7},{x:6,y:7},{x:5,y:7}]; dir = {x:1,y:0}; food = {x:11,y:7,e:"�
 const GOODS = [["🧸","大熊娃娃",880],["👗","洋裝",1290],["👟","新球鞋",2480],["🎮","遊戲機",9980],["🍰","草莓蛋糕",120],["🧋","珍珠奶茶",65],
   ["📚","整套漫畫",1500],["🎧","耳機",3290],["💍","閃亮戒指",5888],["🛹","滑板",1980],["🌸","一束花",450],["🏖️","海島旅行",36000]];
 let money, bag = {}, shopTotal = store.get("shop", 0);
-function shopReset(silent){ money = 100000; bag = {}; document.getElementById("receipt").hidden = true; renderShelf(); if (!silent) sfx.coins(); }
+function shopReset(silent){ money = 100000; bag = {}; cartItems = []; if (typeof drawCart === "function" && document.getElementById("cartIn")) drawCart(); document.getElementById("receipt").hidden = true; renderShelf(); if (!silent) sfx.coins(); }
 function renderShelf(){
   document.getElementById("shopMoney").textContent = money.toLocaleString();
   document.getElementById("shelf").innerHTML = GOODS.map(([em, name, pr], i) => `<button class="item${bag[i] ? " got" : ""}" onclick="shopBuy(${i})">${bag[i] ? `<span class="qty">×${bag[i]}</span>` : ""}<span class="em">${em}</span>${name}<small class="pr">$${pr.toLocaleString()}</small></button>`).join("");
@@ -702,7 +727,27 @@ function renderShelf(){
 function shopBuy(i){
   const [em, name, pr] = GOODS[i];
   if (money < pr) { sfx.bonk(); toastShop("錢不夠了！按「再領一次錢」💸"); return; }
-  money -= pr; bag[i] = (bag[i] || 0) + 1; shopTotal++; store.set("shop", shopTotal); sfx.ching(); buzz(10); renderShelf();
+  money -= pr; bag[i] = (bag[i] || 0) + 1; shopTotal++; store.set("shop", shopTotal); sfx.ching(); buzz(10);
+  const from = document.querySelectorAll("#shelf .item")[i].querySelector(".em").getBoundingClientRect();
+  renderShelf(); flyToCart(em, from);
+}
+let cartItems = [];
+function flyToCart(em, from){
+  const cart = document.getElementById("cart"), to = cart.getBoundingClientRect(), f = document.createElement("div");
+  f.className = "flyer"; f.textContent = em; f.style.left = from.left + "px"; f.style.top = from.top + "px"; document.body.appendChild(f);
+  const dx = to.left + to.width*0.55 - from.left - 17, dy = to.top + 30 - from.top, lift = Math.min(-60, dy*-0.25);
+  f.animate([
+    { transform: "translate(0,0) scale(1) rotate(0)" },
+    { transform: `translate(${dx*0.5}px,${lift}px) scale(1.15) rotate(-20deg)`, offset: .45 },
+    { transform: `translate(${dx}px,${dy}px) scale(.75) rotate(15deg)` }
+  ], { duration: 650, easing: "cubic-bezier(.4,0,.6,1)" }).onfinish = () => {
+    f.remove(); cartItems.push(em); drawCart(); sfx.plopCart(); cart.classList.remove("bump"); void cart.offsetWidth; cart.classList.add("bump");
+  };
+}
+function drawCart(){
+  const inn = document.getElementById("cartIn"), badge = document.getElementById("cartBadge");
+  inn.classList.remove("empty"); inn.innerHTML = cartItems.slice(-14).map(e => `<span>${e}</span>`).join("");
+  badge.hidden = !cartItems.length; badge.textContent = cartItems.length;
 }
 function toastShop(t){ const s = document.getElementById("g-shop"); floatText(s, s.clientWidth/2, 60, t); }
 function shopCheckout(){
@@ -712,6 +757,7 @@ function shopCheckout(){
   r.innerHTML = `<h3>酥酥百貨 收據</h3>` + items.map(([i, q]) => `<div class="ln"><span>${GOODS[i][0]} ${GOODS[i][1]} ×${q}</span><span>$${(GOODS[i][2]*q).toLocaleString()}</span></div>`).join("")
     + `<div class="ln tot"><span>合計</span><span>$${sum.toLocaleString()}</span></div><div class="ln"><span>實付</span><span style="color:var(--pink-dark)">$0　😎</span></div><div style="text-align:center;margin-top:6px;color:var(--muted)">謝謝光臨，買得開心就好 💛</div>`;
   r.hidden = false; r.style.animation = "none"; void r.offsetWidth; r.style.animation = ""; sfx.register(); bag = {}; renderShelf();
+  const inn = document.getElementById("cartIn"); inn.classList.add("empty"); setTimeout(() => { cartItems = []; drawCart(); }, 520);
 }
 shopReset(true);
 
