@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>酥酥紓壓小屋｜酥酥老師家教</title>
-<meta name="description" content="上課累了、寫作業卡住了，先休息一下再出發。捏泡泡紙、敲鍵盤、脆皮捏捏、深呼吸、丟煩惱，給孩子和老師的紓壓小遊戲。">
+<meta name="description" content="上課累了、寫作業卡住了，先休息一下再出發。捏泡泡紙、敲鍵盤、脆皮捏捏、深呼吸、丟煩惱、拔粉刺、挖耳屎、貪食蛇、零元血拚，給孩子和老師的紓壓小遊戲。">
 <meta name="theme-color" content="#fbf4ea">
 <link rel="icon" href="../img/favicon.png">
 <link rel="stylesheet" href="../daily-reading/fonts.css">
@@ -110,6 +110,51 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 .cheer{text-align:center;min-height:30px;color:var(--sage-dark);font-size:18px;margin:8px 0 2px}
 .row-btn{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 
+/* 6 拔粉刺 */
+.face-area{position:relative;height:300px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.nose{position:relative;width:250px;height:250px}
+.nose svg{width:100%;height:100%}
+.bh{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;cursor:pointer;touch-action:none}
+.bh i{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle,#4a3426 0 40%,#a07a5c 41% 70%,transparent 72%)}
+.bh svg.prog{position:absolute;inset:-6px;width:38px;height:38px;transform:rotate(-90deg)}
+.bh.out i{display:none}
+.plug{position:absolute;width:8px;height:22px;margin-left:-4px;border-radius:4px 4px 3px 3px;background:linear-gradient(#4a3426 0 25%,#f1e2b8 26%);pointer-events:none;animation:plug .9s ease-out forwards}
+@keyframes plug{0%{transform:translateY(8px) scaleY(.2);opacity:1}35%{transform:translateY(-14px) scaleY(1)}100%{transform:translateY(-60px) rotate(40deg);opacity:0}}
+.spark{position:absolute;pointer-events:none;animation:up 1s ease-out forwards;font-size:20px}
+
+/* 7 挖耳屎 */
+.ear-area{position:relative;height:310px;touch-action:none;overflow:hidden;border-radius:16px;background:var(--pink-soft)}
+.ear-area svg.ear{position:absolute;left:50%;top:50%;width:260px;height:290px;transform:translate(-50%,-50%)}
+.wax{position:absolute;border-radius:45% 55% 50% 50%;background:radial-gradient(circle at 35% 35%,#e7b85d,#b9822f 70%);box-shadow:inset -2px -2px 3px rgba(90,50,10,.35);transition:transform .1s}
+.pick{position:absolute;width:150px;height:22px;pointer-events:none;transform-origin:8px 50%;z-index:3;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.2))}
+.flake{position:absolute;width:6px;height:5px;border-radius:2px;background:#c8913a;pointer-events:none}
+
+/* 8 貪食蛇 */
+.snake-wrap{position:relative;display:flex;justify-content:center}
+#snakeCv{width:min(100%,330px);aspect-ratio:1;border-radius:14px;background:var(--sage-soft);touch-action:none;border:2px solid var(--sage)}
+.snake-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,253,248,.82);border-radius:14px;text-align:center}
+.snake-over[hidden]{display:none}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:6px;justify-content:center;margin-top:10px}
+.dpad button{border:2px solid var(--line);background:var(--card);border-radius:14px;font-size:22px;box-shadow:0 3px 0 var(--line)}
+.dpad button:active{transform:translateY(3px);box-shadow:none}
+
+/* 9 血拚 */
+.wallet{display:flex;justify-content:space-between;align-items:center;background:var(--honey-soft);border-radius:14px;padding:8px 14px;font-size:16px}
+.wallet b{font-weight:400;color:var(--pink-dark);font-size:22px}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.item{position:relative;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px 6px;text-align:center;line-height:1.3}
+.item .em{font-size:34px;display:block}
+.item small{display:block;font-size:13px;color:var(--muted)}
+.item .pr{color:var(--pink-dark);font-size:14px}
+.item.got{border-color:var(--pink-dark);background:var(--pink-soft)}
+.item .qty{position:absolute;top:-8px;right:-6px;background:var(--pink-dark);color:#fff;border-radius:99px;font-size:12px;min-width:22px;padding:0 5px}
+.receipt{margin:12px auto 0;max-width:300px;background:#fff;border:1px dashed var(--line);padding:12px 16px;font-size:14px;line-height:1.7;box-shadow:2px 3px 0 var(--paper-2);animation:print .6s ease-out}
+.receipt[hidden]{display:none}
+.receipt h3{margin:0 0 4px;text-align:center;font-weight:400;font-size:18px;color:var(--pink-dark)}
+.receipt .ln{display:flex;justify-content:space-between}
+.receipt .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-size:16px}
+@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+
 @media (max-width:380px){.tab{font-size:12px}.key{height:42px}.sq{width:210px;height:192px}}
 </style>
 </head>
@@ -129,6 +174,10 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
     <button class="tab" data-g="sq" onclick="show('sq')"><span class="ic">🥚</span>脆皮捏</button>
     <button class="tab" data-g="breath" onclick="show('breath')"><span class="ic">🌬️</span>深呼吸</button>
     <button class="tab" data-g="worry" onclick="show('worry')"><span class="ic">🗑️</span>丟煩惱</button>
+    <button class="tab" data-g="pore" onclick="show('pore')"><span class="ic">👃</span>拔粉刺</button>
+    <button class="tab" data-g="ear" onclick="show('ear')"><span class="ic">👂</span>挖耳屎</button>
+    <button class="tab" data-g="snake" onclick="show('snake')"><span class="ic">🐍</span>貪食蛇</button>
+    <button class="tab" data-g="shop" onclick="show('shop')"><span class="ic">🛍️</span>血拚</button>
   </div>
 
   <div class="stage">
@@ -191,6 +240,59 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
       <div class="cheer" id="cheer"></div>
       <div class="stats"><span>已經丟掉 <b id="wCount">0</b> 個煩惱</span></div>
     </section>
+
+    <!-- 6 拔粉刺 -->
+    <section class="game" id="g-pore">
+      <div class="face-area"><div class="nose" id="nose">
+        <svg viewBox="0 0 250 250" aria-label="草莓鼻">
+          <ellipse cx="125" cy="236" rx="80" ry="8" fill="#000" opacity=".07"/>
+          <path d="M125 18 C150 18 158 70 170 120 C182 165 215 175 210 205 C205 232 170 230 152 222 C140 236 110 236 98 222 C80 230 45 232 40 205 C35 175 68 165 80 120 C92 70 100 18 125 18Z" fill="#f6cdb5" stroke="#e2a98a" stroke-width="3"/>
+          <ellipse cx="108" cy="70" rx="9" ry="26" fill="#fff" opacity=".35" transform="rotate(8 108 70)"/>
+          <ellipse cx="96" cy="214" rx="14" ry="9" fill="#d88f78"/><ellipse cx="154" cy="214" rx="14" ry="9" fill="#d88f78"/>
+        </svg>
+      </div></div>
+      <div class="sq-state" id="poreState">按住黑點不放，等圈圈滿了就「噗」出來！</div>
+      <div class="stats"><span>這顆鼻子還剩 <b id="poreLeft">0</b> 個</span><span>總共拔了 <b id="poreTotal">0</b> 個</span></div>
+      <div class="center" style="margin-top:10px"><button class="btn ghost" onclick="poreNew()">換一個新鼻子</button></div>
+    </section>
+
+    <!-- 7 挖耳屎 -->
+    <section class="game" id="g-ear">
+      <div class="ear-area" id="earArea">
+        <svg class="ear" viewBox="0 0 260 290" aria-label="耳朵">
+          <path d="M150 20 C220 20 250 80 240 140 C232 190 200 205 190 240 C182 270 150 285 120 270 C95 258 105 230 85 215 C40 185 30 120 50 75 C70 35 105 20 150 20Z" fill="#f6cdb5" stroke="#e2a98a" stroke-width="4"/>
+          <path d="M150 50 C200 50 220 95 212 135 C205 170 180 180 172 205" fill="none" stroke="#e2a98a" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+          <ellipse cx="140" cy="150" rx="44" ry="52" fill="#e8a990"/>
+          <ellipse cx="140" cy="152" rx="30" ry="38" fill="#a8543f"/>
+          <ellipse cx="140" cy="155" rx="17" ry="24" fill="#5c2a22"/>
+        </svg>
+        <svg class="pick" id="pick" viewBox="0 0 150 22"><rect x="14" y="8" width="136" height="7" rx="3.5" fill="#d9b07a" stroke="#b78a52"/><path d="M2 6 Q2 16 12 16 L16 16 L16 8 Q8 9 8 4Z" fill="#d9b07a" stroke="#b78a52"/><circle cx="138" cy="11" r="7" fill="#fff" stroke="#e9a29a" stroke-width="2"/></svg>
+      </div>
+      <div class="sq-state" id="earState">手指按住拖曳耳扒子，在耳朵洞裡來回刮刮看～</div>
+      <div class="stats"><span>這隻耳朵還剩 <b id="earLeft">0</b> 塊</span><span>總共挖出 <b id="earTotal">0</b> 塊</span></div>
+      <div class="center" style="margin-top:10px"><button class="btn ghost" onclick="earNew()">換一隻耳朵</button></div>
+    </section>
+
+    <!-- 8 貪食蛇 -->
+    <section class="game" id="g-snake">
+      <div class="snake-wrap">
+        <canvas id="snakeCv" width="330" height="330"></canvas>
+        <div class="snake-over" id="snakeOver"><div id="snakeMsg" style="font-size:20px">吃水果長長大 🍓</div><button class="btn" onclick="snakeStart()">開始</button><small style="color:var(--muted)">在畫面上滑動、按方向鍵或下面的按鈕都可以轉彎</small></div>
+      </div>
+      <div class="dpad"><span></span><button onclick="snakeTurn(0,-1)" aria-label="上">⬆️</button><span></span><button onclick="snakeTurn(-1,0)" aria-label="左">⬅️</button><button onclick="snakeTurn(0,1)" aria-label="下">⬇️</button><button onclick="snakeTurn(1,0)" aria-label="右">➡️</button></div>
+      <div class="stats"><span>這次 <b id="snakeScore">0</b> 分</span><span>最高 <b id="snakeBest">0</b> 分</span></div>
+    </section>
+
+    <!-- 9 血拚 -->
+    <section class="game" id="g-shop">
+      <div class="wallet"><span>酥酥幣餘額</span><b id="shopMoney">0</b></div>
+      <div class="shelf" id="shelf"></div>
+      <div class="row-btn"><button class="btn" onclick="shopCheckout()">結帳 🧾</button><button class="btn ghost" onclick="shopReset()">再領一次錢</button></div>
+      <div class="receipt" id="receipt" hidden></div>
+      <div class="stats"><span>總共買了 <b id="shopTotal">0</b> 樣東西</span><span>全部不用錢 😎</span></div>
+    </section>
+
+
   </div>
   <p class="tip">點一下畫面後才會有音效・戴耳機更療癒 🎧<br>安卓手機捏泡泡時會輕輕震動</p>
 </div>
@@ -218,10 +320,10 @@ function tone(a, type, f1, f2, dur, vol, t0 = 0, attack = .002){ const o = a.cre
   o.connect(g).connect(out(a)); o.start(t); o.stop(t+dur+.05); }
 const sfx = {
   // 泡泡紙：一聲很短很乾脆的「啵」，每顆音高不同
-  pop(){ const a = audio(); if (!a) return; const p = R(.8, 1.3);
-    grain(a, 0, .012, "highpass", 1800, .7, 1.3, 1.5);
-    tone(a, "sine", 950*p, 260*p, .045, .5);
-    grain(a, .004, .05, "bandpass", 900*p, 2, .35); },
+  pop(){ const a = audio(); if (!a) return; const p = R(.85, 1.2);
+    grain(a, 0, .03, "lowpass", 1300*p, 1.2, .9, 2);
+    tone(a, "sine", 620*p, 200*p, .06, .3, 0, .004);
+    tone(a, "sine", 180*p, 110*p, .05, .2, 0, .003); },
   // 機械鍵盤：按下「喀」＋觸底「咚」＋彈回小「嗒」；空白鍵、Enter 比較低沉
   key(k){ const a = audio(); if (!a) return; const big = k === " " || k === "ENTER" || k === "BACKSPACE", p = R(.92, 1.08);
     grain(a, 0, .008, "bandpass", (big ? 2600 : 3600)*p, 3, 2, 2);
@@ -255,6 +357,20 @@ const sfx = {
   whoosh(){ const a = audio(); if (!a) return; const s = noise(a, .55, 1), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
     f.type = "bandpass"; f.Q.value = 1.5; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2200, t+.3); f.frequency.exponentialRampToValueAtTime(600, t+.55);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.6, t+.25); g.gain.exponentialRampToValueAtTime(.0001, t+.55); s.connect(f).connect(g).connect(out(a)); s.start(t); },
+  // 拔粉刺：按住時的悶悶擠壓聲、噴出來的「噗」
+  squeeze(){ const a = audio(); if (!a) return; tone(a, "sine", 140, 220, .35, .12, 0, .05); },
+  pore(){ const a = audio(); if (!a) return; tone(a, "sine", 380, 900, .07, .35, 0, .003); grain(a, .01, .05, "bandpass", 1500, 3, .5, 2); tone(a, "sine", 900, 500, .1, .12, .05); },
+  sparkle(){ const a = audio(); if (!a) return; [1319, 1568, 2093, 2637].forEach((f, i) => tone(a, "sine", f, f, .4, .07, i*.07, .005)); },
+  // 挖耳屎：沙沙的刮刮聲、掉出來的「啵」
+  scrape(){ const a = audio(); if (!a) return; grain(a, 0, R(.04, .07), "bandpass", R(2500, 4500), 2, .45, 1); },
+  plop(){ const a = audio(); if (!a) return; tone(a, "sine", 500, 160, .12, .35, 0, .003); grain(a, 0, .03, "lowpass", 800, 1, .4); },
+  // 貪食蛇：吃到水果音高越來越高、撞到「咚」
+  munch(n){ const a = audio(); if (!a) return; const f = 520 * Math.pow(2, ((n-1) % 12)/12); tone(a, "triangle", f, f*1.5, .08, .2, 0, .003); grain(a, 0, .03, "bandpass", 2000, 2, .3); },
+  bonk(){ const a = audio(); if (!a) return; tone(a, "triangle", 300, 120, .25, .3); tone(a, "sine", 150, 80, .3, .3); },
+  // 血拚：收銀機「鏘」、硬幣、收據列印
+  ching(){ const a = audio(); if (!a) return; tone(a, "triangle", 1568, 1568, .25, .12, 0, .003); tone(a, "triangle", 2093, 2093, .35, .1, .07, .003); grain(a, 0, .02, "highpass", 5000, 1, .25); },
+  coins(){ const a = audio(); if (!a) return; for (let i = 0; i < 6; i++) tone(a, "triangle", R(2200, 3200), R(2100, 3000), .12, .06, i*.06 + R(0,.02), .002); },
+  register(){ const a = audio(); if (!a) return; for (let i = 0; i < 14; i++) grain(a, i*.045, .03, "bandpass", 1800, 4, .3, 1); tone(a, "triangle", 2093, 2093, .5, .14, .7, .003); tone(a, "triangle", 2637, 2637, .6, .12, .78, .003); },
   // 丟進垃圾桶：鐵桶「哐」＋成功的「叮咚」
   thud(){ const a = audio(); if (!a) return; tone(a, "sine", 120, 55, .25, .8);
     [310, 487, 742, 1130].forEach((f, i) => tone(a, "sine", f, f*.99, .5 - i*.08, .16 - i*.03, .005));
@@ -270,10 +386,15 @@ const INFO = {
   keys:   ["敲鍵盤", "隨便亂敲，電腦鍵盤也可以直接打"],
   sq:     ["脆皮捏捏", "先咔嚓捏碎脆皮，再按住裡面軟軟的慢慢回彈"],
   breath: ["深呼吸泡泡", "跟著泡泡變大吸氣、變小吐氣"],
-  worry:  ["丟掉煩惱", "寫下煩惱，揉一揉，丟進垃圾桶"]
+  worry:  ["丟掉煩惱", "寫下煩惱，揉一揉，丟進垃圾桶"],
+  pore:   ["拔粉刺", "按住小黑點，圈圈滿了就噗出來"],
+  ear:    ["挖耳屎", "拖著耳扒子，在耳洞裡來回刮"],
+  snake:  ["貪食蛇", "吃水果長長大，不要撞到牆和自己"],
+  shop:   ["零元血拚", "十萬酥酥幣，想買什麼就買"]
 };
 let cur = "bubble";
 function show(g){
+  if (cur === "snake" && g !== "snake" && snakeOn) snakeEnd();
   if (cur === "breath" && g !== "breath" && bRun) toggleBreath();
   cur = g;
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.g === g));
@@ -446,6 +567,154 @@ function throwBall(){
     p.getAnimations().forEach(a => a.cancel()); p.className = "paper"; p.textContent = ""; wState = "";
   }, 900);
 }
+/* ---------- 6 拔粉刺：按住黑點，圈圈集滿就噴出來 ---------- */
+const PORE_SPOTS = [[118,70],[132,92],[108,110],[140,128],[96,140],[124,150],[150,160],[86,168],[110,178],[138,186],[162,190],[72,190],[100,198],[128,204],[176,204],[60,206]];
+let poreTotal = store.get("pores", 0), poreTimer = 0;
+const noseEl = document.getElementById("nose");
+function poreNew(){
+  noseEl.querySelectorAll(".bh,.plug,.spark").forEach(e => e.remove());
+  const pick = PORE_SPOTS.filter(() => Math.random() < .7);
+  pick.forEach(([x, y]) => {
+    const d = document.createElement("div"); d.className = "bh"; d.style.left = (x/250*100)+"%"; d.style.top = (y/250*100)+"%";
+    d.innerHTML = '<i></i><svg class="prog" viewBox="0 0 38 38"><circle cx="19" cy="19" r="16" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="100.5" stroke-dashoffset="100.5" stroke-linecap="round"/></svg>';
+    noseEl.appendChild(d);
+  });
+  updPore(); document.getElementById("poreState").textContent = "按住黑點不放，等圈圈滿了就「噗」出來！";
+}
+function updPore(){ document.getElementById("poreLeft").textContent = noseEl.querySelectorAll(".bh:not(.out)").length; document.getElementById("poreTotal").textContent = poreTotal; }
+noseEl.addEventListener("pointerdown", e => {
+  const bh = e.target.closest(".bh"); if (!bh || bh.classList.contains("out")) return;
+  e.preventDefault(); const c = bh.querySelector("circle"), t0 = performance.now(), need = R(350, 750); sfx.squeeze();
+  cancelAnimationFrame(poreTimer);
+  const step = () => {
+    const p = Math.min((performance.now()-t0)/need, 1); c.style.strokeDashoffset = 100.5*(1-p);
+    if (p < 1) { poreTimer = requestAnimationFrame(step); return; }
+    bh.classList.add("out"); c.style.opacity = 0; sfx.pore(); buzz(25);
+    const plug = document.createElement("div"); plug.className = "plug"; plug.style.left = bh.style.left; plug.style.top = `calc(${bh.style.top} - 12px)`; noseEl.appendChild(plug); setTimeout(() => plug.remove(), 900);
+    poreTotal++; store.set("pores", poreTotal); updPore();
+    if (!noseEl.querySelector(".bh:not(.out)")) { document.getElementById("poreState").textContent = "全部拔乾淨了！好乾淨的鼻子 ✨"; sfx.sparkle();
+      for (let i = 0; i < 5; i++) { const s = document.createElement("span"); s.className = "spark"; s.textContent = "✨"; s.style.left = R(20,80)+"%"; s.style.top = R(20,70)+"%"; noseEl.appendChild(s); setTimeout(() => s.remove(), 1000); }
+      setTimeout(poreNew, 1600); }
+  };
+  poreTimer = requestAnimationFrame(step);
+  const stop = () => { cancelAnimationFrame(poreTimer); if (!bh.classList.contains("out")) c.style.strokeDashoffset = 100.5; removeEventListener("pointerup", stop); };
+  addEventListener("pointerup", stop);
+});
+poreNew();
+
+/* ---------- 7 挖耳屎：拖著耳扒子刮過耳垢，刮到沒血量就掉出來 ---------- */
+let earTotal = store.get("ears", 0), earDown = false, lastScrape = 0;
+const earArea = document.getElementById("earArea"), pickEl = document.getElementById("pick");
+function earNew(){
+  earArea.querySelectorAll(".wax,.flake").forEach(e => e.remove());
+  const n = 4 + Math.floor(Math.random()*3);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random()*Math.PI*2, r = Math.random()*26, size = R(12, 22), el = document.createElement("div");
+    el.className = "wax"; el.dataset.hp = Math.round(size*1.6);
+    el.style.width = size+"px"; el.style.height = size*R(.7,1)+"px";
+    el.style.left = `calc(50% + ${10 + Math.cos(a)*r - size/2}px)`;
+    el.style.top = `calc(50% + ${7 + Math.sin(a)*r*1.3 - size/2}px)`;
+    earArea.appendChild(el);
+  }
+  updEar(); document.getElementById("earState").textContent = "手指按住拖曳耳扒子，在耳朵洞裡來回刮刮看～";
+}
+function updEar(){ document.getElementById("earLeft").textContent = earArea.querySelectorAll(".wax").length; document.getElementById("earTotal").textContent = earTotal; }
+function movePick(x, y){ pickEl.style.left = (x-8)+"px"; pickEl.style.top = (y-11)+"px"; pickEl.style.transform = "rotate(25deg)"; }
+function earPos(e){ const r = earArea.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+earArea.addEventListener("pointerdown", e => { e.preventDefault(); earDown = true; const [x,y] = earPos(e); movePick(x,y); scrape(x,y); try { earArea.setPointerCapture(e.pointerId); } catch(_){} });
+earArea.addEventListener("pointermove", e => { const [x,y] = earPos(e); movePick(x,y); if (earDown) scrape(x,y); });
+earArea.addEventListener("pointerup", () => earDown = false); earArea.addEventListener("pointercancel", () => earDown = false);
+function scrape(x, y){
+  earArea.querySelectorAll(".wax").forEach(w => {
+    const cx = w.offsetLeft + w.offsetWidth/2, cy = w.offsetTop + w.offsetHeight/2;
+    if (Math.hypot(cx-x, cy-y) > w.offsetWidth/2 + 10) return;
+    const now = performance.now(); if (now - lastScrape > 70) { sfx.scrape(); lastScrape = now; }
+    let hp = +w.dataset.hp - 1; w.dataset.hp = hp; w.style.transform = `translate(${R(-1.5,1.5)}px,${R(-1.5,1.5)}px) scale(${.6 + .4*Math.min(hp/20,1)})`;
+    if (Math.random() < .35) { const f = document.createElement("div"); f.className = "flake"; f.style.left = cx+"px"; f.style.top = cy+"px"; earArea.appendChild(f);
+      f.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${R(-30,30)}px,${R(40,90)}px) rotate(${R(0,300)}deg)`,opacity:0}],{duration:700,easing:"ease-in"}).onfinish = () => f.remove(); }
+    if (hp <= 0) {
+      w.animate([{transform:"scale(.7)"},{transform:`translate(${R(-60,60)}px,140px) rotate(200deg) scale(.6)`,opacity:0}],{duration:650,easing:"ease-in"}).onfinish = () => { w.remove(); updEar(); };
+      w.classList.remove("wax"); w.classList.add("flake"); sfx.plop(); buzz(20);
+      earTotal++; store.set("ears", earTotal); floatText(earArea, cx, cy-20, ["挖到了！","好大一塊！","好舒服～","清爽！"][Math.floor(Math.random()*4)]);
+      setTimeout(() => { updEar(); if (!earArea.querySelector(".wax")) { document.getElementById("earState").textContent = "耳朵乾乾淨淨了！聽得好清楚 👂✨"; sfx.sparkle(); setTimeout(earNew, 1600); } }, 700);
+    }
+  });
+}
+earNew(); movePick(250, 60);
+
+/* ---------- 8 貪食蛇 ---------- */
+const SN = 15, cv = document.getElementById("snakeCv"), cx2 = cv.getContext("2d"), CELL = cv.width / SN;
+const FRUITS = ["🍓","🍎","🍊","🍇","🍑","🍌","🍉","🍒"];
+let snake, dir, nextDir, food, snakeTimer = 0, snakeScore = 0, snakeBest = store.get("snakeBest", 0), snakeOn = false, speed;
+document.getElementById("snakeBest").textContent = snakeBest;
+function placeFood(){ do { food = { x: Math.floor(Math.random()*SN), y: Math.floor(Math.random()*SN), e: FRUITS[Math.floor(Math.random()*FRUITS.length)] }; } while (snake.some(s => s.x === food.x && s.y === food.y)); }
+function snakeStart(){
+  snake = [{x:7,y:7},{x:6,y:7},{x:5,y:7}]; dir = {x:1,y:0}; nextDir = dir; snakeScore = 0; speed = 170; placeFood();
+  document.getElementById("snakeScore").textContent = 0; document.getElementById("snakeOver").hidden = true; snakeOn = true; audio();
+  clearTimeout(snakeTimer); snakeTick();
+}
+function snakeTurn(x, y){ if (!snakeOn) return; if (x === -dir.x && y === -dir.y) return; nextDir = {x, y}; }
+function snakeTick(){
+  if (!snakeOn) return; dir = nextDir;
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+  if (head.x < 0 || head.y < 0 || head.x >= SN || head.y >= SN || snake.some(s => s.x === head.x && s.y === head.y)) return snakeEnd();
+  snake.unshift(head);
+  if (head.x === food.x && head.y === food.y) { snakeScore++; sfx.munch(snakeScore); buzz(10); document.getElementById("snakeScore").textContent = snakeScore; speed = Math.max(80, speed - 4); placeFood(); }
+  else snake.pop();
+  drawSnake(); snakeTimer = setTimeout(snakeTick, speed);
+}
+function drawSnake(){
+  cx2.clearRect(0, 0, cv.width, cv.height);
+  cx2.font = `${CELL*.85}px serif`; cx2.textAlign = "center"; cx2.textBaseline = "middle"; cx2.fillText(food.e, food.x*CELL + CELL/2, food.y*CELL + CELL/2 + 1);
+  snake.forEach((s, i) => { cx2.fillStyle = i === 0 ? "#6f8a5c" : (i % 2 ? "#9fb38a" : "#a9bd93"); const pad = i === 0 ? 1 : 2.5;
+    cx2.beginPath(); cx2.roundRect ? cx2.roundRect(s.x*CELL+pad, s.y*CELL+pad, CELL-pad*2, CELL-pad*2, 7) : cx2.rect(s.x*CELL+pad, s.y*CELL+pad, CELL-pad*2, CELL-pad*2); cx2.fill(); });
+  const h = snake[0], ex = h.x*CELL + CELL/2, ey = h.y*CELL + CELL/2; cx2.fillStyle = "#fff";
+  [[-1,1],[1,1]].forEach(([a]) => { const ox = dir.y ? a*5 : dir.x*4, oy = dir.x ? a*5 : dir.y*4; cx2.beginPath(); cx2.arc(ex+ox, ey+oy, 3.2, 0, 7); cx2.fill(); });
+  cx2.fillStyle = "#5a4033"; [[-1],[1]].forEach(([a]) => { const ox = dir.y ? a*5 : dir.x*5, oy = dir.x ? a*5 : dir.y*5; cx2.beginPath(); cx2.arc(ex+ox, ey+oy, 1.6, 0, 7); cx2.fill(); });
+}
+function snakeEnd(){
+  snakeOn = false; sfx.bonk();
+  if (snakeScore > snakeBest) { snakeBest = snakeScore; store.set("snakeBest", snakeBest); document.getElementById("snakeBest").textContent = snakeBest; }
+  document.getElementById("snakeMsg").textContent = snakeScore >= snakeBest && snakeScore > 0 ? `新紀錄！吃了 ${snakeScore} 顆水果 🎉` : `吃了 ${snakeScore} 顆水果，再來一次？`;
+  document.getElementById("snakeOver").hidden = false;
+}
+addEventListener("keydown", e => {
+  if (cur !== "snake") return;
+  const m = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0], w:[0,-1], s:[0,1], a:[-1,0], d:[1,0] }[e.key];
+  if (m) { e.preventDefault(); snakeTurn(...m); }
+});
+let sw0 = null;
+cv.addEventListener("pointerdown", e => { sw0 = [e.clientX, e.clientY]; });
+cv.addEventListener("pointerup", e => { if (!sw0) return; const dx = e.clientX - sw0[0], dy = e.clientY - sw0[1]; sw0 = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; Math.abs(dx) > Math.abs(dy) ? snakeTurn(Math.sign(dx), 0) : snakeTurn(0, Math.sign(dy)); });
+snake = [{x:7,y:7},{x:6,y:7},{x:5,y:7}]; dir = {x:1,y:0}; food = {x:11,y:7,e:"🍓"}; drawSnake();
+
+/* ---------- 9 血拚：用不完的酥酥幣，想買什麼就買 ---------- */
+const GOODS = [["🧸","大熊娃娃",880],["👗","洋裝",1290],["👟","新球鞋",2480],["🎮","遊戲機",9980],["🍰","草莓蛋糕",120],["🧋","珍珠奶茶",65],
+  ["📚","整套漫畫",1500],["🎧","耳機",3290],["💍","閃亮戒指",5888],["🛹","滑板",1980],["🌸","一束花",450],["🏖️","海島旅行",36000]];
+let money, bag = {}, shopTotal = store.get("shop", 0);
+function shopReset(silent){ money = 100000; bag = {}; document.getElementById("receipt").hidden = true; renderShelf(); if (!silent) sfx.coins(); }
+function renderShelf(){
+  document.getElementById("shopMoney").textContent = money.toLocaleString();
+  document.getElementById("shelf").innerHTML = GOODS.map(([em, name, pr], i) => `<button class="item${bag[i] ? " got" : ""}" onclick="shopBuy(${i})">${bag[i] ? `<span class="qty">×${bag[i]}</span>` : ""}<span class="em">${em}</span>${name}<small class="pr">$${pr.toLocaleString()}</small></button>`).join("");
+  document.getElementById("shopTotal").textContent = shopTotal;
+}
+function shopBuy(i){
+  const [em, name, pr] = GOODS[i];
+  if (money < pr) { sfx.bonk(); toastShop("錢不夠了！按「再領一次錢」💸"); return; }
+  money -= pr; bag[i] = (bag[i] || 0) + 1; shopTotal++; store.set("shop", shopTotal); sfx.ching(); buzz(10); renderShelf();
+}
+function toastShop(t){ const s = document.getElementById("g-shop"); floatText(s, s.clientWidth/2, 60, t); }
+function shopCheckout(){
+  const items = Object.entries(bag); const r = document.getElementById("receipt");
+  if (!items.length) { toastShop("先挑幾樣喜歡的吧 🛍️"); return; }
+  const sum = items.reduce((s, [i, q]) => s + GOODS[i][2]*q, 0);
+  r.innerHTML = `<h3>酥酥百貨 收據</h3>` + items.map(([i, q]) => `<div class="ln"><span>${GOODS[i][0]} ${GOODS[i][1]} ×${q}</span><span>$${(GOODS[i][2]*q).toLocaleString()}</span></div>`).join("")
+    + `<div class="ln tot"><span>合計</span><span>$${sum.toLocaleString()}</span></div><div class="ln"><span>實付</span><span style="color:var(--pink-dark)">$0　😎</span></div><div style="text-align:center;margin-top:6px;color:var(--muted)">謝謝光臨，買得開心就好 💛</div>`;
+  r.hidden = false; r.style.animation = "none"; void r.offsetWidth; r.style.animation = ""; sfx.register(); bag = {}; renderShelf();
+}
+shopReset(true);
+
 </script>
 </body>
 </html>
