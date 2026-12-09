@@ -359,16 +359,16 @@ const sfx = {
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.6, t+.25); g.gain.exponentialRampToValueAtTime(.0001, t+.55); s.connect(f).connect(g).connect(out(a)); s.start(t); },
   // 拔粉刺：按住時的悶悶擠壓聲、噴出來的「噗」
   squeeze(){ const a = audio(); if (!a) return; tone(a, "sine", 140, 220, .35, .12, 0, .05); },
-  pore(){ const a = audio(); if (!a) return; tone(a, "sine", 380, 900, .07, .35, 0, .003); grain(a, .01, .05, "bandpass", 1500, 3, .5, 2); tone(a, "sine", 900, 500, .1, .12, .05); },
+  pore(){ const a = audio(); if (!a) return; tone(a, "sine", 380, 900, .07, .7, 0, .003); grain(a, .01, .05, "bandpass", 1500, 3, 1.1, 2); tone(a, "sine", 900, 500, .1, .12, .05); },
   sparkle(){ const a = audio(); if (!a) return; [1319, 1568, 2093, 2637].forEach((f, i) => tone(a, "sine", f, f, .4, .07, i*.07, .005)); },
   // 挖耳屎：沙沙的刮刮聲、掉出來的「啵」
-  scrape(){ const a = audio(); if (!a) return; grain(a, 0, R(.04, .07), "bandpass", R(2500, 4500), 2, .45, 1); },
+  scrape(){ const a = audio(); if (!a) return; grain(a, 0, R(.04, .07), "bandpass", R(2500, 4500), 2, 1.1, 1); },
   plop(){ const a = audio(); if (!a) return; tone(a, "sine", 500, 160, .12, .35, 0, .003); grain(a, 0, .03, "lowpass", 800, 1, .4); },
   // 貪食蛇：吃到水果音高越來越高、撞到「咚」
-  munch(n){ const a = audio(); if (!a) return; const f = 520 * Math.pow(2, ((n-1) % 12)/12); tone(a, "triangle", f, f*1.5, .08, .2, 0, .003); grain(a, 0, .03, "bandpass", 2000, 2, .3); },
+  munch(n){ const a = audio(); if (!a) return; const f = 520 * Math.pow(2, ((n-1) % 12)/12); tone(a, "triangle", f, f*1.5, .08, .5, 0, .003); grain(a, 0, .03, "bandpass", 2000, 2, .7); },
   bonk(){ const a = audio(); if (!a) return; tone(a, "triangle", 300, 120, .25, .3); tone(a, "sine", 150, 80, .3, .3); },
   // 血拚：收銀機「鏘」、硬幣、收據列印
-  ching(){ const a = audio(); if (!a) return; tone(a, "triangle", 1568, 1568, .25, .12, 0, .003); tone(a, "triangle", 2093, 2093, .35, .1, .07, .003); grain(a, 0, .02, "highpass", 5000, 1, .25); },
+  ching(){ const a = audio(); if (!a) return; tone(a, "triangle", 1568, 1568, .25, .25, 0, .003); tone(a, "triangle", 2093, 2093, .35, .2, .07, .003); grain(a, 0, .02, "highpass", 5000, 1, .25); },
   coins(){ const a = audio(); if (!a) return; for (let i = 0; i < 6; i++) tone(a, "triangle", R(2200, 3200), R(2100, 3000), .12, .06, i*.06 + R(0,.02), .002); },
   register(){ const a = audio(); if (!a) return; for (let i = 0; i < 14; i++) grain(a, i*.045, .03, "bandpass", 1800, 4, .3, 1); tone(a, "triangle", 2093, 2093, .5, .14, .7, .003); tone(a, "triangle", 2637, 2637, .6, .12, .78, .003); },
   // 丟進垃圾桶：鐵桶「哐」＋成功的「叮咚」
