@@ -108,6 +108,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 .bin.shake{animation:shake .4s}
 @keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(5deg)}}
 .cheer{text-align:center;min-height:30px;color:var(--sage-dark);font-size:18px;margin:8px 0 2px}
+.row-btn[hidden]{display:none!important}
 .row-btn{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 
 /* 6 拔粉刺 */
@@ -138,32 +139,91 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 .dpad button{border:2px solid var(--line);background:var(--card);border-radius:14px;font-size:22px;box-shadow:0 3px 0 var(--line)}
 .dpad button:active{transform:translateY(3px);box-shadow:none}
 
-/* 9 血拚 */
-.wallet{display:flex;justify-content:space-between;align-items:center;background:var(--honey-soft);border-radius:14px;padding:8px 14px;font-size:16px}
-.wallet b{font-weight:400;color:var(--pink-dark);font-size:22px}
-.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.item{position:relative;border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px 6px;text-align:center;line-height:1.3}
-.item .em{font-size:34px;display:block}
-.item small{display:block;font-size:13px;color:var(--muted)}
-.item .pr{color:var(--pink-dark);font-size:14px}
-.item.got{border-color:var(--pink-dark);background:var(--pink-soft)}
-.item .qty{position:absolute;top:-8px;right:-6px;background:var(--pink-dark);color:#fff;border-radius:99px;font-size:12px;min-width:22px;padding:0 5px}
-.cart-zone{position:relative;display:flex;justify-content:center;margin-top:14px;height:130px}
-.cart{position:relative;width:210px;height:126px}
+/* 9 血拚：逛街商店街 */
+#g-shop{padding-left:0;padding-right:0}
+.mall-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 14px;background:var(--honey-soft);border-radius:14px;padding:6px 12px;font-size:15px}
+.mall-top b{font-weight:400;color:var(--pink-dark);font-size:20px}
+.mall-top .back2{white-space:nowrap;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:2px 12px;font-size:14px}
+.view{display:none}.view.on{display:block;animation:fadein .35s}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 街景 */
+.street{position:relative;margin-top:10px;background:linear-gradient(#d9eef7 0 46%,#fbf4ea 46%);overflow:hidden}
+.bunting{position:absolute;top:6px;left:0;right:0;height:22px;background:
+  conic-gradient(from 135deg at 50% 0,#f4a7b9 0 90deg,transparent 0) 0 0/36px 22px repeat-x;opacity:.8}
+.cloud{position:absolute;top:18px;font-size:30px;opacity:.85;animation:drift 22s linear infinite}
+@keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(460px)}}
+.shops-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:46px 18px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.shops-row::-webkit-scrollbar{display:none}
+.front{flex:0 0 150px;scroll-snap-align:center;border:none;padding:0;background:none;text-align:center;position:relative}
+.front .bld{position:relative;height:190px;border-radius:10px 10px 0 0;background:var(--bg);box-shadow:inset 0 -6px 0 rgba(0,0,0,.06),3px 4px 0 rgba(90,64,51,.12)}
+.front .sign{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffdf8;border:2.5px solid var(--dk);border-radius:10px;padding:1px 10px;font-size:15px;color:var(--dk);box-shadow:2px 2px 0 var(--dk)}
+.front .awn{position:absolute;top:22px;left:-6px;right:-6px;height:30px;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,var(--dk) 0 18px,#fff 18px 36px);box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.front .win{position:absolute;top:64px;left:12px;width:72px;height:62px;background:linear-gradient(135deg,#fffef8,#eaf4f8);border:4px solid #fff;border-radius:8px;font-size:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;line-height:1.1;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.front .door{position:absolute;bottom:0;right:14px;width:40px;height:76px;background:#a7795a;border-radius:20px 20px 0 0;border:3px solid #fff}
+.front .door::after{content:"";position:absolute;right:7px;top:40px;width:6px;height:6px;border-radius:50%;background:#f3d27a}
+.front .clerk{position:absolute;bottom:6px;left:20px;font-size:30px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.front .open{position:absolute;top:60px;right:10px;font-size:11px;background:#fff;border-radius:6px;padding:0 5px;color:var(--dk);transform:rotate(6deg)}
+.front:active .bld{transform:translateY(2px)}
+.road{height:44px;background:linear-gradient(#cdbba6 0 6px,#e9dfd2 6px);position:relative}
+.road::after{content:"";position:absolute;left:0;right:0;top:24px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 52px);opacity:.8}
+.walker{position:absolute;bottom:14px;font-size:26px;animation:walk 14s linear infinite}
+@keyframes walk{from{left:-40px}to{left:110%}}
+.street-tip{text-align:center;font-size:13px;color:var(--muted);margin:6px 0 0}
+/* 店內 */
+.shop-in{margin:10px 14px 0;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#fffaf2}
+.shop-head{position:relative;height:66px;background:var(--bg)}
+.shop-head .awn{position:absolute;left:0;right:0;bottom:-12px;height:26px;border-radius:0 0 12px 12px;background:repeating-linear-gradient(90deg,var(--dk) 0 20px,#fff 20px 40px)}
+.shop-head h3{margin:0;padding:10px 14px 0;font-weight:400;font-size:22px;color:#fff;text-shadow:1px 1px 0 var(--dk),-1px 1px 0 var(--dk),1px -1px 0 var(--dk),-1px -1px 0 var(--dk)}
+.clerk-say{display:flex;align-items:flex-end;gap:8px;margin:22px 12px 6px}
+.clerk-say .who{font-size:40px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+.clerk-say .say{position:relative;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:15px}
+.clerk-say .say::before{content:"";position:absolute;left:-9px;bottom:10px;border:7px solid transparent;border-right-color:var(--line)}
+.shelf2{display:grid;grid-template-columns:repeat(2,1fr);gap:0;padding:4px 8px 10px;background:repeating-linear-gradient(transparent 0 128px,#d8b48c 128px 136px)}
+.goods{position:relative;border:none;background:none;padding:8px 4px 10px;height:136px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;line-height:1.25}
+.goods .em{font-size:44px;transition:transform .15s;filter:drop-shadow(0 3px 0 rgba(90,64,51,.12))}
+.goods:active .em{transform:scale(.9)}
+.goods .nm{font-size:14px}
+.goods .tag{display:inline-block;margin-top:2px;background:#fff;border:1.5px dashed var(--dk);color:var(--dk);border-radius:8px;padding:0 7px;font-size:13px;transform:rotate(-3deg)}
+.goods .qty{position:absolute;top:6px;right:18%;background:var(--pink-dark);color:#fff;border-radius:99px;font-size:12px;min-width:22px;padding:0 5px}
+/* 購物車列 */
+.cartbar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 12px;background:rgba(255,253,248,.96);border-top:2px dashed var(--line)}
+.cart{position:relative;width:118px;height:72px;flex:none}
 .cart.bump{animation:bump .35s}
-@keyframes bump{30%{transform:translateY(5px) scale(1.04,.96)}60%{transform:translateY(-3px)}}
+@keyframes bump{30%{transform:translateY(4px) scale(1.05,.95)}60%{transform:translateY(-3px)}}
 .cart-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2}
-.cart-in{position:absolute;left:50px;right:24px;top:0;height:76px;align-items:flex-end;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;gap:0 2px;overflow:hidden;z-index:1;font-size:24px;line-height:1.15}
-.cart-in span{display:inline-block}
-.cart-badge{position:absolute;right:4px;top:0;z-index:3;background:var(--pink-dark);color:#fff;border-radius:99px;min-width:28px;padding:0 7px;font-size:15px;text-align:center;box-shadow:1px 2px 0 rgba(0,0,0,.12)}
-.cart-badge[hidden]{display:none}
-.flyer{position:fixed;z-index:50;font-size:34px;pointer-events:none;line-height:1}
+.cart-in{position:absolute;left:28px;right:12px;top:0;height:44px;display:flex;flex-wrap:wrap-reverse;align-items:flex-end;justify-content:center;overflow:hidden;z-index:1;font-size:16px;line-height:1.1}
 .cart-in.empty span{animation:outgo .5s ease-in forwards}
-@keyframes outgo{to{transform:translateY(-40px) scale(.3);opacity:0}}
-.receipt{margin:12px auto 0;max-width:300px;background:#fff;border:1px dashed var(--line);padding:12px 16px;font-size:14px;line-height:1.7;box-shadow:2px 3px 0 var(--paper-2);animation:print .6s ease-out}
-.receipt[hidden]{display:none}
+@keyframes outgo{to{transform:translateY(-30px) scale(.3);opacity:0}}
+.cart-badge{position:absolute;right:-4px;top:-4px;z-index:3;background:var(--pink-dark);color:#fff;border-radius:99px;min-width:24px;padding:0 6px;font-size:13px;text-align:center}
+.cart-badge[hidden]{display:none}
+.cart-sum{flex:1;font-size:14px;line-height:1.4;color:var(--muted)}
+.cart-sum b{font-weight:400;color:var(--ink);font-size:18px}
+.flyer{position:fixed;z-index:50;font-size:40px;pointer-events:none;line-height:1}
+/* 結帳 */
+.counter{margin:10px 14px 0;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#fffaf2;padding-bottom:12px}
+.cashier{display:flex;align-items:flex-end;gap:10px;padding:14px 14px 0}
+.cashier .who{font-size:46px;line-height:1}
+.desk{margin:6px 12px 0;height:58px;border-radius:12px;background:linear-gradient(#c79a6f,#a97b53);position:relative;overflow:hidden;box-shadow:inset 0 4px 0 rgba(255,255,255,.25)}
+.belt{position:absolute;left:8px;right:70px;top:10px;height:38px;border-radius:8px;background:repeating-linear-gradient(90deg,#4a3a30 0 10px,#5a473b 10px 20px);display:flex;align-items:center;gap:4px;padding:0 6px;overflow:hidden;font-size:26px}
+.belt span{animation:belt .5s ease-out}
+@keyframes belt{from{transform:translateX(200px)}to{transform:none}}
+.scanner{position:absolute;right:8px;top:8px;width:54px;height:42px;border-radius:8px;background:#e6eedc;border:3px solid #6f8a5c}
+.scanner.flash{background:#ff6b6b;box-shadow:0 0 12px #ff6b6b}
+.screen{margin:10px 12px 0;background:#2f3a33;color:#bff0b5;border-radius:10px;padding:8px 12px;font-family:ui-monospace,Menlo,monospace;font-size:15px;display:flex;justify-content:space-between}
+.paycard{position:relative;margin:12px auto 0;width:220px;height:70px}
+.reader{position:absolute;left:50%;top:6px;width:90px;height:56px;margin-left:-45px;background:#5a4033;border-radius:10px}
+.reader::after{content:"";position:absolute;left:10px;right:10px;top:8px;height:8px;border-radius:4px;background:#2a1f18}
+.card{position:absolute;left:-10px;top:0;width:96px;height:58px;border-radius:9px;background:linear-gradient(135deg,var(--pink),var(--honey));color:#fff;font-size:11px;padding:6px 8px;box-shadow:2px 3px 0 rgba(0,0,0,.12)}
+.card.swipe{animation:swipe 1s ease-in-out forwards}
+@keyframes swipe{0%{transform:translateX(0)}60%{transform:translateX(140px)}100%{transform:translateX(140px) translateY(-6px);opacity:0}}
+.paid{text-align:center;font-size:20px;color:var(--sage-dark);min-height:30px;margin-top:6px}
+.bags{text-align:center;font-size:34px;letter-spacing:2px;min-height:44px}
+.bags span{display:inline-block;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.receipt{margin:10px auto 0;max-width:290px;background:#fff;border:1px dashed var(--line);padding:12px 16px;font-size:14px;line-height:1.7;box-shadow:2px 3px 0 var(--paper-2);animation:print .8s ease-out}
 .receipt h3{margin:0 0 4px;text-align:center;font-weight:400;font-size:18px;color:var(--pink-dark)}
-.receipt .ln{display:flex;justify-content:space-between}
+.receipt .ln{display:flex;justify-content:space-between;gap:8px}
 .receipt .tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;font-size:16px}
 @keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 
@@ -295,25 +355,49 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
       <div class="stats"><span>這次 <b id="snakeScore">0</b> 分</span><span>最高 <b id="snakeBest">0</b> 分</span></div>
     </section>
 
-    <!-- 9 血拚 -->
+    <!-- 9 血拚：逛街商店街 -->
     <section class="game" id="g-shop">
-      <div class="wallet"><span>酥酥幣餘額</span><b id="shopMoney">0</b></div>
-      <div class="shelf" id="shelf"></div>
-      <div class="cart-zone">
+      <div class="mall-top"><span>👛 酥酥幣 <b id="shopMoney">100,000</b></span><button class="back2" id="backStreet" onclick="toStreet()" hidden>← 回到街上</button><button class="back2" onclick="shopReset()">💸 再領錢</button></div>
+
+      <div class="view on" id="vStreet">
+        <div class="street">
+          <div class="bunting"></div><span class="cloud">☁️</span><span class="cloud" style="animation-delay:-11s;top:30px;font-size:22px">☁️</span>
+          <div class="shops-row" id="shopsRow"></div>
+          <div class="road"><span class="walker">🚶‍♀️</span><span class="walker" style="animation-delay:-7s;animation-duration:18s">🐕</span></div>
+        </div>
+        <p class="street-tip">← 左右滑動逛逛，點一家店走進去 →</p>
+      </div>
+
+      <div class="view" id="vShop"></div>
+
+      <div class="view" id="vPay">
+        <div class="counter">
+          <div class="cashier"><span class="who">🐱</span><div class="clerk-say" style="margin:0"><div class="say" id="cashSay">歡迎光臨，我幫你結帳喔～</div></div></div>
+          <div class="desk"><div class="belt" id="belt"></div><div class="scanner" id="scanner"></div></div>
+          <div class="screen"><span id="scanName">準備刷條碼…</span><span>$<span id="scanSum">0</span></span></div>
+          <div class="paycard" id="paycard" hidden><div class="reader"></div><div class="card" id="card">酥酥卡 ♡<br><br>**** 0121</div></div>
+          <div class="paid" id="paidMsg"></div>
+          <div class="bags" id="bags"></div>
+          <div id="receiptBox"></div>
+          <div class="row-btn" id="payBtns" hidden><button class="btn" onclick="toStreet()">繼續逛街 🛍️</button></div>
+        </div>
+      </div>
+
+      <div class="cartbar">
         <div class="cart" id="cart">
           <div class="cart-in" id="cartIn"></div>
           <svg viewBox="0 0 200 120" class="cart-svg" aria-label="購物車">
-            <path d="M8 14 H34 L46 30" fill="none" stroke="#c9776d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M40 30 H190 L174 88 H56Z" fill="rgba(248,223,218,.18)" stroke="#c9776d" stroke-width="6" stroke-linejoin="round"/>
-            <path d="M70 30 L78 88 M100 30 L104 88 M130 30 L130 88 M160 30 L154 88 M48 50 H184 M52 70 H180" stroke="#c9776d" stroke-width="2.5" opacity=".3"/>
-            <circle cx="72" cy="106" r="10" fill="#fff" stroke="#c9776d" stroke-width="5"/><circle cx="160" cy="106" r="10" fill="#fff" stroke="#c9776d" stroke-width="5"/>
+            <path d="M8 14 H34 L46 30" fill="none" stroke="#c9776d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 30 H190 L174 88 H56Z" fill="rgba(248,223,218,.18)" stroke="#c9776d" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M70 30 L78 88 M100 30 L104 88 M130 30 L130 88 M160 30 L154 88 M48 50 H184 M52 70 H180" stroke="#c9776d" stroke-width="3" opacity=".3"/>
+            <circle cx="72" cy="106" r="11" fill="#fff" stroke="#c9776d" stroke-width="6"/><circle cx="160" cy="106" r="11" fill="#fff" stroke="#c9776d" stroke-width="6"/>
           </svg>
           <span class="cart-badge" id="cartBadge" hidden>0</span>
         </div>
+        <div class="cart-sum">購物車 <b id="cartCnt">0</b> 樣<br>小計 $<span id="cartSum">0</span></div>
+        <button class="btn" onclick="checkout()">去結帳</button>
       </div>
-      <div class="row-btn"><button class="btn" onclick="shopCheckout()">結帳 🧾</button><button class="btn ghost" onclick="shopReset()">再領一次錢</button></div>
-      <div class="receipt" id="receipt" hidden></div>
-      <div class="stats"><span>總共買了 <b id="shopTotal">0</b> 樣東西</span><span>全部不用錢 😎</span></div>
+      <div class="stats" style="padding:0 14px"><span>總共買了 <b id="shopTotal">0</b> 樣東西</span><span>全部不用錢 😎</span></div>
     </section>
 
 
@@ -395,6 +479,11 @@ const sfx = {
   ching(){ const a = audio(); if (!a) return; tone(a, "triangle", 1568, 1568, .25, .25, 0, .003); tone(a, "triangle", 2093, 2093, .35, .2, .07, .003); grain(a, 0, .02, "highpass", 5000, 1, .25); },
   coins(){ const a = audio(); if (!a) return; for (let i = 0; i < 6; i++) tone(a, "triangle", R(2200, 3200), R(2100, 3000), .12, .06, i*.06 + R(0,.02), .002); },
   plopCart(){ const a = audio(); if (!a) return; tone(a, "sine", 260, 150, .1, .35, 0, .003); grain(a, 0, .04, "lowpass", 1200, 1, .5); grain(a, .03, .02, "bandpass", 3000, 4, .25); },
+  doorbell(){ const a = audio(); if (!a) return; tone(a, "sine", 1319, 1319, .5, .14, 0, .004); tone(a, "sine", 1047, 1047, .7, .14, .18, .004); },
+  beep(){ const a = audio(); if (!a) return; tone(a, "square", 2400, 2400, .07, .09, 0, .002); },
+  swipe(){ const a = audio(); if (!a) return; const s = noise(a, .5, 1), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(800, t); f.frequency.linearRampToValueAtTime(2600, t+.45);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t+.1); g.gain.exponentialRampToValueAtTime(.0001, t+.5); s.connect(f).connect(g).connect(out(a)); s.start(t); },
   register(){ const a = audio(); if (!a) return; for (let i = 0; i < 14; i++) grain(a, i*.045, .03, "bandpass", 1800, 4, .3, 1); tone(a, "triangle", 2093, 2093, .5, .14, .7, .003); tone(a, "triangle", 2637, 2637, .6, .12, .78, .003); },
   // 丟進垃圾桶：鐵桶「哐」＋成功的「叮咚」
   thud(){ const a = audio(); if (!a) return; tone(a, "sine", 120, 55, .25, .8);
@@ -415,7 +504,7 @@ const INFO = {
   pore:   ["拔粉刺", "按住小黑點，圈圈滿了就噗出來"],
   ear:    ["挖耳屎", "拖著耳扒子，在耳洞裡來回刮"],
   snake:  ["貪食蛇", "吃水果長長大，不要撞到牆和自己"],
-  shop:   ["零元血拚", "十萬酥酥幣，想買什麼就買"]
+  shop:   ["酥酥商店街", "逛逛小店、買東西放進購物車，結帳全部不用錢"]
 };
 let cur = "bubble";
 function show(g){
@@ -714,52 +803,90 @@ cv.addEventListener("pointerup", e => { if (!sw0) return; const dx = e.clientX -
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; Math.abs(dx) > Math.abs(dy) ? snakeTurn(Math.sign(dx), 0) : snakeTurn(0, Math.sign(dy)); });
 snake = [{x:7,y:7},{x:6,y:7},{x:5,y:7}]; dir = {x:1,y:0}; food = {x:11,y:7,e:"🍓"}; drawSnake();
 
-/* ---------- 9 血拚：用不完的酥酥幣，想買什麼就買 ---------- */
-const GOODS = [["🧸","大熊娃娃",880],["👗","洋裝",1290],["👟","新球鞋",2480],["🎮","遊戲機",9980],["🍰","草莓蛋糕",120],["🧋","珍珠奶茶",65],
-  ["📚","整套漫畫",1500],["🎧","耳機",3290],["💍","閃亮戒指",5888],["🛹","滑板",1980],["🌸","一束花",450],["🏖️","海島旅行",36000]];
-let money, bag = {}, shopTotal = store.get("shop", 0);
-function shopReset(silent){ money = 100000; bag = {}; cartItems = []; if (typeof drawCart === "function" && document.getElementById("cartIn")) drawCart(); document.getElementById("receipt").hidden = true; renderShelf(); if (!silent) sfx.coins(); }
-function renderShelf(){
-  document.getElementById("shopMoney").textContent = money.toLocaleString();
-  document.getElementById("shelf").innerHTML = GOODS.map(([em, name, pr], i) => `<button class="item${bag[i] ? " got" : ""}" onclick="shopBuy(${i})">${bag[i] ? `<span class="qty">×${bag[i]}</span>` : ""}<span class="em">${em}</span>${name}<small class="pr">$${pr.toLocaleString()}</small></button>`).join("");
-  document.getElementById("shopTotal").textContent = shopTotal;
+/* ---------- 9 血拚：逛街商店街（街景 → 走進店裡 → 放進購物車 → 櫃台結帳） ---------- */
+const SHOPS = [
+  { name:"酥酥甜點屋", bg:"#f8dfda", dk:"#d97a92", clerk:"🐰", hi:["歡迎光臨～蛋糕剛出爐喔！","要不要來一杯珍奶？","今天的甜甜圈特別香～"],
+    items:[["🍰","草莓蛋糕",120],["🧁","杯子蛋糕",80],["🍩","甜甜圈",45],["🧋","珍珠奶茶",65],["🍦","霜淇淋",35],["🍪","巧克力餅乾",60]] },
+  { name:"熊熊玩具店", bg:"#f8ebcd", dk:"#c99a3e", clerk:"🐻", hi:["要不要抱抱新來的娃娃？","遊戲機剛到貨喔！","慢慢挑，每個都很可愛～"],
+    items:[["🧸","大熊娃娃",880],["🎮","遊戲機",9980],["🪀","溜溜球",99],["🛹","滑板",1980],["🎈","氣球",30],["🧩","拼圖",350]] },
+  { name:"小花服飾", bg:"#efe3f5", dk:"#9b72b8", clerk:"🦊", hi:["這件很適合你耶～","試穿看看嘛！","今天全館都不用錢喔 😉"],
+    items:[["👗","洋裝",1290],["👟","新球鞋",2480],["🧢","棒球帽",490],["👜","包包",3680],["🧣","圍巾",590],["🕶️","太陽眼鏡",890]] },
+  { name:"小樹文具書店", bg:"#e6eedc", dk:"#6f8a5c", clerk:"🐢", hi:["慢慢挑，不急喔～","新的手帳本很好寫！","要不要一套漫畫？"],
+    items:[["📚","整套漫畫",1500],["✏️","可愛鉛筆",25],["🖍️","蠟筆盒",180],["📒","手帳本",320],["🎨","水彩組",450],["📖","故事書",280]] },
+  { name:"夢想旅行社", bg:"#dcecf6", dk:"#5c97c2", clerk:"🐧", hi:["想去哪裡放假呢？","海島旅行最紓壓了！","行李準備好了嗎？"],
+    items:[["🏖️","海島旅行",36000],["🗻","富士山之旅",28000],["🎡","遊樂園門票",1200],["🏕️","露營",3500],["🚢","郵輪假期",58000],["🎢","雲霄飛車",600]] }
+];
+let money = 100000, cart = [], shopTotal = store.get("shop", 0), curShop = 0, paying = false;
+const $ = id => document.getElementById(id);
+function money$(){ $("shopMoney").textContent = money.toLocaleString(); }
+function view(v){ ["vStreet","vShop","vPay"].forEach(x => $(x).classList.toggle("on", x === v)); $("backStreet").hidden = v === "vStreet"; }
+function renderStreet(){
+  $("shopsRow").innerHTML = SHOPS.map((s, i) => `<button class="front" style="--bg:${s.bg};--dk:${s.dk}" onclick="enterShop(${i})">
+    <div class="bld"><span class="sign">${s.name}</span><span class="awn"></span><span class="open">OPEN</span>
+    <span class="win">${s.items.slice(0,4).map(x => x[0]).join("")}</span><span class="door"></span><span class="clerk">${s.clerk}</span></div></button>`).join("");
 }
-function shopBuy(i){
-  const [em, name, pr] = GOODS[i];
-  if (money < pr) { sfx.bonk(); toastShop("錢不夠了！按「再領一次錢」💸"); return; }
-  money -= pr; bag[i] = (bag[i] || 0) + 1; shopTotal++; store.set("shop", shopTotal); sfx.ching(); buzz(10);
-  const from = document.querySelectorAll("#shelf .item")[i].querySelector(".em").getBoundingClientRect();
-  renderShelf(); flyToCart(em, from);
+function enterShop(i){
+  curShop = i; const s = SHOPS[i]; sfx.doorbell();
+  $("vShop").innerHTML = `<div class="shop-in" style="--bg:${s.dk};--dk:${s.dk}">
+    <div class="shop-head"><h3>${s.name}</h3><span class="awn" style="--dk:${s.dk}"></span></div>
+    <div class="clerk-say"><span class="who">${s.clerk}</span><div class="say">${s.hi[Math.floor(Math.random()*s.hi.length)]}</div></div>
+    <div class="shelf2">${s.items.map(([em, nm, pr], k) => { const q = cart.filter(c => c.s === i && c.k === k).length;
+      return `<button class="goods" style="--dk:${s.dk}" onclick="buy(${i},${k},this)">${q ? `<span class="qty">×${q}</span>` : ""}<span class="em">${em}</span><span class="nm">${nm}</span><span class="tag">$${pr.toLocaleString()}</span></button>`; }).join("")}</div></div>`;
+  view("vShop");
 }
-let cartItems = [];
+function toStreet(){ view("vStreet"); }
+function buy(i, k, btn){
+  const [em, nm, pr] = SHOPS[i].items[k];
+  if (money < pr) { sfx.bonk(); floatText($("g-shop"), $("g-shop").clientWidth/2, 80, "錢不夠了！按「💸 再領錢」"); return; }
+  money -= pr; money$(); cart.push({ s:i, k, em, nm, pr }); shopTotal++; store.set("shop", shopTotal); $("shopTotal").textContent = shopTotal;
+  sfx.ching(); buzz(10);
+  const from = btn.querySelector(".em").getBoundingClientRect();
+  let q = btn.querySelector(".qty"); if (!q) { q = document.createElement("span"); q.className = "qty"; btn.prepend(q); }
+  q.textContent = "×" + cart.filter(c => c.s === i && c.k === k).length;
+  flyToCart(em, from);
+}
 function flyToCart(em, from){
-  const cart = document.getElementById("cart"), to = cart.getBoundingClientRect(), f = document.createElement("div");
+  const c = $("cart"), to = c.getBoundingClientRect(), f = document.createElement("div");
   f.className = "flyer"; f.textContent = em; f.style.left = from.left + "px"; f.style.top = from.top + "px"; document.body.appendChild(f);
-  const dx = to.left + to.width*0.55 - from.left - 17, dy = to.top + 30 - from.top, lift = Math.min(-60, dy*-0.25);
-  f.animate([
-    { transform: "translate(0,0) scale(1) rotate(0)" },
-    { transform: `translate(${dx*0.5}px,${lift}px) scale(1.15) rotate(-20deg)`, offset: .45 },
-    { transform: `translate(${dx}px,${dy}px) scale(.75) rotate(15deg)` }
-  ], { duration: 650, easing: "cubic-bezier(.4,0,.6,1)" }).onfinish = () => {
-    f.remove(); cartItems.push(em); drawCart(); sfx.plopCart(); cart.classList.remove("bump"); void cart.offsetWidth; cart.classList.add("bump");
-  };
+  const dx = to.left + to.width*.55 - from.left - 20, dy = to.top + 6 - from.top;
+  f.animate([{ transform:"translate(0,0) scale(1) rotate(0)" }, { transform:`translate(${dx*.5}px,${Math.min(-70, dy*-.2)}px) scale(1.2) rotate(-25deg)`, offset:.45 }, { transform:`translate(${dx}px,${dy}px) scale(.45) rotate(20deg)` }],
+    { duration:700, easing:"cubic-bezier(.4,0,.6,1)" }).onfinish = () => { f.remove(); drawCart(); sfx.plopCart(); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); };
 }
 function drawCart(){
-  const inn = document.getElementById("cartIn"), badge = document.getElementById("cartBadge");
-  inn.classList.remove("empty"); inn.innerHTML = cartItems.slice(-14).map(e => `<span>${e}</span>`).join("");
-  badge.hidden = !cartItems.length; badge.textContent = cartItems.length;
+  $("cartIn").classList.remove("empty"); $("cartIn").innerHTML = cart.slice(-12).map(c => `<span>${c.em}</span>`).join("");
+  $("cartBadge").hidden = !cart.length; $("cartBadge").textContent = cart.length;
+  $("cartCnt").textContent = cart.length; $("cartSum").textContent = cart.reduce((s, c) => s + c.pr, 0).toLocaleString();
 }
-function toastShop(t){ const s = document.getElementById("g-shop"); floatText(s, s.clientWidth/2, 60, t); }
-function shopCheckout(){
-  const items = Object.entries(bag); const r = document.getElementById("receipt");
-  if (!items.length) { toastShop("先挑幾樣喜歡的吧 🛍️"); return; }
-  const sum = items.reduce((s, [i, q]) => s + GOODS[i][2]*q, 0);
-  r.innerHTML = `<h3>酥酥百貨 收據</h3>` + items.map(([i, q]) => `<div class="ln"><span>${GOODS[i][0]} ${GOODS[i][1]} ×${q}</span><span>$${(GOODS[i][2]*q).toLocaleString()}</span></div>`).join("")
-    + `<div class="ln tot"><span>合計</span><span>$${sum.toLocaleString()}</span></div><div class="ln"><span>實付</span><span style="color:var(--pink-dark)">$0　😎</span></div><div style="text-align:center;margin-top:6px;color:var(--muted)">謝謝光臨，買得開心就好 💛</div>`;
-  r.hidden = false; r.style.animation = "none"; void r.offsetWidth; r.style.animation = ""; sfx.register(); bag = {}; renderShelf();
-  const inn = document.getElementById("cartIn"); inn.classList.add("empty"); setTimeout(() => { cartItems = []; drawCart(); }, 520);
+async function checkout(){
+  if (paying) return;
+  if (!cart.length) { floatText($("g-shop"), $("g-shop").clientWidth/2, 80, "購物車還是空的，先去逛逛吧 🛍️"); return; }
+  paying = true; view("vPay"); $("vPay").scrollIntoView({ behavior:"smooth", block:"start" });
+  $("belt").innerHTML = ""; $("scanSum").textContent = "0"; $("scanName").textContent = "準備刷條碼…"; $("paidMsg").textContent = ""; $("bags").innerHTML = ""; $("receiptBox").innerHTML = "";
+  $("payBtns").hidden = true; $("paycard").hidden = true; $("cashSay").textContent = "歡迎光臨，我幫你結帳喔～";
+  const items = cart.slice(); let sum = 0; const wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(500);
+  for (const it of items) {
+    const sp = document.createElement("span"); sp.textContent = it.em; $("belt").appendChild(sp);
+    if ($("belt").children.length > 7) $("belt").firstChild.remove();
+    await wait(260); sum += it.pr; $("scanSum").textContent = sum.toLocaleString(); $("scanName").textContent = `${it.em} ${it.nm}`;
+    $("scanner").classList.add("flash"); sfx.beep(); setTimeout(() => $("scanner").classList.remove("flash"), 120);
+    await wait(Math.max(120, 380 - items.length*15));
+  }
+  $("cashSay").textContent = `總共 $${sum.toLocaleString()}，請刷卡～`; $("paycard").hidden = false;
+  const card = $("card"); card.classList.remove("swipe"); await wait(400); void card.offsetWidth; card.classList.add("swipe"); sfx.swipe();
+  await wait(1000); sfx.register(); buzz([20,40,20]);
+  $("paidMsg").textContent = "嗶！付款成功 ✨ 實付 $0"; $("cashSay").textContent = "謝謝光臨，買得開心就好 💛";
+  $("cartIn").classList.add("empty");
+  const nBags = Math.min(6, Math.ceil(items.length / 3));
+  for (let i = 0; i < nBags; i++) { await wait(140); const b = document.createElement("span"); b.textContent = "🛍️"; $("bags").appendChild(b); sfx.plopCart(); }
+  const group = {}; items.forEach(it => { const key = it.nm; group[key] = group[key] || { ...it, q:0 }; group[key].q++; });
+  $("receiptBox").innerHTML = `<div class="receipt"><h3>酥酥商店街 收據</h3>${Object.values(group).map(g => `<div class="ln"><span>${g.em} ${g.nm} ×${g.q}</span><span>$${(g.pr*g.q).toLocaleString()}</span></div>`).join("")}
+    <div class="ln tot"><span>合計</span><span>$${sum.toLocaleString()}</span></div><div class="ln"><span>實付</span><span style="color:var(--pink-dark)">$0　😎</span></div>
+    <div style="text-align:center;margin-top:6px;color:var(--muted)">共 ${items.length} 樣・${nBags} 個購物袋</div></div>`;
+  cart = []; setTimeout(drawCart, 520); $("payBtns").hidden = false; paying = false;
 }
-shopReset(true);
+function shopReset(silent){ money = 100000; money$(); if (!silent) { sfx.coins(); floatText($("g-shop"), $("g-shop").clientWidth/2, 60, "領到 10 萬酥酥幣 💰"); } }
+renderStreet(); drawCart(); $("shopTotal").textContent = shopTotal; shopReset(true);
 
 </script>
 </body>
