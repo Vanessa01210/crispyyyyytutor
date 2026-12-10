@@ -159,6 +159,21 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 .jstreak span.on{background:#c44b3c}
 .jnote{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
 
+.qtube{position:absolute;left:50%;top:70px;width:92px;height:130px;margin-left:-46px;transform-origin:50% 100%}
+.qtube.shake{animation:tubeshake 1.3s ease-in-out}
+@keyframes tubeshake{0%,100%{transform:rotate(0)}10%{transform:rotate(-14deg) translateY(-4px)}20%{transform:rotate(12deg)}30%{transform:rotate(-12deg) translateY(-6px)}40%{transform:rotate(14deg)}50%{transform:rotate(-10deg)}60%{transform:rotate(10deg) translateY(-4px)}70%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}90%{transform:rotate(-3deg)}}
+.qstick{position:absolute;left:50%;top:22px;width:16px;height:120px;margin-left:30px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#e9c98f,#f5deb0,#e2bd7c);border:1.5px solid #b98a45;transform-origin:50% 100%;z-index:2}
+.qstick span{position:absolute;left:50%;top:10px;transform:translateX(-50%);writing-mode:vertical-rl;font-size:13px;color:#a33a2e;letter-spacing:1px}
+.qstick.pop{animation:stickpop .7s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes stickpop{0%{transform:translateY(60px) rotate(0)}60%{transform:translateY(-30px) rotate(18deg)}100%{transform:translateY(-6px) rotate(24deg)}}
+.qcard{margin:12px auto 0;max-width:330px;background:#fffaf0;border:3px double #c44b3c;border-radius:6px;padding:12px 14px;box-shadow:3px 4px 0 var(--paper-2);animation:print .8s ease-out}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #e9b9ae;padding-bottom:6px;color:#a33a2e;font-size:14px}
+.qhead b{font-weight:400;font-size:22px}
+.qhead .lv{background:#c44b3c;color:#fff;border-radius:6px;padding:0 8px;font-size:15px}
+.qpoem{display:flex;flex-direction:column;align-items:center;gap:2px;margin:10px 0;font-size:19px;letter-spacing:.18em;color:#5a2a20}
+.qjie,.qtask{font-size:15px;line-height:1.7;margin-top:6px}
+.qjie b,.qtask b{font-weight:400;display:inline-block;background:#f8dfda;color:#a33a2e;border-radius:6px;padding:0 6px;margin-right:6px;font-size:13px}
+.qtask b{background:#e6eedc;color:#6f8a5c}
 /* 9 血拚：逛街商店街 */
 #g-shop{padding-left:0;padding-right:0}
 .mall-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 14px;background:var(--honey-soft);border-radius:14px;padding:6px 12px;font-size:15px}
@@ -270,7 +285,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
     <button class="tab" data-g="ear" onclick="show('ear')"><span class="ic">👂</span>挖耳屎</button>
     <button class="tab" data-g="snake" onclick="show('snake')"><span class="ic">🐍</span>貪食蛇</button>
     <button class="tab" data-g="shop" onclick="show('shop')"><span class="ic">🛍️</span>血拚</button>
-    <button class="tab" data-g="jiao" onclick="show('jiao')"><span class="ic">🙏</span>擲筊</button>
+    <button class="tab" data-g="jiao" onclick="show('jiao')"><span class="ic">🙏</span>擲筊抽籤</button>
   </div>
 
   <div class="stage">
@@ -378,17 +393,28 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 
     <!-- 10 擲筊 -->
     <section class="game" id="g-jiao">
+      <div class="modes" id="jModes" style="margin-bottom:8px"><button class="flv on" data-m="jiao" onclick="jSetMode('jiao')">🙏 擲筊</button><button class="flv" data-m="qian" onclick="jSetMode('qian')">🎋 抽籤</button></div>
       <input class="jask" id="jAsk" maxlength="40" placeholder="在心裡默念你的問題（也可以寫在這裡）">
       <div class="temple" id="temple" style="margin-top:10px">
         <div class="beam"></div><span class="lantern" style="left:8%">🏮</span><span class="lantern" style="right:8%;animation-delay:-1.5s">🏮</span>
         <div class="tiles"></div>
         <div class="ask" id="jAskShow">誠心默念問題，再擲筊 🙏</div>
+        <div class="qtube" id="qTube" style="display:none">
+          <div class="qstick" id="qStick" style="display:none"><span>第一籤</span></div>
+          <svg viewBox="0 0 92 130" style="position:absolute;inset:0;z-index:3">
+            <g stroke="#b98a45" stroke-width="1.5"><rect x="24" y="4" width="8" height="40" rx="2" fill="#f1d39c" transform="rotate(-8 28 44)"/><rect x="36" y="0" width="8" height="44" rx="2" fill="#f5deb0"/><rect x="48" y="2" width="8" height="42" rx="2" fill="#ecca8c" transform="rotate(6 52 44)"/><rect x="58" y="6" width="8" height="38" rx="2" fill="#f1d39c" transform="rotate(12 62 44)"/></g>
+            <path d="M14 36 H78 L74 124 Q74 128 70 128 H22 Q18 128 18 124Z" fill="#c44b3c" stroke="#8d2a20" stroke-width="3"/>
+            <path d="M14 36 H78" stroke="#e7c27d" stroke-width="6"/><path d="M18 112 H74" stroke="#e7c27d" stroke-width="5"/>
+            <text x="46" y="88" font-size="22" text-anchor="middle" fill="#f8ebcd" font-family="var(--hand)" style="writing-mode:vertical-rl">籤</text>
+          </svg>
+        </div>
         <div class="jiao" id="jiaoA"></div><div class="jiao" id="jiaoB"></div>
       </div>
       <div class="jres" id="jRes"></div>
       <div class="jstreak" id="jStreak"></div>
-      <div class="row-btn"><button class="btn" id="jBtn" onclick="throwJiao()">擲筊 🙏</button><button class="btn ghost" id="jShake" onclick="enableShake()">📱 開啟搖一搖</button></div>
-      <div class="stats"><span>擲了 <b id="jCount">0</b> 次</span><span>聖筊 <b id="jSheng">0</b> 次</span></div>
+      <div id="qCard"></div>
+      <div class="row-btn"><button class="btn" id="jBtn" onclick="jMain()">擲筊 🙏</button><button class="btn ghost" id="jShake" onclick="enableShake()">📱 開啟搖一搖</button></div>
+      <div class="stats"><span>擲了 <b id="jCount">0</b> 次</span><span>聖筊 <b id="jSheng">0</b> 次</span><span>抽到 <b id="qCount">0</b> 支籤</span></div>
       <p class="jnote">淺紅色是「平面」、深紅色是「凸面」<br>連續 3 個聖筊代表神明很確定喔！<br>擲筊好玩就好，真正的決定還是要自己想清楚 💛</p>
     </section>
 
@@ -521,6 +547,7 @@ const sfx = {
   swipe(){ const a = audio(); if (!a) return; const s = noise(a, .5, 1), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
     f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(800, t); f.frequency.linearRampToValueAtTime(2600, t+.45);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t+.1); g.gain.exponentialRampToValueAtTime(.0001, t+.5); s.connect(f).connect(g).connect(out(a)); s.start(t); },
+  rattle(){ const a = audio(); if (!a) return; for (let i = 0; i < 26; i++) { const t = R(0, 1.25); grain(a, t, .02, "bandpass", R(1200, 2600), 6, R(.3, .7), 2); tone(a, "triangle", R(700, 1100), R(600, 900), .03, .12, t, .002); } },
   // 擲筊：木頭筊杯落地「喀啦喀啦」彈幾下
   clack(){ const a = audio(); if (!a) return; [0, .11, .19, .25, .29].forEach((t, i) => { const v = 1 - i*.18;
     tone(a, "triangle", R(650, 820), R(500, 600), .06, .45*v, t, .002); grain(a, t, .03, "bandpass", R(1400, 2200), 5, .7*v, 2);
@@ -546,7 +573,7 @@ const INFO = {
   ear:    ["挖耳屎", "拖著耳扒子，在耳洞裡來回刮"],
   snake:  ["貪食蛇", "吃水果長長大，不要撞到牆和自己"],
   shop:   ["酥酥商店街", "逛逛小店、買東西放進購物車，結帳全部不用錢"],
-  jiao:   ["擲筊問問看", "默念問題，擲出兩個筊杯，看看神明怎麼說"]
+  jiao:   ["擲筊・抽籤", "擲筊問問題，或抽一支考運籤（要聖筊才算數喔）"]
 };
 let cur = "bubble";
 function show(g){
@@ -983,18 +1010,87 @@ function jDone(res){
   let extra = "";
   if (jStreak === 3) { extra = "<p>🎉 連續三個聖筊！神明非常確定，就這樣決定吧！</p>"; sfx.sparkle(); setTimeout(() => { jStreak = 0; jStreakDraw(); }, 2500); }
   else if (res === "sheng") sfx.chime(523);
+  if (jMode === "qian") { jStreak = 0; jBusy = false; return qianAfter(res); }
   document.getElementById("jRes").innerHTML = `<div class="big ${J.cls}">${J.name}</div><p>${J.say[Math.floor(Math.random()*J.say.length)]}</p>${extra}`;
   jStreakDraw(); jBusy = false;
 }
 // 搖一搖（手機）：iPhone 需要按鈕取得權限
 let shakeOn = false, lastShake = 0;
 function onMotion(e){ const a = e.accelerationIncludingGravity || {}; const g = Math.abs(a.x||0) + Math.abs(a.y||0) + Math.abs(a.z||0);
-  if (cur === "jiao" && g > 32 && performance.now() - lastShake > 2000) { lastShake = performance.now(); throwJiao(); } }
+  if (cur === "jiao" && g > 32 && performance.now() - lastShake > 2000) { lastShake = performance.now(); jMain(); } }
 async function enableShake(){
   try { if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) { const p = await DeviceMotionEvent.requestPermission(); if (p !== "granted") throw 0; } } catch(e){ document.getElementById("jShake").textContent = "這支手機不能搖一搖"; return; }
   if (!shakeOn) addEventListener("devicemotion", onMotion); shakeOn = true; document.getElementById("jShake").textContent = "✅ 搖一搖手機就能擲筊";
 }
 document.getElementById("jCount").textContent = jCount; document.getElementById("jSheng").textContent = jShengAll; jStreakDraw();
+/* ---------- 10b 抽籤：搖籤筒 → 擲筊確認（聖筊才算數）→ 考運鼓勵籤詩 ---------- */
+const QIAN = [
+  ["上上","晨光初照讀書窗，一頁一頁慢慢嘗；莫怕前程山路遠，步步踏實到家鄉。","慢慢讀、一步一步來，就一定走得到。考試會穩穩考出你的實力。","今天把一課重點再看一遍就好"],
+  ["大吉","筆下春風字字明，平時努力見真情；題目雖多心不亂，榜上自有你的名。","平常認真的你，考試就是展現的時候。看到題目多也別慌，一題一題來。","寫完一份考卷，給自己一個讚"],
+  ["上吉","小舟過河莫心慌，風平浪靜到彼方；錯題記得再看看，明朝考場放光芒。","錯過的題目是最好的老師，再看一遍，下次就不會錯了。","把最近考卷的錯題重寫一次"],
+  ["中吉","月有圓時也有缺，考試哪能全不錯；錯了一題學一點，明天又比今天多。","寫錯不可怕，弄懂了就是賺到。每天進步一點點就很棒。","找出一題錯的，弄懂它"],
+  ["大吉","早睡早起精神好，三餐吃飽不煩惱；腦袋清楚記得牢，考前不必熬通宵。","考前睡飽，比多讀一個小時還有用。身體顧好，腦袋才會靈光。","今晚早 30 分鐘睡覺"],
+  ["上吉","花開不在一朝間，根深才得滿枝顏；今日辛苦今日種，來日笑看果香甜。","現在的努力不會白費，只是需要一點時間長出來。","今天讀完書，跟自己說辛苦了"],
+  ["中吉","數學題目像迷宮，畫圖列式路就通；一步一步寫清楚，答案自然在手中。","遇到難題先畫圖、寫算式，不要用猜的，路就會出現。","挑一題應用題，先畫圖再算"],
+  ["上上","課文讀來如交友，多讀幾回成好友；生字語詞記心頭，寫起作文不發愁。","國語多唸課文幾次，生字語詞自然就熟了。","大聲唸一課課文"],
+  ["大吉","心中煩惱似烏雲，深呼吸後見天晴；緊張時候慢慢數，一二三四靜下心。","緊張是正常的！先深呼吸、慢慢數到四，再開始寫。","現在就做 3 次深呼吸"],
+  ["中吉","粗心大意小石頭，絆倒多少好朋友；寫完回頭檢查好，分數悄悄往上走。","寫完一定要回頭檢查：抄題、單位、計算。細心就能多拿分。","寫完作業檢查一遍再交"],
+  ["上吉","有伴同行路不孤，有問就問莫糊塗；老師同學都是寶，不懂之處要說出。","不會的地方趕快問，問了就懂了，一點都不丟臉。","把一個不懂的地方問老師"],
+  ["小吉","今日雖然有點累，休息一下不算廢；充飽電後再出發，明天一樣有機會。","累了就休息，休息完會更有效率。你已經很努力了。","去喝杯水、伸個懶腰"],
+  ["大吉","一分耕耘一分收，點點滴滴不白流；考卷發下莫驚慌，所學都在你心頭。","你會的比你想的還多！看到題目先別慌，會的先寫。","考試先寫會的，再回頭寫難的"],
+  ["上吉","社會地圖要看清，東南西北記分明；年代人物連一連，故事串起好記憶。","社會把人、事、時、地、物串成一個故事，就很好記。","用自己的話講一段歷史故事"],
+  ["中吉","自然實驗多動手，觀察記錄不放走；為什麼要問三遍，原理懂了不用愁。","多問「為什麼」，原理懂了，題目怎麼變都不怕。","把一個自然現象講給家人聽"],
+  ["上上","爸媽老師都在旁，為你加油為你忙；盡力而為心自安，你是大家的寶藏。","不管考幾分，你的努力大家都看到了。盡力就很棒！","跟家人說一聲謝謝"]
+];
+const NUM = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六"];
+let jMode = "jiao", qStage = "draw", qNo = 0, qDrawn = store.get("qian", 0);
+function jSetMode(m){
+  jMode = m; document.querySelectorAll("#jModes .flv").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  document.getElementById("qTube").style.display = m === "qian" ? "" : "none";
+  document.getElementById("jStreak").style.display = m === "qian" ? "none" : "";
+  document.getElementById("qCard").innerHTML = ""; document.getElementById("jRes").innerHTML = "";
+  qStage = "draw"; qPaint();
+}
+function qPaint(){
+  const btn = document.getElementById("jBtn"), show = document.getElementById("jAskShow"), stick = document.getElementById("qStick");
+  if (jMode === "jiao") { btn.textContent = "擲筊 🙏"; show.textContent = "誠心默念問題，再擲筊 🙏"; stick.style.display = "none"; [jA, jB].forEach(e => e.style.display = ""); return; }
+  if (qStage === "draw") { btn.textContent = "搖籤筒 🎋"; show.textContent = "默念問題，搖一搖籤筒抽一支籤"; stick.style.display = "none"; [jA, jB].forEach(e => e.style.display = "none"); }
+  if (qStage === "confirm") { btn.textContent = "擲筊確認 🙏"; show.textContent = `抽到第${NUM[qNo]}籤，擲筊問問是不是這支？`; [jA, jB].forEach(e => e.style.display = ""); }
+}
+function jMain(){
+  if (jMode === "jiao") return throwJiao();
+  if (qStage === "draw") return shakeTube();
+  if (qStage === "confirm") return throwJiao();
+  if (qStage === "done") { document.getElementById("qCard").innerHTML = ""; document.getElementById("jRes").innerHTML = ""; qStage = "draw"; qPaint(); shakeTube(); }
+}
+function shakeTube(){
+  if (jBusy) return; jBusy = true; audio();
+  const tube = document.getElementById("qTube"), stick = document.getElementById("qStick");
+  stick.style.display = "none"; tube.classList.remove("shake"); void tube.offsetWidth; tube.classList.add("shake"); sfx.rattle();
+  document.getElementById("jRes").innerHTML = "<p>喀啦喀啦…</p>";
+  setTimeout(() => {
+    qNo = Math.floor(Math.random() * QIAN.length);
+    stick.querySelector("span").textContent = `第${NUM[qNo]}籤`; stick.style.display = ""; stick.classList.remove("pop"); void stick.offsetWidth; stick.classList.add("pop");
+    sfx.clack(); buzz(30); qStage = "confirm"; jBusy = false; qPaint();
+    document.getElementById("jRes").innerHTML = `<div class="big sheng">第${NUM[qNo]}籤</div><p>按「擲筊確認」，聖筊才能拿到籤詩喔</p>`;
+  }, 1300);
+}
+function qianAfter(res){
+  if (res === "sheng") {
+    const [lv, poem, jie, task] = QIAN[qNo], lines = poem.split(/[，；。]/).filter(Boolean);
+    qDrawn++; store.set("qian", qDrawn); document.getElementById("qCount").textContent = qDrawn;
+    document.getElementById("jRes").innerHTML = `<div class="big sheng">聖筊！就是這支 ✨</div>`;
+    document.getElementById("qCard").innerHTML = `<div class="qcard"><div class="qhead"><span>酥酥考運籤</span><b>第${NUM[qNo]}籤</b><span class="lv">${lv}</span></div>
+      <div class="qpoem">${lines.map(l => `<span>${l}</span>`).join("")}</div>
+      <div class="qjie"><b>解曰</b>${jie}</div><div class="qtask"><b>今日小任務</b>${task}</div></div>`;
+    sfx.sparkle(); qStage = "done"; document.getElementById("jBtn").textContent = "再抽一支 🎋";
+    setTimeout(() => document.getElementById("qCard").scrollIntoView({ behavior:"smooth", block:"nearest" }), 200);
+  } else {
+    document.getElementById("jRes").innerHTML = `<div class="big ${JIAO[res].cls}">${JIAO[res].name}</div><p>神明說不是這支喔，再搖一次籤筒～</p>`;
+    qStage = "draw"; setTimeout(qPaint, 400);
+  }
+}
+document.getElementById("qCount").textContent = qDrawn;
 
 
 </script>
