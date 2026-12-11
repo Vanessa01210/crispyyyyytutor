@@ -278,6 +278,7 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
   <label class="field" id="pinField"><span>密碼（4 位數）</span><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></label>
   <p class="msg" id="loginMsg" aria-live="polite"></p>
   <div class="actions" style="background:none"><button class="btn" type="submit">登入</button><button class="btn ghost" type="button" id="loginCancel">取消</button></div>
+  <button class="chip" type="button" id="susuLoginLink" style="margin-top:4px">🔑 有酥酥老師給的代號？用代號登入（換手機也看得到）</button>
  </form>
 </div>
 
@@ -3840,13 +3841,13 @@ function renderUser(){
  const u=Store.user;
  $("whoTxt").textContent=u?`${u.name} 同學，今天也一起讀報吧！`:"";
  $("loginBtn").textContent=u?"登出":"學生登入";
- $("scoreMode").textContent=Store.cloud?"・雲端紀錄":"・存在這台裝置";
+ $("scoreMode").textContent=(Store.cloud||susuAcct())?"・雲端紀錄":"・存在這台裝置";
  renderScores();
 }
 function issueNo(r){if(r.no)return r.no;const a=ARTICLES.find(x=>x.id===r.article);return a?a.no:0}
 async function renderScores(){
  if(!Store.user){$("scoreSub").textContent="";$("scoreList").innerHTML=`<p class="empty">還沒登入。按右上角「學生登入」，答題成績就會記錄在這裡。</p>`;return}
- $("scoreSub").textContent=Store.cloud?"老師也看得到你的成績。":"目前成績只存在這台裝置；換裝置或清除瀏覽紀錄後會不見。";
+ $("scoreSub").textContent=Store.cloud?"老師也看得到你的成績。":susuAcct()?"已經用代號登入，成績會跟著帳號存到雲端，換手機也看得到。":"目前成績只存在這台裝置；換裝置或清除瀏覽紀錄後會不見。用老師給的代號登入，就能存到雲端。";
  let rows=[];try{rows=await Store.list()}catch(e){$("scoreList").innerHTML=`<p class="empty">成績暫時讀不到，請稍後再試。</p>`;return}
  if(!rows.length){$("scoreList").innerHTML=`<p class="empty">還沒有紀錄。完成今天的練習題，按「對答案」就會出現。</p>`;return}
  $("scoreList").innerHTML=`<table><thead><tr><th>日期</th><th>期數</th><th>文章</th><th>版本</th><th style="text-align:right">分數</th></tr></thead><tbody>${
@@ -3992,7 +3993,10 @@ function openLogin(){
  $("pinField").hidden=!Store.cloud;$("loginMsg").textContent="";
  $("loginBox").classList.add("on");$("sid").focus();
 }
-$("loginBtn").addEventListener("click",()=>{if(Store.user){Store.logout();render()}else openLogin()});
+/* 用酥酥老師給的代號登入（全網站共用，紀錄存雲端） */
+function susuAcct(){try{return JSON.parse(localStorage.getItem("susu-acct")||"null")}catch(e){return null}}
+$("loginBtn").addEventListener("click",()=>{if(susuAcct()&&window.SUSU){SUSU.logout();return}if(Store.user){Store.logout();render()}else openLogin()});
+$("susuLoginLink").addEventListener("click",()=>{$("loginBox").classList.remove("on");if(window.SUSU)SUSU.openLogin()});
 $("loginCancel").addEventListener("click",()=>$("loginBox").classList.remove("on"));
 $("loginBox").addEventListener("keydown",e=>{if(e.key==="Escape")$("loginBox").classList.remove("on")});
 $("loginForm").addEventListener("submit",async e=>{

@@ -54,6 +54,22 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
 .go-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .go-row a{flex:1;min-width:130px;text-align:center;text-decoration:none;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px;font-size:15px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+.acct{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--card);border:2px dashed var(--honey);border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.5}
+.acct .ic{font-size:28px}
+.acct div{flex:1}
+.acct small{display:block;color:var(--muted);font-size:13px}
+.acct button,.pbtn{font:inherit;font-size:15px;border:2px solid var(--pink-dark);background:var(--pink);color:#fff;border-radius:99px;padding:4px 16px;cursor:pointer;white-space:nowrap}
+.acct button.ghost{background:#fff;color:var(--muted);border-color:var(--line)}
+.ex{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.step{display:flex;align-items:center;border:2px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
+.step button{font:inherit;font-size:20px;width:40px;height:38px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.step b{font-weight:400;font-size:22px;min-width:44px;text-align:center}
+.ex .cost{color:var(--muted);font-size:14px}
+.ex .cost b{font-weight:400;color:#b8862a;font-size:18px}
+.exbtn{display:block;width:100%;margin-top:10px;border:2px solid #c99a3e;background:#e7c27d;color:#fff;border-radius:99px;padding:8px;font:inherit;font-size:17px;box-shadow:0 3px 0 #c99a3e;cursor:pointer}
+.exbtn:disabled{background:var(--paper-2);border-color:var(--line);color:var(--muted);box-shadow:none;cursor:default}
+.exmsg{min-height:1.3em;font-size:14px;color:var(--pink-dark);margin:6px 0 0;text-align:center}
+.exlog{font-size:13px;color:var(--muted);margin:8px 0 0;padding:0;list-style:none}
 </style>
 </head>
 <body data-no-susu-chip="1">
@@ -69,10 +85,24 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
     </div>
   </div>
 
+  <div class="acct" id="acct"></div>
+
   <div class="sec">
     <h2>今日任務 <small id="todayDate"></small></h2>
     <div id="tasks"></div>
     <button class="claim" id="claim" onclick="claim()">三個任務都完成，領 100 枚酥酥幣 🎁</button>
+  </div>
+
+  <div class="sec">
+    <h2>🍯 酥酥幣換章 <small>500 🪙 ＝ 1 個章</small></h2>
+    <p style="margin:0;font-size:15px">換好之後，上課時酥酥老師會幫你蓋在<b style="font-weight:400;color:var(--pink-dark)">紙本集點卡</b>上，就能拿去獎勵小舖換禮物！每週最多換 10 個章。</p>
+    <div class="ex">
+      <div class="step"><button type="button" onclick="setN(-1)" aria-label="少一個">−</button><b id="exN">1</b><button type="button" onclick="setN(1)" aria-label="多一個">＋</button></div>
+      <span class="cost">個章，要花 <b id="exCost">500</b> 🪙</span>
+    </div>
+    <button class="exbtn" id="exBtn" onclick="doExchange()">換章</button>
+    <p class="exmsg" id="exMsg" aria-live="polite"></p>
+    <ul class="exlog" id="exLog"></ul>
   </div>
 
   <div class="sec">
@@ -107,7 +137,7 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
     <div class="go-row"><a href="../relax/">🎰 去轉扭蛋</a><a href="../relax/">🛍️ 去商店街</a></div>
   </div>
 
-  <p class="note">紀錄存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料會重新開始。</p>
+  <p class="note" id="saveNote">紀錄存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料會重新開始。</p>
 </div>
 
 <script src="../susu.js"></script>
@@ -133,7 +163,45 @@ function render(){
     .map(([a, b]) => `<div class="st">${a}<b>${b}</b></div>`).join("");
 }
 function claim(){ if (SUSU.claimAll()) render(); }
-addEventListener("DOMContentLoaded", render);
+
+// ---------- 帳號 ----------
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+function renderAcct(){
+  const a = SUSU.acct();
+  $("acct").innerHTML = a
+    ? `<span class="ic">👤</span><div>${esc(a.name)}（代號 ${esc(a.code)}）<small>已登入，紀錄會同步到雲端，換手機也看得到</small></div><button class="ghost" type="button" id="outBtn">登出</button>`
+    : `<span class="ic">🔑</span><div>有酥酥老師給的代號嗎？<small>登入後換手機也看得到，還可以用酥酥幣換章</small></div><button type="button" id="inBtn">登入</button>`;
+  if (a) $("outBtn").onclick = () => { $("outBtn").disabled = true; $("outBtn").textContent = "儲存中…"; SUSU.logout(); };
+  else $("inBtn").onclick = () => SUSU.openLogin();
+  $("saveNote").textContent = a ? "紀錄已經跟著帳號存到雲端，換手機登入同一個代號就能接著玩。" : "紀錄存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料會重新開始。登入老師給的代號，就能存到雲端。";
+}
+
+// ---------- 換章 ----------
+let exN = 1, exLeft = null, exBusy = false;
+function setN(d){ exN = Math.max(1, Math.min(10, exN + d)); paintEx(); }
+function paintEx(){
+  const rate = SUSU.STAMP.rate, a = SUSU.acct(), can = Math.floor(SUSU.coins() / rate);
+  $("exN").textContent = exN; $("exCost").textContent = (exN * rate).toLocaleString();
+  const b = $("exBtn"); let why = "";
+  if (!a) why = "登入老師給的代號後才能換章";
+  else if (exLeft === null) why = "讀取這週的次數中…";
+  else if (exLeft <= 0) why = "這週已經換滿 10 個章，下週一再來";
+  else if (exN > exLeft) why = `這週只能再換 ${exLeft} 個章`;
+  else if (can < exN) why = `酥酥幣不夠，還差 ${(exN * rate - SUSU.coins()).toLocaleString()} 枚`;
+  b.disabled = !!why || exBusy; b.textContent = exBusy ? "送出中…" : why || `用 ${(exN * rate).toLocaleString()} 枚酥酥幣換 ${exN} 個章`;
+  const log = SUSU.get("stampLog", []).slice(-5).reverse();
+  $("exLog").innerHTML = (a && exLeft !== null ? `<li>這週還可以換 <b style="font-weight:400;color:var(--ink)">${exLeft}</b> 個章</li>` : "") +
+    log.map(r => { const d = new Date(r.at); return `<li>${d.getMonth() + 1}/${d.getDate()} 換了 ${r.n} 個章，已經通知酥酥老師</li>`; }).join("");
+}
+async function loadEx(){ if (!SUSU.acct()) return paintEx(); try { const i = await SUSU.stampInfo(); exLeft = i ? i.left : 0; } catch(e) { exLeft = null; $("exMsg").textContent = "連不上網路，等一下再試"; } paintEx(); }
+async function doExchange(){
+  if (exBusy) return; exBusy = true; $("exMsg").textContent = ""; paintEx();
+  try { const r = await SUSU.exchange(exN); exLeft = r.left; exN = 1; $("exMsg").textContent = "✅ 送出了！上課時記得請酥酥老師蓋章"; render(); }
+  catch(e) { $("exMsg").textContent = e.message || "換章失敗，再試一次"; }
+  exBusy = false; paintEx();
+}
+
+addEventListener("DOMContentLoaded", () => { render(); renderAcct(); paintEx(); loadEx(); });
 </script>
 </body>
 </html>

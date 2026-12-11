@@ -1,5 +1,6 @@
 /* 酥酥幣：全網站共用的錢包、每日零用錢、今日任務、跨頁面的點心卡任務
-   所有紀錄都只存在這台裝置的瀏覽器（localStorage） */
+   沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）
+   用老師發的代號登入：紀錄同步到雲端（和獎勵小舖共用同一個 Firebase），換裝置也看得到，還能用酥酥幣換章 */
 (function(){
   const P = "susu-relax-";               // 沿用紓壓小屋原本的存檔名稱，舊的錢不會不見
   const get = (k, d) => { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } };
@@ -69,13 +70,195 @@
   // ---------- 每天第一次打開：零用錢 ----------
   function allowance(){
     const d = today(); let msg = "";
-    if (get("coins", null) == null) { set("coins", RATE.first); msg = `歡迎！先送你 ${RATE.first} 枚酥酥幣 🪙`; }
-    else if (get("allowanceDay", "") !== d) { set("coins", coins() + RATE.allowance); msg = `今天的零用錢 +${RATE.allowance} 🪙`; }
+    if (get("coins", null) == null) {
+      if (localStorage.getItem("susu-acct-used") === "1") { set("coins", 0); }   // 這台登出過帳號：不再送見面禮
+      else { set("coins", RATE.first); set("allowanceDay", d); msg = `歡迎！先送你 ${RATE.first} 枚酥酥幣 🪙`; }
+    }
+    if (get("allowanceDay", "") !== d) { set("coins", coins() + RATE.allowance); msg = `今天的零用錢 +${RATE.allowance} 🪙`; }
     set("allowanceDay", d);
     const v = get("visits", []); if (!v.includes(d)) { v.push(d); set("visits", v.slice(-400)); }
     return msg;
   }
   function streak(){ const v = new Set(get("visits", [])); let n = 0; const dt = new Date(); for (;;) { const k = dt.toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" }); if (v.has(k)) { n++; dt.setDate(dt.getDate() - 1); } else break; } return n; }
+
+
+  // ---------- 帳號與雲端同步 ----------
+  const FB = { apiKey: "AIzaSyCDb4MX7fuKmENSFJF46mqFF8ub4KHKQ9Y", authDomain: "susu-reward-shop.firebaseapp.com", projectId: "susu-reward-shop", storageBucket: "susu-reward-shop.firebasestorage.app", messagingSenderId: "209214547498", appId: "1:209214547498:web:bf44fde3936d64016a4553" };
+  const COL = "artifacts/susu-reward-system/public/data";
+  const STAMP = { rate: 500, week: 10 };      // 500 酥酥幣換 1 個章，每週最多 10 個
+  const _setItem = Storage.prototype.setItem;
+  const lsSet = (k, v) => { try { _setItem.call(localStorage, k, v); } catch(e){} };
+  const lsDel = k => { try { localStorage.removeItem(k); } catch(e){} };
+  function acct(){ return raw("susu-acct", null); }
+  function isSync(k){ if (!k) return false; if (k.startsWith(P) || k === "susu-class") return true; const a = acct(); return !!(a && k === "dr-scores-" + a.code); }
+  function lsKeys(){ const out = []; try { for (let i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch(e){} return out; }
+  function snapshot(){ const o = {}; lsKeys().filter(isSync).forEach(k => o[k] = localStorage.getItem(k)); return o; }
+  function summary(){ const S = classData(), c = S.cnt || {}, s = stats(); return { coins: coins(), reads: s.reads.length, perfect: s.perfect.length, math: (c.prac || 0) + (c.daily || 0), cards: (S.cards || []).length, streak: streak(), last: today() }; }
+
+  let fbP = null, db = null;
+  function js(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load " + src)); document.head.appendChild(s); }); }
+  function cloud(){
+    if (!fbP) fbP = (async () => {
+      const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+      if (!window.firebase) await js(V + "firebase-app-compat.js");
+      if (!firebase.auth) await js(V + "firebase-auth-compat.js");
+      if (!firebase.firestore) await js(V + "firebase-firestore-compat.js");
+      let app; try { app = firebase.app("susu"); } catch(e) { app = firebase.initializeApp(FB, "susu"); }
+      const au = app.auth();
+      const u = await new Promise(r => { const off = au.onAuthStateChanged(x => { off(); r(x); }); });
+      if (!u) await au.signInAnonymously();
+      db = app.firestore(); return db;
+    })().catch(e => { fbP = null; throw e; });
+    return fbP;
+  }
+  const ref = code => db.doc(`${COL}/students/${code}`);
+
+  let ready = false, dirty = false, pushT = 0, pushing = null;
+  // 任何頁面改到要同步的紀錄，就排隊上傳（1.5 秒內的變動合併成一次）
+  Storage.prototype.setItem = function(k, v){
+    _setItem.call(this, k, v);
+    if (this === localStorage && isSync(k) && acct()) { dirty = true; if (ready) { clearTimeout(pushT); pushT = setTimeout(push, 1500); } }
+  };
+  function applyRemote(d){
+    const data = d.data || {};
+    lsKeys().filter(isSync).forEach(k => { if (!(k in data)) lsDel(k); });
+    for (const k in data) lsSet(k, data[k]);
+    lsSet("susu-sync-at", String(d.updatedAt || 0));
+  }
+  function reloadOnce(v){ try { if (sessionStorage.getItem("susu-reload") === String(v)) return false; sessionStorage.setItem("susu-reload", String(v)); } catch(e){ return false; } location.reload(); return true; }
+  function forget(){ lsDel("susu-acct"); lsDel("dr-user"); lsDel("susu-sync-at"); ready = false; }
+  function push(){
+    const a = acct(); if (!a || !ready) return Promise.resolve();
+    if (pushing) return pushing.then(() => dirty ? push() : null);
+    clearTimeout(pushT);
+    pushing = (async () => {
+      const r = ref(a.code), s = await r.get();
+      if (!s.exists) { forget(); return; }
+      const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0;
+      if ((d.updatedAt || 0) > mine) { applyRemote(d); reloadOnce(d.updatedAt); return; }   // 別台裝置剛更新過，以雲端為準
+      dirty = false;
+      const at = Date.now();
+      await r.set({ data: snapshot(), summary: summary(), updatedAt: at }, { merge: true });
+      lsSet("susu-sync-at", String(at));
+    })().catch(e => console.warn("susu sync", e)).finally(() => { pushing = null; if (dirty && ready) pushT = setTimeout(push, 1500); });
+    return pushing;
+  }
+  async function startSync(){
+    const a = acct(); if (!a) return;
+    try {
+      await cloud();
+      const s = await ref(a.code).get();
+      if (!s.exists) { forget(); toast("這個帳號已經不能用了，請問酥酥老師"); return; }
+      const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0;
+      if ((d.updatedAt || 0) > mine) { applyRemote(d); if (reloadOnce(d.updatedAt)) return; }
+      ready = true; if (dirty) push();
+    } catch(e) { console.warn("susu sync", e); }
+  }
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && dirty && ready) push(); });
+
+  // 第一次在這台裝置登入：把這台原本的紀錄併進帳號（酥酥幣相加，其他取聯集或較大的）
+  function mergeVal(c, l, k){
+    if (c == null) return l; if (l == null) return c;
+    if (Array.isArray(c) && Array.isArray(l)) { const seen = new Set(c.map(x => JSON.stringify(x))); return c.concat(l.filter(x => !seen.has(JSON.stringify(x)))); }
+    if (typeof c === "object" && typeof l === "object" && !Array.isArray(c) && !Array.isArray(l)) { const o = { ...c }; for (const kk in l) o[kk] = mergeVal(c[kk], l[kk], kk); return o; }
+    if (typeof c === "number" && typeof l === "number") return k === "mem" ? Math.min(c || l, l || c) : Math.max(c, l);
+    const D = /^\d{4}-\d\d-\d\d$/; if (typeof c === "string" && typeof l === "string" && D.test(c) && D.test(l)) return c > l ? c : l;
+    return c === "" ? l : c;
+  }
+  function mergeData(C, L){
+    const M = { ...C };
+    for (const k in L) {
+      if (!(k in C)) { M[k] = L[k]; continue; }
+      if (k === P + "coins") { M[k] = String((+C[k] || 0) + (+L[k] || 0)); continue; }
+      try { M[k] = JSON.stringify(mergeVal(JSON.parse(C[k]), JSON.parse(L[k]), "")); } catch(e){}
+    }
+    return M;
+  }
+  async function hash(code, pin){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`susu:${code}:${pin}`)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  async function login(code, pin){
+    code = String(code || "").trim().toLowerCase(); pin = String(pin || "").trim();
+    if (!code || !pin) throw new Error("代號和密碼都要填喔");
+    try { await cloud(); } catch(e) { throw new Error("連不上網路，請稍後再試"); }
+    let s; try { s = await ref(code).get(); } catch(e) { throw new Error(e && e.code === "permission-denied" ? "老師的資料庫還沒開放登入，請告訴酥酥老師" : "連不上網路，請稍後再試"); }
+    if (!s.exists || s.data().pinHash !== await hash(code, pin)) throw new Error("代號或密碼不對，再試一次");
+    const d = s.data(), name = d.name || code, C = d.data || {}, used = localStorage.getItem("susu-acct-used") === "1";
+    const L = {}; lsKeys().forEach(k => { if (k.startsWith(P) || k === "susu-class") L[k] = localStorage.getItem(k); });
+    const du = raw("dr-user", null); if (du && du.id) { const v = localStorage.getItem("dr-scores-" + du.id); if (v) L["dr-scores-" + code] = v; }
+    const M = !Object.keys(C).length ? L : used ? C : mergeData(C, L);
+    // 數學教室還沒填名字，就用老師幫你取的名字
+    try { const S = JSON.parse(M["susu-class"] || "{}"); if (!S.name) { S.name = name; M["susu-class"] = JSON.stringify(S); } } catch(e){}
+    lsKeys().forEach(k => { if (k.startsWith(P) || k === "susu-class") lsDel(k); });
+    lsSet("susu-acct", JSON.stringify({ code, name })); lsSet("susu-acct-used", "1");
+    lsSet("dr-user", JSON.stringify({ id: code, name }));
+    for (const k in M) lsSet(k, M[k]);
+    const at = Date.now();
+    try { await ref(code).set({ data: snapshot(), summary: summary(), updatedAt: at, lastLogin: at }, { merge: true }); } catch(e) { throw new Error(e && e.code === "permission-denied" ? "老師的資料庫還沒開放存檔，請告訴酥酥老師" : "存檔失敗，請再試一次"); }
+    lsSet("susu-sync-at", String(at));
+    return name;
+  }
+  async function logout(){
+    const a = acct(); if (!a) return;
+    if (ready) { dirty = true; await push(); }
+    lsKeys().forEach(k => { if (k.startsWith(P) || k === "susu-class" || k === "dr-scores-" + a.code) lsDel(k); });
+    forget(); location.reload();
+  }
+
+  // ---------- 酥酥幣換章（章蓋在紙本集點卡上） ----------
+  function weekKey(){ const d = new Date(today() + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); }
+  async function stampInfo(){
+    const a = acct(); if (!a) return null; await cloud();
+    const w = ((await ref(a.code).get()).data() || {}).stampWeek;
+    const used = w && w.week === weekKey() ? w.n : 0; return { used, left: Math.max(0, STAMP.week - used) };
+  }
+  async function exchange(n){
+    const a = acct(); if (!a) throw new Error("要先登入才能換章喔");
+    n = Math.floor(n); if (!(n >= 1)) throw new Error("至少換 1 個章");
+    await cloud(); const r = ref(a.code), d = (await r.get()).data() || {};
+    const wk = weekKey(), used = d.stampWeek && d.stampWeek.week === wk ? d.stampWeek.n : 0;
+    if (used + n > STAMP.week) throw new Error(used >= STAMP.week ? "這週已經換滿 10 個章了，下週一再來" : `這週只能再換 ${STAMP.week - used} 個章`);
+    const cost = n * STAMP.rate; if (coins() < cost) throw new Error("酥酥幣不夠喔");
+    await db.collection(`${COL}/stampRequests`).add({ code: a.code, name: a.name, n, coins: cost, at: Date.now(), done: false });
+    await r.set({ stampWeek: { week: wk, n: used + n } }, { merge: true });
+    spend(cost); toast(`已送出：${n} 個章，上課時請老師蓋在集點卡上 🍯`);
+    const log = get("stampLog", []); log.push({ at: Date.now(), n }); set("stampLog", log.slice(-30));
+    return { left: STAMP.week - used - n };
+  }
+
+  // ---------- 登入視窗 ----------
+  function openLogin(){
+    let ov = document.getElementById("susuLogin");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "susuLogin";
+      ov.innerHTML = `<form class="sl-card" novalidate><h3>🔑 學生登入</h3><p>輸入酥酥老師給你的代號和密碼，換手機也能接著玩，還可以用酥酥幣換章！</p><label>代號<input name="c" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例如 s123"></label><label>密碼（4 位數）<input name="p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><p class="sl-msg" aria-live="polite"></p><div class="sl-btns"><button type="submit">登入</button><button type="button" class="sl-x">取消</button></div><small>沒有代號也可以玩，紀錄會存在這台裝置。</small></form>`;
+      document.body.appendChild(ov);
+      const f = ov.querySelector("form"), msg = ov.querySelector(".sl-msg"), btn = f.querySelector("button");
+      ov.querySelector(".sl-x").onclick = () => ov.classList.remove("on");
+      ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("on"); });
+      f.onsubmit = async e => {
+        e.preventDefault(); msg.textContent = "登入中……"; btn.disabled = true;
+        try { const nm = await login(f.elements.c.value, f.elements.p.value); msg.textContent = `歡迎 ${nm}！正在載入你的紀錄…`; try { sessionStorage.removeItem("susu-reload"); } catch(e){} setTimeout(() => location.reload(), 700); }
+        catch(err){ msg.textContent = err.message || "登入失敗，再試一次"; btn.disabled = false; }
+      };
+    }
+    ov.classList.add("on"); setTimeout(() => { const i = ov.querySelector("input"); if (i) i.focus(); }, 60);
+  }
+
+  // ---------- 以前讀過的報：補登酥酥幣（每個名字只補一次） ----------
+  function backfill(){
+    const u = raw("dr-user", null); if (!u || !u.id) return "";
+    const done = get("backfill", {}); if (done[u.id]) return "";
+    const recs = raw("dr-scores-" + u.id, []); const s = stats(); let n = 0, got = 0;
+    (Array.isArray(recs) ? recs : []).forEach(r => {
+      const id = r && r.article; if (!id) return;
+      if (!s.reads.includes(id)) s.reads.push(id);
+      if (r.total && r.right === r.total && !s.perfect.includes(id)) s.perfect.push(id);
+      set("stats", s);
+      if (earn(60, "", "read:" + id, { quiet: true })) { got += 60; n++; }
+      if (r.total && r.right === r.total && earn(40, "", "perfect:" + id, { quiet: true })) got += 40;
+    });
+    done[u.id] = 1; set("backfill", done);
+    return got ? `補登以前讀過的 ${n} 份報 +${got} 🪙` : "";
+  }
 
   // ---------- 畫面：右下角的小錢包、跳出提示 ----------
   let toastEl = null, toastT = 0;
@@ -84,24 +267,43 @@
     if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "susu-toast"; document.body.appendChild(toastEl); }
     toastEl.textContent = t; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), 2600);
   }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
   function bump(){ const c = document.getElementById("susuChip"); if (!c) return; c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
   function mountChip(){
     if (document.getElementById("susuChip") || document.body.dataset.noSusuChip === "1") return;
     const a = document.createElement("a"); a.id = "susuChip"; a.href = root + "passport/"; a.setAttribute("aria-label", "酥酥護照");
-    a.innerHTML = `🪙 <b id="susuChipNum">${coins().toLocaleString()}</b><span>酥酥護照</span>`; document.body.appendChild(a);
+    const ac = acct();
+    a.innerHTML = `🪙 <b id="susuChipNum">${coins().toLocaleString()}</b><span>${ac ? esc(ac.name) + " 的護照" : "酥酥護照"}</span>`; document.body.appendChild(a);
   }
   const css = `#susuChip{position:fixed;left:12px;bottom:16px;z-index:40;display:flex;align-items:center;gap:5px;text-decoration:none;background:#fff8e6;border:2px solid #e7c27d;border-radius:99px;padding:4px 12px 4px 10px;color:#5a4033;font-size:14px;box-shadow:2px 3px 0 #e7c27d;font-family:inherit}
 #susuChip b{font-weight:400;color:#b8862a;font-size:17px}#susuChip span{font-size:12px;color:#8a7263;border-left:1.5px solid #ecd9b0;padding-left:6px}
 #susuChip.bump{animation:susubump .45s}@keyframes susubump{40%{transform:scale(1.15)}}
 .susu-toast{position:fixed;left:50%;top:14px;z-index:9999;transform:translate(-50%,-90px);background:#fff8e6;border:2px solid #e7c27d;border-radius:99px;padding:6px 18px;font-size:16px;color:#5a4033;box-shadow:0 4px 14px rgba(0,0,0,.14);transition:transform .35s;max-width:92vw;text-align:center;font-family:inherit}
-.susu-toast.on{transform:translate(-50%,0)}`;
+.susu-toast.on{transform:translate(-50%,0)}
+#susuLogin{position:fixed;inset:0;z-index:10000;background:rgba(90,64,51,.4);display:none;align-items:center;justify-content:center;padding:16px;font-family:inherit}
+#susuLogin.on{display:flex}
+#susuLogin .sl-card{background:#fffdf8;border:2px solid #e6d5c2;border-radius:22px;padding:18px 20px;width:100%;max-width:340px;color:#5a4033;box-shadow:4px 5px 0 #f6ead9;font-family:inherit}
+#susuLogin h3{margin:0 0 4px;font-weight:400;font-size:22px;color:#c9776d}
+#susuLogin p{margin:0 0 10px;font-size:14px;color:#8a7263;line-height:1.6}
+#susuLogin label{display:block;font-size:15px;margin-bottom:8px}
+#susuLogin input{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-size:20px;letter-spacing:.08em;padding:7px 12px;border:2px solid #e6d5c2;border-radius:14px;background:#fff;color:#5a4033}
+#susuLogin input:focus{outline:none;border-color:#e9a29a}
+#susuLogin .sl-msg{min-height:1.4em;color:#c9776d;margin:4px 0}
+#susuLogin .sl-btns{display:flex;gap:8px}
+#susuLogin button{flex:1;font:inherit;font-size:17px;border-radius:99px;padding:7px;border:2px solid #c9776d;background:#e9a29a;color:#fff;cursor:pointer}
+#susuLogin button.sl-x{background:#fff;color:#8a7263;border-color:#e6d5c2}
+#susuLogin button:disabled{opacity:.6}
+#susuLogin small{display:block;text-align:center;margin-top:10px;font-size:12px;color:#8a7263}`;
 
   function boot(){
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-    const msg = allowance(); mountChip(); paint(); if (!window.HUB) awardExtra();
+    const msg = allowance(), back = backfill(); mountChip(); paint(); if (!window.HUB) awardExtra();
     if (msg) setTimeout(() => toast(msg), 400);
+    if (back) setTimeout(() => toast(back), msg ? 3200 : 400);
+    startSync();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
-  window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE };
+  window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
+    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push };
 })();
