@@ -30,12 +30,15 @@ const BADGES=[
  {id:'b10',name:'練習小達人',grp:'練習',need:30,cur:()=>S.cnt.prac,desc:'練習答對 30 題',card:'甜甜圈',fact:'甜甜圈中間的洞讓它變成「環形」，面積是大圓減小圓。'},
  {id:'b11',name:'點心快手',grp:'練習',need:10,cur:()=>S.best,desc:'快手挑戰答對 10 題',card:'鬆餅',fact:'鬆餅格子 4 × 4 ＝ 16 格，淋了 4 格糖漿，是 4/16 ＝ 1/4。'},
  {id:'b12',name:'每日一酥',grp:'每日一題',need:7,cur:()=>S.cnt.daily,desc:'每日一題答對 7 次',card:'奶酥麵包',fact:'奶酥麵包原價 40 元打八折，付 40 × 0.8 ＝ 32 元。'}];
+if(window.SUSU)BADGES.push(...window.SUSU.EXTRA_CARDS);
 const done=b=>b.cur()>=b.need;
-function award(){const got=[];BADGES.forEach(b=>{if(done(b)&&!S.cards.includes(b.id)){S.cards.push(b.id);got.push(b)}});save();got.forEach((b,i)=>setTimeout(()=>toast(`獲得稱號「${b.name}」和點心卡「${b.card}」！`,'card'),i*2600))}
+function award(){const got=[];BADGES.forEach(b=>{if(done(b)&&!S.cards.includes(b.id)){S.cards.push(b.id);got.push(b)}});save();got.forEach((b,i)=>setTimeout(()=>{if(window.SUSU)SUSU.earn(SUSU.RATE.card,'',null,{quiet:true});toast(`獲得稱號「${b.name}」和點心卡「${b.card}」！+${window.SUSU?SUSU.RATE.card:0} 🪙`,'card')},i*2600))}
 const title=()=>{const g=BADGES.filter(b=>S.cards.includes(b.id));return g.length?g[g.length-1].name:'還沒有稱號，加油！'};
 
 /* ---------- 給其他頁面呼叫的紀錄 ---------- */
-function track(t,v){if(t==='viz'){if(!S.viz.includes(v))S.viz.push(v)}else if(t==='les'){S.les=S.les||[];if(!S.les.includes(v))S.les.push(v)}else S.cnt[t]=(S.cnt[t]||0)+1;day(dkey());save();award()}
+const COIN={prac:[4,'答對了'],diag:[30,'完成卡關診斷'],fix:[10,'找到一個錯'],viz:[10,'看完一個圖解'],les:[10,'上完一堂動畫課']};
+function track(t,v){let fresh=true;if(t==='viz'){fresh=!S.viz.includes(v);if(fresh)S.viz.push(v)}else if(t==='les'){S.les=S.les||[];fresh=!S.les.includes(v);if(fresh)S.les.push(v)}else S.cnt[t]=(S.cnt[t]||0)+1;day(dkey());save();
+ if(window.SUSU&&COIN[t]&&fresh){SUSU.earn(COIN[t][0],COIN[t][1]);if(t!=='viz'&&t!=='les'||true)SUSU.task('math')}award()}
 
 /* ---------- 小工具 ---------- */
 function toast(t,k){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.className='toast '+(k||'');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2400)}
@@ -81,7 +84,7 @@ function daily(app){const k=dkey(),g=S.grade,pool=window.DIAG.filter(t=>t.g===g)
  const show=(pick)=>{const ok=!q.o[pick][1],ref=q.o[pick][1];app.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(!q.o[i][1])b.classList.add('on');else if(i===pick)b.style.borderColor='var(--berry)'});
   $('#dfb').innerHTML=ok?`<div class="plan" style="margin-top:14px"><h3 style="margin:0">答對了！</h3><p>明天再來挑戰新的一題。</p></div>`:`<div class="plan" style="margin-top:14px;border-color:var(--pink)"><h3 style="margin:0">差一點！</h3><p>正確答案是「${plain(q.o.find(o=>!o[1])[0])}」。這題常見的錯法是：${esc(window.APP.item(ref).it.t)}。</p><div class="btns"><button class="btn s g" type="button" data-go="m-${ref}">看圖解和改法</button></div></div>`};
  if(log)show(log.pick);
- app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||S.dailyLog[k])return;const pick=+o.dataset.o,ok=!q.o[pick][1];S.dailyLog[k]={pick,ok};if(ok)S.cnt.daily++;save();award();show(pick)}}
+ app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||S.dailyLog[k])return;const pick=+o.dataset.o,ok=!q.o[pick][1];S.dailyLog[k]={pick,ok};if(ok){S.cnt.daily++;if(window.SUSU){SUSU.earn(20,'每日一題答對！','daily:'+k);SUSU.task('math')}}save();award();show(pick)}}
 
 /* ---------- 點心卡包 ---------- */
 const sweet=(i,on)=>{const c=on?['#f2d58a','#e8a09a','#9bb38a','#a9c9e0','#d9a0c8','#f2a64a']:['#e3d3c3'];const a=c[i%c.length],b=c[(i+2)%c.length],ink=on?'#5b4a3f':'#c9b8a4';

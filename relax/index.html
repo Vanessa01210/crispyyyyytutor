@@ -294,15 +294,14 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 @media (max-width:380px){.tab{font-size:12px}.key{height:42px}.sq{width:210px;height:192px}}
 </style>
 </head>
-<body>
+<body data-no-susu-chip="1">
 <div class="wrap">
   <a class="back" href="../">← 回酥酥老師家教</a>
   <div class="hero">
     <img src="../img/avatar.png" alt="酥酥老師">
     <h1>酥酥紓壓小屋</h1>
     <p class="sub">上課累了、寫作業卡住了，先休息一下再出發 💛</p>
-    <button class="sound" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button><span class="wallet-chip" id="wallet">🪙 酥酥幣 <b class="coin-num">0</b></span>
-    <div class="wallet-msg" id="walletMsg"></div>
+    <button class="sound" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button><a class="wallet-chip" id="wallet" href="../passport/" style="text-decoration:none;color:inherit">🪙 酥酥幣 <b class="coin-num">0</b><small style="color:var(--muted);font-size:12px">・護照</small></a>
   </div>
 
   <div class="tabs" role="tablist">
@@ -482,6 +481,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
   <p class="tip">點一下畫面後才會有音效・戴耳機更療癒 🎧<br>安卓手機捏泡泡時會輕輕震動</p>
 </div>
 
+<script src="../susu.js"></script>
 <script>
 /* ---------- 共用：音效、計數儲存 ---------- */
 const store = { get(k, d){ try { const v = localStorage.getItem("susu-relax-"+k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
@@ -589,21 +589,13 @@ const sfx = {
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch(e){} };
 function floatText(parent, x, y, txt){ const el = document.createElement("span"); el.className = "float"; el.textContent = txt; el.style.left = x+"px"; el.style.top = y+"px"; parent.appendChild(el); setTimeout(() => el.remove(), 1000); }
 
-/* ---------- 酥酥幣錢包：所有遊戲共用；每天第一次打開領零用錢 ---------- */
-let coins = store.get("coins", null);
-function coinPaint(){ document.querySelectorAll(".coin-num").forEach(e => e.textContent = coins.toLocaleString()); }
-function earn(n, where){ coins += n; store.set("coins", coins); coinPaint(); sfx.coin(); if (where) floatText(where, where.clientWidth/2, 30, `+${n} 🪙`); bumpWallet(); }
-function spend(n){ if (coins < n) return false; coins -= n; store.set("coins", coins); coinPaint(); bumpWallet(); return true; }
+/* ---------- 酥酥幣錢包：和整個網站共用（../susu.js） ---------- */
+let coins = SUSU.coins();
+function coinPaint(){ coins = SUSU.coins(); SUSU.paint(); }
+function earn(n, where){ SUSU.earn(n, "", null, { quiet: true }); coins = SUSU.coins(); sfx.coin(); if (where) floatText(where, where.clientWidth/2, 30, `+${n} 🪙`); bumpWallet(); SUSU.task("relax"); }
+function spend(n){ const ok = SUSU.spend(n); coins = SUSU.coins(); if (ok) bumpWallet(); return ok; }
 function bumpWallet(){ const w = document.getElementById("wallet"); if (!w) return; w.classList.remove("bump"); void w.offsetWidth; w.classList.add("bump"); }
-(function allowance(){
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
-  let msg = "";
-  if (coins == null) { coins = 200; msg = "歡迎！先送你 200 枚酥酥幣 🪙"; }
-  else if (store.get("allowanceDay", "") !== today) { coins += 100; msg = "今天的零用錢 +100 🪙"; }
-  store.set("allowanceDay", today); store.set("coins", coins);
-  addEventListener("DOMContentLoaded", () => {});
-  setTimeout(() => { coinPaint(); if (msg) { const t = document.getElementById("walletMsg"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3500); } }, 0);
-})();
+coinPaint();
 /* ---------- 分頁 ---------- */
 const INFO = {
   bubble: ["捏泡泡紙", "一顆一顆捏，也可以用手指一路滑過去"],
@@ -634,7 +626,7 @@ function updB(){ document.getElementById("bLeft").textContent = document.querySe
 function popIt(el){
   if (!el || !el.classList.contains("bub") || el.classList.contains("pop")) return;
   el.classList.add("pop"); sfx.pop(); buzz(12); bTotal++; store.set("bubbles", bTotal); updB();
-  if (!document.querySelector(".bub:not(.pop)")) { const box = document.getElementById("wrapbox"); floatText(box, box.clientWidth/2, box.clientHeight/2, "全部捏完！好舒服 ✨"); earn(5, box); setTimeout(newSheet, 900); }
+  if (!document.querySelector(".bub:not(.pop)")) { const box = document.getElementById("wrapbox"); floatText(box, box.clientWidth/2, box.clientHeight/2, "全部捏完！好舒服 ✨"); earn(20, box); setTimeout(newSheet, 900); }
 }
 const wb = document.getElementById("wrapbox");
 wb.addEventListener("pointerdown", e => { down = true; popIt(e.target); });
@@ -656,7 +648,7 @@ function hit(k){
   if (streak > kCombo) { kCombo = streak; store.set("combo", kCombo); }
   const kb = document.getElementById("kbd"), r = el.getBoundingClientRect(), br = kb.getBoundingClientRect();
   if (kNow % 3 === 0 || k === "ENTER") floatText(kb, r.left - br.left + r.width/2, r.top - br.top, WORDS[Math.floor(Math.random()*WORDS.length)]);
-  if (kNow % 50 === 0) earn(3, document.getElementById("kbd"));
+  if (kNow % 50 === 0) earn(12, document.getElementById("kbd"));
   if (kNow % 25 === 0) document.getElementById("kmsg").textContent = CHEERS[Math.floor(Math.random()*CHEERS.length)];
   document.getElementById("kNow").textContent = kNow; document.getElementById("kTotal").textContent = kTotal; document.getElementById("kCombo").textContent = kCombo;
 }
@@ -729,7 +721,7 @@ sqArea.addEventListener("pointerdown", e => {
     sqHits++; sfx.crunch(sqHits, sqFood); buzz(sqHits < 4 ? 20 : [30,30,40]);
     sqEl.classList.remove("tap"); void sqEl.offsetWidth; sqEl.classList.add("tap");
     if (sqHits >= 4){
-      sqBroken = true; shatter(); earn(3, sqArea); sqCount++; store.set("crispy", sqCount); document.getElementById("sqCount").textContent = sqCount;
+      sqBroken = true; shatter(); earn(12, sqArea); sqCount++; store.set("crispy", sqCount); document.getElementById("sqCount").textContent = sqCount;
       document.getElementById("sqState").textContent = "咔嚓！碎掉了～現在按住軟軟的內餡試試看";
       floatText(sqArea, sqArea.clientWidth/2, 30, ["咔嚓！","好脆！","療癒～"][Math.floor(Math.random()*3)]);
     } else document.getElementById("sqState").textContent = ["", "裂開了一點點…", "再捏一下！", "最後一下！"][sqHits];
@@ -753,7 +745,7 @@ function bMode(btn, p){ document.querySelectorAll("#g-breath .flv").forEach(b =>
 function phase(i){
   if (!bRun) return;
   const [inh, hold, exh] = pattern, steps = [["吸氣", inh, 2.1, 392], ["停一下", hold, 2.1, 440], ["吐氣", exh, 1, 330]];
-  if (i === 3) { bRounds++; document.getElementById("bRounds").textContent = bRounds; i = 0; if (bRounds % 5 === 0) earn(5, document.querySelector(".breath")); }
+  if (i === 3) { bRounds++; document.getElementById("bRounds").textContent = bRounds; i = 0; if (bRounds % 5 === 0) earn(20, document.querySelector(".breath")); }
   const [txt, sec, scale, f] = steps[i];
   if (sec === 0) return phase(i+1);
   ball.style.transition = `transform ${sec}s ease-in-out`; ball.style.transform = `scale(${scale})`;
@@ -787,7 +779,7 @@ function throwBall(){
   sfx.whoosh();
   setTimeout(() => {
     sfx.thud(); buzz([20,40,20]); bin.classList.remove("shake"); void bin.offsetWidth; bin.classList.add("shake");
-    wCount++; store.set("worries", wCount); earn(3, toss); document.getElementById("wCount").textContent = wCount;
+    wCount++; store.set("worries", wCount); earn(12, toss); document.getElementById("wCount").textContent = wCount;
     document.getElementById("cheer").textContent = GOOD[Math.floor(Math.random()*GOOD.length)];
     floatText(toss, toss.clientWidth*0.8, 40, "咚！");
     p.getAnimations().forEach(a => a.cancel()); p.className = "paper"; p.textContent = ""; wState = "";
@@ -832,7 +824,7 @@ cutArea.addEventListener("pointerup", e => {
   const s = document.createElement("div"); s.className = "slash"; s.style.left = ((x0+x1)/2)+"px"; s.style.top = (fTop-20)+"px"; s.style.height = (fr.height+40)+"px"; cutArea.appendChild(s); setTimeout(() => s.remove(), 400);
   cutCount++; store.set("cuts", cutCount); document.getElementById("cutCount").textContent = cutCount;
   if (cutPieces.length > f.cuts) {
-    cutDone++; store.set("cutDone", cutDone); document.getElementById("cutDone").textContent = cutDone; earn(5, cutArea);
+    cutDone++; store.set("cutDone", cutDone); document.getElementById("cutDone").textContent = cutDone; earn(20, cutArea);
     document.getElementById("cutState").textContent = `${f.name}切好了！好整齊 ✨`; sfx.sparkle(); setTimeout(cutNew, 1300);
   } else document.getElementById("cutState").textContent = ["唰！","好俐落～","再一刀！","切得好漂亮"][Math.floor(Math.random()*4)];
 });
@@ -865,7 +857,7 @@ function checkClean(){
   document.getElementById("cleanBar").style.width = pct + "%";
   if (pct >= 92 && !washFinished) {
     washFinished = true; mctx.clearRect(0, 0, 190, 190); document.getElementById("cleanBar").style.width = "100%";
-    washDone++; store.set("wash", washDone); document.getElementById("washDone").textContent = washDone; earn(5, washArea);
+    washDone++; store.set("wash", washDone); document.getElementById("washDone").textContent = washDone; earn(20, washArea);
     document.getElementById("washState").textContent = "洗得香香的！牠好開心 ✨"; sfx.sparkle(); buzz([20, 40, 20]);
     for (let i = 0; i < 6; i++) setTimeout(() => floatText(washArea, R(60, washArea.clientWidth - 60), R(40, 160), "✨"), i * 120);
     setTimeout(() => { washNew(); mudStart = mudLeft(); }, 1800);
@@ -894,7 +886,7 @@ function snakeTick(){
   const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
   if (head.x < 0 || head.y < 0 || head.x >= SN || head.y >= SN || snake.some(s => s.x === head.x && s.y === head.y)) return snakeEnd();
   snake.unshift(head);
-  if (head.x === food.x && head.y === food.y) { snakeScore++; sfx.munch(snakeScore); if (snakeScore % 3 === 0) { coins += 2; store.set("coins", coins); coinPaint(); } buzz(10); document.getElementById("snakeScore").textContent = snakeScore; speed = Math.max(120, speed - 5); placeFood(); }
+  if (head.x === food.x && head.y === food.y) { snakeScore++; sfx.munch(snakeScore); if (snakeScore % 3 === 0) earn(8, null); buzz(10); document.getElementById("snakeScore").textContent = snakeScore; speed = Math.max(120, speed - 5); placeFood(); }
   else snake.pop();
   drawSnake(); snakeTimer = setTimeout(snakeTick, speed);
 }

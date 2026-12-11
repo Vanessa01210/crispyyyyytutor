@@ -3965,6 +3965,7 @@ document.addEventListener("click",e=>{
 $("quiz").addEventListener("submit",async e=>{
  e.preventDefault();
  const qs=view(A[lang]).quiz.filter(q=>q.k!=="sec");let right=0,total=0;
+ let answered=0;
  qs.forEach((q,i)=>{
   const box=$("box"+i),fb=$("fb"+i);box.classList.remove("ok","no");
   if(q.k==="open"){if($("q"+i).value.trim()){box.classList.add("ok");fb.textContent="寫得好！可以拿給老師看看。"}return}
@@ -3972,11 +3973,13 @@ $("quiz").addEventListener("submit",async e=>{
   if(q.k==="mc")ans=picks[i]===undefined?null:picks[i];
   if(q.k==="sel")ans=$("q"+i).value===""?null:+$("q"+i).value;
   if(q.k==="txt")ans=$("q"+i).value.trim().toLowerCase();
+  if(ans!==null&&ans!=="")answered++;
   const ok=ans===q.a;if(ok)right++;
   box.classList.add(ok?"ok":"no");
   fb.textContent=(ok?"答對了！":"正確答案："+(q.k==="txt"?q.a:q.o[q.a]))+(q.why?"　"+q.why:"");
  });
  $("score").textContent=`${right} / ${total} 題答對`;
+ if(window.SUSU){if(answered===total)SUSU.read(A.id,right,total);else SUSU.toast("每一題都寫完，才能領到酥酥幣喔 ✏️")}
  if(Store.user){
   try{await Store.save({article:A.id,no:A.no,title:strip(A[lang].title),lang,right,total});$("score").textContent+="・已記錄";renderScores()}
   catch(err){$("score").textContent+="・這次沒記錄到"}
@@ -4002,5 +4005,6 @@ render();
 Store.init().then(render);
 }
 </script>
+<script src="../susu.js"></script>
 </body>
 </html>
