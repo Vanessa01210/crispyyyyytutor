@@ -185,13 +185,13 @@ function lessons(app,id){const LS=window.LESSONS;if(lesG===null)lesG=S.grade||'a
  <div class="card" style="margin-top:0;border-radius:0 30px 30px 30px">${gchips(lesTab==='viz'&&lesG==='all'?S.grade:lesG,'lg',lesTab==='anim')}${body}</div></div>`;window.scrollTo(0,0);
  app.onclick=e=>{const t=e.target.closest('[data-lt]');if(t){lesTab=t.dataset.lt;lessons(app);return}const g=e.target.closest('[data-lg]');if(g){lesG=g.dataset.lg;if(lesG!=='all'){S.grade=lesG;save()}lessons(app);return}A.accClick(e)}}
 function player(app,L){curG=L.g;let i=0,raf=0;const n=L.steps.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- app.innerHTML=`<div class="col"><button class="back" type="button" data-go="lesson">← 回黑板</button><h2 style="margin-top:6px">${L.title}</h2>
+ app.innerHTML=`<div class="col"><button class="back" type="button" data-go="lesson">← 回黑板</button><h2 style="margin-top:6px">${L.title}</h2>${L.g==='g2'?`<button class="chip zyb" type="button" id="lzy" aria-pressed="${!!S.zy}">ㄅ 注音</button>`:''}
  <div class="lboard"><svg viewBox="0 0 400 240" id="lsvg" role="img" aria-label="${esc(L.title)}動畫"></svg></div>
  <div class="lpull" id="lpull"><span id="lpl">✋ 拉拉看</span><input type="range" min="0" max="100" value="0" id="lrange" aria-label="拉動畫面"></div>
  <div class="talk" style="margin-top:12px"><img src="avatar.jpg" alt=""><div class="bubble" id="lsay"></div></div>
  <div class="ldots" id="ldots"></div><div class="btns c"><button class="btn s w" type="button" id="lprev">上一步</button><button class="btn s w" type="button" id="lrep">重播</button><button class="btn s" type="button" id="lnext">下一步 →</button></div><div id="lend"></div></div>`;
  const svg=$('#lsvg'),E=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
- const show=()=>{cancelAnimationFrame(raf);const st=L.steps[i];$('#lsay').textContent=st.say;$('#ldots').innerHTML=L.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
+ const show=()=>{cancelAnimationFrame(raf);const st=L.steps[i];const sy=String(st.say);$('#lsay').textContent=S.zy&&L.g==='g2'?sy.replace(/(.)\^(\d)/g,(m,c,d)=>c+String.fromCodePoint(0xE01E0+ +d)):sy.replace(/\^\d/g,'');$('#lsay').classList.toggle('zy',!!(S.zy&&L.g==='g2'));$('#ldots').innerHTML=L.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
   $('#lprev').disabled=i===0;$('#lnext').textContent=i===n-1?'看完了 ✓':'下一步 →';
   const rg=$('#lrange'),pl=$('#lpull');pl.classList.toggle('must',!!st.pull);$('#lpl').textContent=st.pull?'👉 '+st.pull:'✋ 拉拉看';$('#lrep').textContent=st.pull?'自動播放':'重播';
   if(st.pull){rg.value=0;svg.innerHTML=st.draw(0);return}
@@ -199,7 +199,7 @@ function player(app,L){curG=L.g;let i=0,raf=0;const n=L.steps.length,reduce=matc
  const anim=()=>{cancelAnimationFrame(raf);const st=L.steps[i],rg=$('#lrange'),t0=performance.now();const fr=now=>{const t=Math.min(1,(now-t0)/(st.dur||1400));svg.innerHTML=st.draw(E(t));rg.value=Math.round(t*100);if(t<1)raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr)};
  $('#lrange').oninput=e=>{cancelAnimationFrame(raf);const v=e.target.value/100;svg.innerHTML=L.steps[i].draw(v);if(v>=.98)$('#lpull').classList.remove('must')};
  $('#lprev').onclick=()=>{if(i>0){i--;show()}};$('#lrep').onclick=()=>{$('#lpull').classList.remove('must');anim()};
- $('#lnext').onclick=()=>{if(i<n-1){i++;show();return}track('les',L.id);const idx=window.LESSONS.indexOf(L),nx=window.LESSONS[idx+1];
+ {const zb=$('#lzy');if(zb)zb.onclick=()=>{S.zy=!S.zy;save();zb.setAttribute('aria-pressed',S.zy);show()}}$('#lnext').onclick=()=>{if(i<n-1){i++;show();return}track('les',L.id);const idx=window.LESSONS.indexOf(L),nx=window.LESSONS[idx+1];
   $('#lend').innerHTML=`<div class="plan" style="margin-top:18px"><h3 style="margin:0">看完了！接下來可以</h3><div class="btns">${L.nolink?'':`<button class="btn s g" type="button" data-go="m-${L.ref}">動手玩圖解</button><button class="btn s w" type="button" id="lprac">練 5 題</button>`}${nx?`<button class="btn s" type="button" data-go="lesson-${nx.id}">下一堂：${nx.title.split('：')[0]}</button>`:''}</div><div class="panel pbox hide" id="lpbox"></div></div>`;
   if($('#lprac'))$('#lprac').onclick=()=>{const b=$('#lpbox');b.classList.remove('hide');if(!b.dataset.on){b.dataset.on=1;window.APP.practice(b,window.APP.item(L.ref).U.g)}};$('#lend').scrollIntoView({behavior:'smooth',block:'nearest'})};
  show();window.scrollTo(0,0);app.onclick=null}
