@@ -149,7 +149,8 @@ function render(){
   const name = SUSU.classData().name; $("who").textContent = name ? `${name} 同學` : "還沒填名字（可以到數學教室「集小卡」填）";
   $("streak").textContent = SUSU.streak() + " 天";
   const t = SUSU.todayRec(); $("todayDate").textContent = t.date.replace(/-/g, "/");
-  const T = [["read","📰","讀一份讀報","寫完練習題按「對答案」","../daily-reading/"],["math","🧮","數學教室答對一題","每日一題、練習或小遊戲都算","../math-class/"],["relax","🫧","紓壓小屋玩一下","任何一個遊戲賺到酥酥幣就算","../relax/"]];
+  const mt = SUSU.mathTask();
+  const T = [["read","📰","讀一份讀報","寫完練習題按「對答案」","../daily-reading/"],["math","🧮",mt.label,mt.tip+(mt.need&&!t.math?`（${mt.n||0} / ${mt.need}）`:""),mt.url],["relax","🫧","紓壓小屋玩一下","任何一個遊戲賺到酥酥幣就算","../relax/"]];
   $("tasks").innerHTML = T.map(([k, ic, nm, tip, url]) => `<div class="task"><span class="ic">${ic}</span><div><b>${nm}</b><small>${tip}</small></div>${t[k] ? '<span class="ok">✅ 完成</span>' : `<a class="go" href="${url}">去完成</a>`}</div>`).join("");
   const all = t.read && t.math && t.relax, c = $("claim");
   c.disabled = !all || t.claimed; c.textContent = t.claimed ? "今天的獎勵領過了，明天見 💛" : all ? "領取今日獎勵 100 枚酥酥幣 🎁" : `完成 ${["read","math","relax"].filter(k => t[k]).length} / 3 個任務，全部完成可以領 100 🪙`;
@@ -169,7 +170,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", "
 function renderAcct(){
   const a = SUSU.acct();
   $("acct").innerHTML = a
-    ? `<span class="ic">👤</span><div>${esc(a.name)}（代號 ${esc(a.code)}）<small>已登入，紀錄會同步到雲端，換手機也看得到</small></div><button class="ghost" type="button" id="outBtn">登出</button>`
+    ? `<span class="ic">👤</span><div>${esc(a.name)}（代號 ${esc(a.code)}${a.grade ? "・" + ({g2:"二年級",g3:"三年級",g4:"四年級",g5:"五年級",g6:"六年級",jh:"國中"}[a.grade] || "") : ""}）<small>已登入，紀錄會同步到雲端，換手機也看得到</small></div><button class="ghost" type="button" id="outBtn">登出</button>`
     : `<span class="ic">🔑</span><div>有酥酥老師給的代號嗎？<small>登入後換手機也看得到，還可以用酥酥幣換章</small></div><button type="button" id="inBtn">登入</button>`;
   if (a) $("outBtn").onclick = () => { $("outBtn").disabled = true; $("outBtn").textContent = "儲存中…"; SUSU.logout(); };
   else $("inBtn").onclick = () => SUSU.openLogin();

@@ -22,14 +22,14 @@ function home(){window.HUB.scene(app)}
 /* ---------- 家長：選年級、學期、單元 ---------- */
 const nowSem=()=>{const m=new Date().getMonth()+1;return m>=2&&m<=7?'b':'a'};
 let ps={g:'g5',sem:nowSem(),sel:null};
-function parent(pre){if(pre&&pre!==ps.g){ps.g=pre;ps.sel=null}
+function parent(pre){if(pre&&pre!==ps.g){ps.g=pre;ps.sel=null}if(!pre&&!ps.touched&&window.HUB.AG()){ps.g=window.HUB.AG();ps.touched=1}window.HUB.setG(ps.g);
  const cur=DG.filter(t=>t.g===ps.g&&t.sem===ps.sem),prev=ps.sem==='b'?DG.filter(t=>t.g===ps.g&&t.sem==='a'):[];
  if(!ps.sel)ps.sel=cur.map(t=>t.k);
  const chip=t=>`<button class="chip" type="button" data-k="${t.k}" aria-pressed="${ps.sel.includes(t.k)}">${t.label}</button>`;
  const n=nQ(ps.sel.length);
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">幫孩子做卡關診斷</h2>
  <div class="card" style="margin-top:6px">
-  <div class="step"><span class="num">1</span><b>孩子的年級</b></div><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-pg="${g}" aria-pressed="${g===ps.g}">${GN[g]}</button>`).join('')}</div>
+  <div class="step"><span class="num">1</span><b>孩子的年級</b></div><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-pg="${g}" aria-pressed="${g===ps.g}">${GN[g]}</button>`).join('')}</div>${window.HUB.offNote(ps.g)}
   <div class="step" style="margin-top:16px"><span class="num">2</span><b>現在是</b></div><div class="chips">${['a','b'].map(x=>`<button class="chip" type="button" data-sem="${x}" aria-pressed="${x===ps.sem}">${SEMN[x]}</button>`).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">3</span><b>孩子已經學過的單元</b></div>
   <p class="small" style="margin:-4px 0 8px">還沒教到的請點一下取消，只考學過的內容才準。</p>
@@ -94,7 +94,7 @@ function judgeAll(){const E={},ev=r=>E[r]=E[r]||{ref:r,pos:[],neg:[],mid:[],gues
    if(D2[l.rs]&&l.rs!==l.wrong){const e=ev(l.rs);e.t=e.t||q.t;e.pos.push(`第 ${k} 題${l.wrong?'':'答對了，但'}想法選了「${D2[l.rs][0]}」`)}}
   else{const e=ev(l.ref);e.tested++;if(l.res==='accept')e.pos.push(`第 ${k} 題找錯題，認為小明「${D2[l.ref][2]}」是對的`);else if(l.res==='ok')e.neg.push(`第 ${k} 題找錯題，找出了小明的錯誤`);else if(l.res==='unsure')e.guess++;else if(l.res==='half')e.mid.push(`第 ${k} 題找錯題，知道小明算錯，但說不出原因`)}});
  Object.values(E).forEach(e=>{const p=e.pos.length;e.s=p>=2?'stuck':p===1?(e.neg.length?'care':'sus'):e.guess?'unsure':'ok'});return Object.values(E).filter(e=>e.tested||e.pos.length)}
-function diagResult(){window.HUB.track('diag');const all=judgeAll(),by=s=>all.filter(e=>e.s===s).sort((a,b)=>b.pos.length-a.pos.length),stuck=by('stuck'),sus=by('sus'),care=by('care'),uns=by('unsure'),ok=by('ok');
+function diagResult(){window.HUB.setG(ps.g);window.HUB.track('diag');const all=judgeAll(),by=s=>all.filter(e=>e.s===s).sort((a,b)=>b.pos.length-a.pos.length),stuck=by('stuck'),sus=by('sus'),care=by('care'),uns=by('unsure'),ok=by('ok');window.HUB.weakRefs(stuck.map(e=>e.ref),3);window.HUB.weakRefs(sus.map(e=>e.ref),1);
  const main=stuck[0]||sus[0],g0=st.log[0].q.t.g,nq=st.log.length;
  const why=e=>`<ul class="why">${[...e.pos,...e.mid,...e.neg].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  let h=`<div class="col"><div class="talk"><img src="avatar.jpg" alt=""><div class="bubble">${main?`<b>做了 ${nq} 題</b>${stuck.length?`有 ${stuck.length} 個觀念確定卡住`:'沒有確定卡住的觀念'}${sus.length?`、${sus.length} 個待觀察`:''}。最需要先補的是「${esc(item(main.ref).it.t)}」。`:`<b>做了 ${nq} 題，表現很穩！</b>這些單元最常卡的觀念，都沒有看到卡住的跡象。`}</div></div>
@@ -169,12 +169,12 @@ const ansInput=(q,pre)=>{if(q.kind==='mc')return`<div class="popts">${q.opts.map
  return q.fields.map((f,i)=>`<label class="vl">${f.l==='答案'?'':f.l}<input data-f="${i}" inputmode="decimal">${f.u}</label>`).join('')};
 const readAns=(box,q)=>q.kind==='mc'?(box.dataset.pick!=null&&box.dataset.pick!==''?+box.dataset.pick:null):[...box.querySelectorAll('[data-f]')].map(x=>x.value.trim());
 const rightAns=q=>q.kind==='mc'?q.opts[q.a]:q.kind==='frac'?showM(q.ans):q.fields.map(f=>`${f.l==='答案'?'':f.l+' '}${MU.fmt(f.ans)}${f.u}`).join('、');
-function practice(box,keys){let right=0,tries=0,cur,done,cnt=0;
+function practice(box,keys){let right=0,tries=0,cur,done,cnt=0;window.HUB.pk(keys);
  const nq=()=>{cur=GEN[keys[Math.floor(Math.random()*keys.length)]]();done=false;cnt++;
   box.innerHTML=`<p class="score">第 ${cnt} 題・答對 ${right} / ${tries} 題${tries>=5?'（今天的 5 題完成了！）':''}</p><p class="pq">${cur.q}</p><form class="pa" autocomplete="off">${ansInput(cur)}${cur.kind==='mc'?'':'<button class="btn s g" type="submit">檢查答案</button>'}</form><div class="pacts"><button class="vb" type="button" data-p="steps">看詳解</button><button class="vb pri" type="button" data-p="next">下一題</button></div><p class="fb" aria-live="polite"></p><ol class="psteps hide">${cur.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
   box.querySelector('form').onsubmit=e=>{e.preventDefault();chk()}};
  const chk=()=>{const r=judge(cur,readAns(box,cur));if(cur.kind==='mc')box.querySelectorAll('.popt').forEach((b,i)=>{b.classList.toggle('r',i===cur.a&&r.ok!==null);b.classList.toggle('w',i===+box.dataset.pick&&!r.ok)});
-  box.querySelector('.fb').innerHTML=`<span class="${r.ok?'ok':'bad'}">${r.msg}</span>`;if(!done&&r.ok!==null){tries++;if(r.ok){right++;window.HUB.track('prac')}done=true;box.querySelector('.score').textContent=`第 ${cnt} 題・答對 ${right} / ${tries} 題${tries>=5?'（今天的 5 題完成了！）':''}`}if(r.ok===false)box.querySelector('.psteps').classList.remove('hide')};
+  box.querySelector('.fb').innerHTML=`<span class="${r.ok?'ok':'bad'}">${r.msg}</span>`;if(!done&&r.ok!==null){tries++;window.HUB.pk(keys);if(r.ok){right++;window.HUB.track('prac')}else window.HUB.miss(keys);done=true;box.querySelector('.score').textContent=`第 ${cnt} 題・答對 ${right} / ${tries} 題${tries>=5?'（今天的 5 題完成了！）':''}`}if(r.ok===false)box.querySelector('.psteps').classList.remove('hide')};
  box.addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest('[data-po]');if(o){box.dataset.pick=o.dataset.po;chk();return}const p=e.target.closest('[data-p]');if(!p)return;if(p.dataset.p==='next'){box.dataset.pick='';nq()}else box.querySelector('.psteps').classList.toggle('hide')});
  nq()}
 
@@ -278,7 +278,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 document.getElementById('home').onclick=()=>go('');
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
 function route(){app.onclick=null;const h=location.hash.slice(1);
- if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
+ if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);{const m=/^pu-(g[2-6])-(\d+)$/.exec(h);if(m)return H.play(app,m[1],+m[2])}if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
 window.APP={accHTML,accClick,openViz,practice,item};
 window.addEventListener('hashchange',route);route();
 window.__app={encPaper,decPaper,buildQs,judge,b64e,b64d,KEYS};

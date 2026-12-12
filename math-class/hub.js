@@ -9,6 +9,23 @@ const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart
 const DEF={name:'',grade:'g5',days:{},cnt:{diag:0,fix:0,prac:0,daily:0},viz:[],best:0,dailyLog:{},tour:false,cards:[]};
 let S;try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('susu-class')||'{}'))}catch(e){S=structuredClone(DEF)}
 const save=()=>{try{localStorage.setItem('susu-class',JSON.stringify(S))}catch(e){}};
+/* 老師發的代號有設定年級：自動帶到自己的年級；看別的年級可以，但不給酥酥幣、不算任務 */
+const AG=()=>{try{const a=JSON.parse(localStorage.getItem('susu-acct')||'null');return a&&/^g[2-6]$/.test(a.grade)?a.grade:null}catch(e){return null}};
+if(AG()&&S.grade!==AG()){S.grade=AG();save()}
+S.wk=S.wk||{};S.pr=S.pr||{};
+let curG=null,curKeys=null;
+const gOfKey=k=>{const r=(window.GENREF||{})[k];return r?r.split('-')[0]:null};
+const mine=g=>{const a=AG();return!a||!g||g==='all'||g===a};
+const offNote=g=>{const a=AG();return a&&g&&g!=='all'&&g!==a?`<p class="small" style="margin:6px 0 0;color:var(--berry)">這不是你的年級（你是${GN[a]}），在這裡練習不會得到酥酥幣喔。</p>`:''};
+function pk(keys){curKeys=keys;const g=keys&&gOfKey(keys[0]);if(g)curG=g}
+function miss(keys){keys=keys||curKeys;if(!keys)return;const g=gOfKey(keys[0])||curG;if(!mine(g))return;keys.forEach(k=>S.wk[k]=(S.wk[k]||0)+1);plan()}
+function weakRefs(refs,w=3){refs.forEach(r=>{try{const[g,u]=r.split('-');if(!mine(g))return;const U=window.ISLAND.find(x=>x.id===g).units[+u];const k=U.g[0];S.wk[k]=(S.wk[k]||0)+w}catch(e){}});plan()}
+/* 數學任務要用的進度：弱點 → 下一堂動畫課 → 下一個沒練過的單元 */
+function plan(){const g=AG()||S.grade,G=window.ISLAND.find(x=>x.id===g);if(!G){save();return}
+ let weak=null;G.units.forEach((U,u)=>{const k=U.g[0],w=S.wk[k]||0;if(w>=2&&(!weak||w>weak.w))weak={gen:k,u,name:U.name,w}});
+ const L=(window.LESSONS||[]).find(l=>l.g===g&&!(S.les||[]).includes(l.id));
+ let nu=null;G.units.some((U,u)=>{if((S.pr[U.g[0]]||0)<3){nu={gen:U.g[0],u,name:U.name};return true}return false});
+ S.plan={g,weak,nextLes:L?{id:L.id,title:L.title}:null,nextUnit:nu};save()}
 const day=k=>S.days[k]||(S.days[k]={sec:0,ck:false});
 const checkedDays=()=>Object.values(S.days).filter(d=>d.ck).length;
 function streak(){let n=0;const d=new Date();if(!day(dkey(d)).ck)d.setDate(d.getDate()-1);for(;;){const k=dkey(d);if(S.days[k]&&S.days[k].ck){n++;d.setDate(d.getDate()-1)}else break}return n}
@@ -37,8 +54,9 @@ const title=()=>{const g=BADGES.filter(b=>S.cards.includes(b.id));return g.lengt
 
 /* ---------- 給其他頁面呼叫的紀錄 ---------- */
 const COIN={prac:[4,'答對了'],diag:[30,'完成卡關診斷'],fix:[10,'找到一個錯'],viz:[10,'看完一個圖解'],les:[10,'上完一堂動畫課']};
-function track(t,v){let fresh=true;if(t==='viz'){fresh=!S.viz.includes(v);if(fresh)S.viz.push(v)}else if(t==='les'){S.les=S.les||[];fresh=!S.les.includes(v);if(fresh)S.les.push(v)}else S.cnt[t]=(S.cnt[t]||0)+1;day(dkey());save();
- if(window.SUSU&&COIN[t]&&fresh){SUSU.earn(COIN[t][0],COIN[t][1]);if(t!=='viz'&&t!=='les'||true)SUSU.task('math')}award()}
+function track(t,v){const g=t==='viz'?String(v).split('-')[0]:t==='les'?((window.LESSONS||[]).find(l=>l.id===v)||{}).g:curG;if(!mine(g))return;
+ if(t==='prac'&&curKeys)curKeys.forEach(k=>{S.pr[k]=(S.pr[k]||0)+1;if(S.wk[k])S.wk[k]--});let fresh=true;if(t==='viz'){fresh=!S.viz.includes(v);if(fresh)S.viz.push(v)}else if(t==='les'){S.les=S.les||[];fresh=!S.les.includes(v);if(fresh)S.les.push(v)}else S.cnt[t]=(S.cnt[t]||0)+1;day(dkey());save();
+ if(window.SUSU&&COIN[t]&&fresh){SUSU.earn(COIN[t][0],COIN[t][1])}if(window.SUSU&&SUSU.mathStep)SUSU.mathStep({t,v,keys:curKeys});else if(window.SUSU)SUSU.task('math');plan();award()}
 
 /* ---------- 小工具 ---------- */
 function toast(t,k){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.className='toast '+(k||'');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2400)}
@@ -71,18 +89,18 @@ const FIX=[
  {g:'g6',ref:'g6-5-3',q:'x ＋ 5 ＝ 12，x ＝ ？',s:['把 5 移到等號右邊','x ＝ 12 ＋ 5','答案 x ＝ 17'],w:1,ex:'「加 5」要用「減 5」還原：兩邊同時拿走 5，x ＝ 12 － 5。',ans:'7'}];
 /* ---------- 練習場 ---------- */
 function speed(app,DG){let left=60,score=0,n=0,q,lock=false;const T0=Date.now();
- const next=()=>{const t=DG[Math.floor(Math.random()*DG.length)];q=t.f();n++;lock=false;
+ const next=()=>{const t=DG[Math.floor(Math.random()*DG.length)];q=t.f();pk([t.gen]);n++;lock=false;
   app.querySelector('#gq').innerHTML=`<p class="qs">${t.label}</p><p class="qq" style="font-size:24px">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div>`};
  app.innerHTML=`<div class="col quiz"><div class="qtop"><b class="timer" id="tm">60</b><b class="sc">答對 <span id="sc">0</span></b></div><div class="qcard" id="gq"></div></div>`;next();
  const tick=setInterval(()=>{left=60-Math.floor((Date.now()-T0)/1000);const tm=$('#tm');if(!tm){clearInterval(tick);return}tm.textContent=Math.max(0,left);if(left<=0){clearInterval(tick);end()}},250);
- app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||lock)return;lock=true;const k=+o.dataset.o,ok=!q.o[k][1];if(ok){score++;$('#sc').textContent=score;track('prac')}
+ app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||lock)return;lock=true;const k=+o.dataset.o,ok=!q.o[k][1];if(ok){score++;$('#sc').textContent=score;track('prac')}else miss()
   app.querySelectorAll('.opt').forEach((b,i)=>{if(!q.o[i][1])b.classList.add('on');else if(i===k)b.style.borderColor='var(--berry)'});setTimeout(()=>{if($('#gq'))next()},ok?350:900)};
  function end(){const nb=score>S.best;if(nb)S.best=score;save();award();
   app.innerHTML=`<div class="col"><div class="card center" style="margin-top:24px"><h2>${nb?'新紀錄！':'時間到！'}</h2><p class="score-big">${score} 題</p><p>你一共作答 ${n-1 > 0 ? n-1 : 0} 題，最高分 ${S.best} 題。</p><div class="btns c"><button class="btn" type="button" id="again2">再挑戰一次</button><button class="btn w" type="button" data-go="play">回練習場</button></div></div></div>`;
   $('#again2').onclick=()=>speed(app,DG)}}
 
 /* ---------- 每日一題 ---------- */
-function daily(app){const k=dkey(),g=S.grade,pool=window.DIAG.filter(t=>t.g===g),t=pool[hash(k+g)%pool.length],q=seeded(hash(k+g+'q'),()=>t.f()),log=S.dailyLog[k];
+function daily(app){curG=AG()||S.grade;curKeys=null;const k=dkey(),g=curG,pool=window.DIAG.filter(t=>t.g===g),t=pool[hash(k+g)%pool.length],q=seeded(hash(k+g+'q'),()=>t.f()),log=S.dailyLog[k];
  const got=Object.values(S.dailyLog).filter(x=>x.ok).length;
  app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">每日一題</h2><p class="small" style="margin-top:-6px">${k.replace(/-/g,' / ')}・${GN[g]}（可以在「集小卡」換年級）・累積答對 ${got} 天</p>
  <div class="qcard"><p class="qs">${t.label}</p><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,i)=>`<button class="opt${log&&log.pick===i?' on':''}" type="button" data-o="${i}" ${log?'disabled':''}>${o[0]}</button>`).join('')}</div><div id="dfb"></div></div>
@@ -90,7 +108,7 @@ function daily(app){const k=dkey(),g=S.grade,pool=window.DIAG.filter(t=>t.g===g)
  const show=(pick)=>{const ok=!q.o[pick][1],ref=q.o[pick][1];app.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(!q.o[i][1])b.classList.add('on');else if(i===pick)b.style.borderColor='var(--berry)'});
   $('#dfb').innerHTML=ok?`<div class="plan" style="margin-top:14px"><h3 style="margin:0">答對了！</h3><p>明天再來挑戰新的一題。</p></div>`:`<div class="plan" style="margin-top:14px;border-color:var(--pink)"><h3 style="margin:0">差一點！</h3><p>正確答案是「${plain(q.o.find(o=>!o[1])[0])}」。這題常見的錯法是：${esc(window.APP.item(ref).it.t)}。</p><div class="btns"><button class="btn s g" type="button" data-go="m-${ref}">看圖解和改法</button></div></div>`};
  if(log)show(log.pick);
- app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||S.dailyLog[k])return;const pick=+o.dataset.o,ok=!q.o[pick][1];S.dailyLog[k]={pick,ok};if(ok){S.cnt.daily++;if(window.SUSU){SUSU.earn(20,'每日一題答對！','daily:'+k);SUSU.task('math')}}save();award();show(pick)}}
+ app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||S.dailyLog[k])return;const pick=+o.dataset.o,ok=!q.o[pick][1];S.dailyLog[k]={pick,ok};if(ok){S.cnt.daily++;if(window.SUSU)SUSU.earn(20,'每日一題答對！','daily:'+k)}else miss([t.gen]);if(window.SUSU){if(SUSU.mathStep)SUSU.mathStep({t:'daily'});else SUSU.task('math')}save();plan();award();show(pick)}}
 
 /* ---------- 點心卡包 ---------- */
 const sweet=(i,on)=>{const c=on?['#f2d58a','#e8a09a','#9bb38a','#a9c9e0','#d9a0c8','#f2a64a']:['#e3d3c3'];const a=c[i%c.length],b=c[(i+2)%c.length],ink=on?'#5b4a3f':'#c9b8a4';
@@ -99,7 +117,7 @@ const sweet=(i,on)=>{const c=on?['#f2d58a','#e8a09a','#9bb38a','#a9c9e0','#d9a0c
  return`<svg viewBox="0 0 80 72">${sh}</svg>`};
 const SITE='https://vanessa01210.github.io/crispyyyyytutor/',READ_URL=SITE+'daily-reading/';
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const gchips=(cur,attr,all)=>`<div class="chips">${(all?['all']:[]).concat(['g2','g3','g4','g5','g6']).map(x=>`<button class="chip" type="button" data-${attr}="${x}" aria-pressed="${x===cur}">${x==='all'?'全部':GN[x]}</button>`).join('')}</div>`;
+const gchips=(cur,attr,all)=>`<div class="chips">${(all?['all']:[]).concat(['g2','g3','g4','g5','g6']).map(x=>`<button class="chip" type="button" data-${attr}="${x}" aria-pressed="${x===cur}">${x==='all'?'全部':GN[x]}${x===AG()?' ⭐':''}</button>`).join('')}</div>${offNote(cur)}`;
 
 /* ---------- 教室場景 ---------- */
 const VY=170,yL=(x,Y)=>VY+(Y-VY)*(200-x)/188,yR=(x,Y)=>VY+(Y-VY)*(x-200)/188;
@@ -162,7 +180,7 @@ function lessons(app,id){const LS=window.LESSONS;if(lesG===null)lesG=S.grade||'a
  <div class="tabs" role="tablist"><button role="tab" type="button" data-lt="anim" aria-selected="${lesTab==='anim'}">動畫課</button><button role="tab" type="button" data-lt="viz" aria-selected="${lesTab==='viz'}">動手玩圖解</button></div>
  <div class="card" style="margin-top:0;border-radius:0 30px 30px 30px">${gchips(lesTab==='viz'&&lesG==='all'?S.grade:lesG,'lg',lesTab==='anim')}${body}</div></div>`;window.scrollTo(0,0);
  app.onclick=e=>{const t=e.target.closest('[data-lt]');if(t){lesTab=t.dataset.lt;lessons(app);return}const g=e.target.closest('[data-lg]');if(g){lesG=g.dataset.lg;if(lesG!=='all'){S.grade=lesG;save()}lessons(app);return}A.accClick(e)}}
-function player(app,L){let i=0,raf=0;const n=L.steps.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function player(app,L){curG=L.g;let i=0,raf=0;const n=L.steps.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="lesson">← 回黑板</button><h2 style="margin-top:6px">${L.title}</h2>
  <div class="lboard"><svg viewBox="0 0 400 240" id="lsvg" role="img" aria-label="${esc(L.title)}動畫"></svg></div>
  <div class="lpull" id="lpull"><span id="lpl">✋ 拉拉看</span><input type="range" min="0" max="100" value="0" id="lrange" aria-label="拉動畫面"></div>
@@ -189,7 +207,7 @@ function reading(app){app.innerHTML=`<div class="col">${back}<h2 style="margin-t
 
 /* ---------- 懶人沙發：小遊戲 ---------- */
 let playG=null;
-function play(app){playG=playG||S.grade;const DG=window.DIAG.filter(t=>t.g===playG);
+function play(app,pg,pu){if(pg)playG=pg;playG=playG||S.grade;curG=playG;curKeys=null;const DG=window.DIAG.filter(t=>t.g===playG);
  app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">懶人沙發・小遊戲</h2>${gchips(playG,'pg2')}
  <div class="gamegrid">
  <div class="card game"><h3 style="margin:0">⏱️ 60 秒點心快手</h3><p>60 秒內答對越多越好，題目都是${GN[playG]}常卡的觀念。<br>最高：<b>${S.best}</b> 題</p><div class="btns"><button class="btn" type="button" id="gstart">開始挑戰</button></div></div>
@@ -199,8 +217,9 @@ function play(app){playG=playG||S.grade;const DG=window.DIAG.filter(t=>t.g===pla
  </div>
  <div class="card"><h3 style="margin:0">一題一題練</h3><p class="small">選一個單元，每按一次出新題，答錯有詳解。</p><div class="chips">${window.ISLAND.find(x=>x.id===playG).units.map((u,i)=>`<button class="chip" type="button" data-pu="${i}">${esc(u.name)}</button>`).join('')}</div><div id="pbox" class="panel hide"></div></div></div>`;
  window.scrollTo(0,0);
+ if(pu!=null)setTimeout(()=>{const b=app.querySelector(`[data-pu="${pu}"]`);if(b){b.click();b.scrollIntoView({block:'center'})}},50);
  app.onclick=e=>{const c=e.target.closest('[data-pg2]');if(c){playG=c.dataset.pg2;S.grade=playG;save();play(app);return}
-  const u=e.target.closest('[data-pu]');if(u){app.querySelectorAll('[data-pu]').forEach(x=>x.setAttribute('aria-pressed',x===u));const box=$('#pbox');const nb=box.cloneNode(false);nb.classList.remove('hide');box.replaceWith(nb);window.APP.practice(nb,window.ISLAND.find(x=>x.id===playG).units[+u.dataset.pu].g);return}
+  const u=e.target.closest('[data-pu]');if(u){app.querySelectorAll('[data-pu]').forEach(x=>x.setAttribute('aria-pressed',x===u));const box=$('#pbox');const nb=box.cloneNode(false);nb.classList.remove('hide');box.replaceWith(nb);curG=playG;window.APP.practice(nb,window.ISLAND.find(x=>x.id===playG).units[+u.dataset.pu].g);return}
   const id=e.target.id;if(id==='gstart')speed(app,DG);else if(id==='gmem')memory(app);else if(id==='gbub')bubble(app);else if(id==='gdart')tower(app)}}
 
 /* ---------- 學生座位：月考模擬（改錯考卷） ---------- */
@@ -218,7 +237,7 @@ const OK=[
  {g:'g6',q:'6 ÷ 1/2 ＝ ？',s:['想成 6 裡面有幾個 1/2','除以 1/2 等於乘以 2','6 × 2 ＝ 12'],ans:'12'},
  {g:'g6',q:'時速 60 公里 ＝ 分速幾公里？',s:['1 小時 ＝ 60 分','60 公里 ÷ 60 ＝ 1 公里','答案是分速 1 公里'],ans:'分速 1 公里'}];
 let exG=null,paper=null;
-function exam(app,fresh){exG=exG||S.grade;if(fresh||!paper||paper.g!==exG){const items=shuf([...FIX.filter(f=>f.g===exG).map(f=>({...f,bad:true})),...OK.filter(f=>f.g===exG).map(f=>({...f,bad:false}))]).slice(0,5);paper={g:exG,items,ans:items.map(()=>({m:null,st:null})),done:false}}
+function exam(app,fresh){exG=exG||S.grade;curG=exG;curKeys=null;if(fresh||!paper||paper.g!==exG){const items=shuf([...FIX.filter(f=>f.g===exG).map(f=>({...f,bad:true})),...OK.filter(f=>f.g===exG).map(f=>({...f,bad:false}))]).slice(0,5);paper={g:exG,items,ans:items.map(()=>({m:null,st:null})),done:false}}
  const P=paper,pts=Math.round(100/P.items.length);
  const itemHTML=(f,i)=>{const a=P.ans[i];let res='';
   if(P.done){const got=!f.bad?(a.m==='o'?pts:0):(a.m==='x'?(a.st===f.w?pts:Math.round(pts/2)):0);res=`<div class="exres ${got===pts?'ok':'no'}"><b>${got} / ${pts} 分</b>${f.bad?`小明這題算錯了，錯在第 ${f.w+1} 步。${esc(f.ex)}<br>正確答案：${esc(f.ans)}　<button class="back" type="button" data-go="m-${f.ref}" style="padding:0">看這個觀念的圖解</button>`:`小明這題算對了，答案是 ${esc(f.ans)}。`}</div>`;a.got=got}
@@ -233,7 +252,7 @@ function exam(app,fresh){exG=exG||S.grade;if(fresh||!paper||paper.g!==exG){const
   const m=t.closest('[data-m]');if(m){const a=P.ans[+m.dataset.i];a.m=m.dataset.m;if(a.m==='o')a.st=null;keep(()=>exam(app));return}
   const s=t.closest('[data-st]');if(s){P.ans[+s.dataset.i].st=+s.dataset.st;keep(()=>exam(app));return}
   if(t.id==='exsub'){const miss=P.ans.findIndex(a=>!a.m||(a.m==='x'&&a.st==null));if(miss>=0){const el=$('#exmsg');el.textContent=`第 ${miss+1} 題還沒改完喔。`;el.classList.remove('hide');return}
-   P.done=true;P.items.forEach((f,i)=>{if(f.bad&&P.ans[i].m==='x'&&P.ans[i].st===f.w)track('fix')});exam(app);window.scrollTo(0,0);return}
+   P.done=true;P.items.forEach((f,i)=>{if(f.bad&&P.ans[i].m==='x'&&P.ans[i].st===f.w)track('fix');else if(f.bad)weakRefs([f.ref],1)});exam(app);window.scrollTo(0,0);return}
   if(t.id==='exnew'){exam(app,true);window.scrollTo(0,0)}};if(fresh)window.scrollTo(0,0)}
 const keep=fn=>{const y=window.scrollY;fn();window.scrollTo(0,y)};
 
@@ -246,7 +265,7 @@ function cards(app){const k=dkey(),ck=day(k).ck,days=[];for(let i=13;i>=0;i--){c
  <div class="cardgrid">${BADGES.map((b,i)=>{const on=S.cards.includes(b.id),c=Math.min(b.cur(),b.need);return`<button class="scard${on?' on':''}" type="button" data-c="${i}">${sweet(i,on)}<b>${on?b.card:'？？？'}</b><span class="small">${b.desc||'第一次打卡'}</span><span class="meter" style="width:80%"><span style="width:${c/b.need*100}%"></span></span></button>`}).join('')}</div><div id="cfact"></div>
  <div class="card"><h3 style="margin:0">我的資料</h3><div class="btns" style="align-items:center"><label class="vl">名字 <input class="vi" id="nm2" value="${esc(S.name)}" placeholder="同學" maxlength="10" style="width:7em"></label><label class="vl">年級 <select class="vi" id="gr2">${['g2','g3','g4','g5','g6'].map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}</option>`).join('')}</select></label></div>
  <p class="small">稱號：${esc(title())}。紀錄存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料會重新開始。</p></div></div>`;window.scrollTo(0,0);
- $('#nm2').onchange=e=>{S.name=e.target.value.trim();save()};$('#gr2').onchange=e=>{S.grade=e.target.value;save()};
+ $('#nm2').onchange=e=>{S.name=e.target.value.trim();save()};$('#gr2').onchange=e=>{S.grade=e.target.value;save();plan()};if(AG()){const sel=$('#gr2');sel.value=AG();sel.disabled=true;sel.title='年級由酥酥老師設定'}
  const ckb=$('#ckin');if(ckb&&!ck)ckb.onclick=()=>{day(k).ck=true;save();toast(`打卡成功！連續 ${streak()} 天`);award();setTimeout(()=>cards(app),400)};
  app.onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const b=BADGES[+c.dataset.c],on=S.cards.includes(b.id);$('#cfact').innerHTML=`<div class="plan" style="margin-top:16px"><h3 style="margin:0">${on?b.card+'・'+b.name:'還沒拿到'}</h3><p>${on?b.fact:`達成「${b.desc||'第一次打卡'}」就能拿到這張卡。`}</p></div>`;$('#cfact').scrollIntoView({behavior:'smooth',block:'nearest'})}}
 
@@ -299,7 +318,7 @@ function tower(app){const L=window.LZ.L,DGs=window.DIAG.filter(t=>t.g===playG),C
   if(o.drop)s+=lay(o.drop,o.dy);s+='</g></g>';svg.innerHTML=s};
  const hp=()=>{$('#twob').textContent='穩 '+'🟩'.repeat(MAXW-wob)+'🟥'.repeat(wob)};
  const run=(ms,f,done)=>{cancelAnimationFrame(raf);const t0=performance.now();const fr=now=>{if(!$('#tsvg'))return;const k=Math.min(1,(now-t0)/ms);f(k);if(k<1)raf=requestAnimationFrame(fr);else done&&done()};raf=requestAnimationFrame(fr)};
- const ask=()=>{if(!$('#tq'))return;const t=DGs[Math.floor(Math.random()*DGs.length)];q=t.f();lock=false;
+ const ask=()=>{if(!$('#tq'))return;const t=DGs[Math.floor(Math.random()*DGs.length)];q=t.f();pk([t.gen]);lock=false;
   $('#tq').innerHTML=`<p class="qs">${t.label}</p><p class="qq" style="font-size:22px">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div>`};
  const MS={5:'疊到 5 層了，像一個生日蛋糕！',10:'10 層！比老師的桌子還高了！',15:'15 層！快要碰到黑板了！',20:'20 層！點心塔衝上天花板！',30:'30 層！你是點心塔大師！'};
  app.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||lock)return;lock=true;const k=+b.dataset.o,ok=!q.o[k][1];
@@ -307,12 +326,12 @@ function tower(app){const L=window.LZ.L,DGs=window.DIAG.filter(t=>t.g===playG),C
   if(ok){track('prac');streak++;const l={w:110+Math.random()*60,c:COL[Math.floor(Math.random()*COL.length)],dx:(Math.random()-.5)*14,ch:streak%3===0};if(l.ch)cherry++;const ty=BASE-(layers.length+1)*LH,n=layers.length+1,view=Math.max(0,n-8)*LH;
    $('#tmsg').innerHTML=MS[n]?`<b style="color:var(--sage-d)">${MS[n]}</b>`:l.ch?'<b style="color:var(--berry)">連續答對 3 題，加一顆櫻桃！＋1</b>':'答對了，疊上一層！';
    run(500,k=>{const e=k<.8?(k/.8)**2:1-Math.sin((k-.8)/.2*Math.PI)*.04;draw({drop:l,dy:L(-view-30,ty,e)})},()=>{layers.push(l);draw();setTimeout(ask,350)})}
-  else{streak=0;wob++;hp();const top=layers.length-1;$('#tmsg').innerHTML=`<b style="color:var(--berry)">答錯了，點心塔搖了一下！</b>${top>=0&&wob<MAXW?'最上面一層掉下去了。':''}`;
+  else{miss();streak=0;wob++;hp();const top=layers.length-1;$('#tmsg').innerHTML=`<b style="color:var(--berry)">答錯了，點心塔搖了一下！</b>${top>=0&&wob<MAXW?'最上面一層掉下去了。':''}`;
    if(wob>=MAXW){run(1300,k=>draw({rot:Math.sin(k*18)*8*(1-k),boom:k}),()=>setTimeout(end,300));return}
    run(800,k=>draw({rot:Math.sin(k*16)*7*(1-k),off:top,offx:k*180,offy:k*k*160,offr:k*70}),()=>{if(top>=0){if(layers[top].ch)cherry--;layers.pop()}draw();setTimeout(ask,700)})}};
  function end(){const sc=score(),nb=sc>(S.tower||0);if(nb)S.tower=sc;save();gameEnd(app,nb?'新紀錄！':'點心塔倒了！',`${sc} 分`,`疊了 ${layers.length} 層${cherry?`、${cherry} 顆櫻桃`:''}。最高分 ${S.tower} 分。<br>答對一題疊一層，連續答對 3 題加一顆櫻桃。`,()=>tower(app))}
  hp();draw();ask()}
 
-window.HUB={scene,lessons,reading,play,exam,daily,cards,track};
+window.HUB={scene,lessons,reading,play,exam,daily,cards,track,pk,miss,weakRefs,setG:g=>{curG=g},AG,offNote,plan};setTimeout(plan,0);
 
 }

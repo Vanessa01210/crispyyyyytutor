@@ -29,6 +29,26 @@
     const t = todayRec(); if (t[name]) return; t[name] = 1; set("today", t);
     const s = stats(); if (t.read && t.math && t.relax && !t.allDayCounted) { t.allDayCounted = 1; set("today", t); s.allDays = (s.allDays || 0) + 1; set("stats", s); toast("🎉 今天三個任務都完成了！到護照領獎勵吧"); }
   }
+  // 數學任務每天依進度出一個：常錯的單元 → 下一堂動畫課 → 下一個沒練過的單元 → 每日一題（一天固定，不會因為重新整理而換）
+  function mathTask(){
+    const t = todayRec(); if (t.mt) return t.mt;
+    const p = classData().plan; let mt;
+    if (p && p.weak) mt = { type: "unit", weak: 1, gen: p.weak.gen, need: 4, n: 0, label: `複習：${p.weak.name}`, tip: "這個單元最近常錯，練到答對 4 題", url: `../math-class/#pu-${p.g}-${p.weak.u}` };
+    else if (p && p.nextLes) mt = { type: "les", id: p.nextLes.id, label: "看下一堂動畫課", tip: p.nextLes.title, url: `../math-class/#lesson-${p.nextLes.id}` };
+    else if (p && p.nextUnit) mt = { type: "unit", gen: p.nextUnit.gen, need: 3, n: 0, label: `練新單元：${p.nextUnit.name}`, tip: "一題一題練，答對 3 題", url: `../math-class/#pu-${p.g}-${p.nextUnit.u}` };
+    else mt = { type: "daily", label: "數學教室每日一題", tip: "今天的一題做完就完成", url: "../math-class/#daily" };
+    t.mt = mt; set("today", t); return mt;
+  }
+  function mathStep(e){
+    const t = todayRec(); if (t.math) return; const mt = mathTask(); let ok = false;
+    if (mt.type === "les") ok = e.t === "les" && e.v === mt.id;
+    else if (mt.type === "daily") ok = e.t === "daily";
+    else if (mt.type === "unit" && e.t === "prac" && e.keys && e.keys.includes(mt.gen)) {
+      const t2 = todayRec(); t2.mt.n = (t2.mt.n || 0) + 1; set("today", t2); ok = t2.mt.n >= mt.need;
+      if (!ok) toast(`🧮 數學任務 ${t2.mt.n} / ${mt.need}`);
+    }
+    if (ok) { toast("🧮 今天的數學任務完成！"); task("math"); }
+  }
   function claimAll(){ const t = todayRec(); if (!(t.read && t.math && t.relax) || t.claimed) return false; t.claimed = 1; set("today", t); earn(RATE.allTasks, "今日任務全部完成！"); return true; }
 
   // ---------- 統計（給護照和點心卡用） ----------
@@ -150,6 +170,7 @@
       const s = await ref(a.code).get();
       if (!s.exists) { forget(); toast("這個帳號已經不能用了，請問酥酥老師"); return; }
       const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0;
+      if ((d.grade || null) !== (a.grade || null) || d.name !== a.name) lsSet("susu-acct", JSON.stringify({ code: a.code, name: d.name || a.name, grade: d.grade || null }));
       if ((d.updatedAt || 0) > mine) { applyRemote(d); if (reloadOnce(d.updatedAt)) return; }
       ready = true; if (dirty) push();
     } catch(e) { console.warn("susu sync", e); }
@@ -186,9 +207,9 @@
     const du = raw("dr-user", null); if (du && du.id) { const v = localStorage.getItem("dr-scores-" + du.id); if (v) L["dr-scores-" + code] = v; }
     const M = !Object.keys(C).length ? L : used ? C : mergeData(C, L);
     // 數學教室還沒填名字，就用老師幫你取的名字
-    try { const S = JSON.parse(M["susu-class"] || "{}"); if (!S.name) { S.name = name; M["susu-class"] = JSON.stringify(S); } } catch(e){}
+    try { const S = JSON.parse(M["susu-class"] || "{}"); if (!S.name) S.name = name; if (/^g[2-6]$/.test(d.grade || "")) S.grade = d.grade; M["susu-class"] = JSON.stringify(S); } catch(e){}
     lsKeys().forEach(k => { if (k.startsWith(P) || k === "susu-class") lsDel(k); });
-    lsSet("susu-acct", JSON.stringify({ code, name })); lsSet("susu-acct-used", "1");
+    lsSet("susu-acct", JSON.stringify({ code, name, grade: d.grade || null })); lsSet("susu-acct-used", "1");
     lsSet("dr-user", JSON.stringify({ id: code, name }));
     for (const k in M) lsSet(k, M[k]);
     const at = Date.now();
@@ -305,5 +326,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
-    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push };
+    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep };
 })();
