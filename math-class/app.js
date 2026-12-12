@@ -179,7 +179,7 @@ function practice(box,keys){let right=0,tries=0,cur,done,cnt=0;window.HUB.pk(key
  nq()}
 
 /* ---------- 派卷：卷號編碼 ---------- */
-const KEYS=['pv3','addsub','mul1','div1','time3','unit3','frac3','dec3','pv4','round','mul2','div2','order4','angle4','improper','fracw','deccmp','decadd','decmulw','area4','time4','prime','gl5','reduce','add','sub','borrow','mul','fracof','decmul','decdivw','area5','vol','pct','order5','sd','fracdiv','decdiv','ratio','speed','circle','scale','solvex','trees','word','order6','n200','as2','cm2','rel2','cap2','step2','tt1','clk2','tt2','cmp2'];
+const KEYS=['pv3','addsub','mul1','div1','time3','unit3','frac3','dec3','pv4','round','mul2','div2','order4','angle4','improper','fracw','deccmp','decadd','decmulw','area4','time4','prime','gl5','reduce','add','sub','borrow','mul','fracof','decmul','decdivw','area5','vol','pct','order5','sd','fracdiv','decdiv','ratio','speed','circle','scale','solvex','trees','word','order6','n200','as2','cm2','rel2','cap2','step2','tt1','clk2','tt2','cmp2','n1000','wt2','as3b','shape2','tt0','m2','mix2','cal2','div2b','frac2'];
 const AL='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const encPaper=p=>`p-1${p.seed.toString(36)}-${p.g}-${p.n}-${p.keys.map(k=>AL[KEYS.indexOf(k)]).join('')}`;
 function decPaper(s){const m=/^p-1([0-9a-z]+)-(g2|g3|g4|g5|g6)-(\d{1,2})-([0-9a-zA-Z]+)$/.exec(s);if(!m)return null;const keys=[...m[4]].map(c=>KEYS[AL.indexOf(c)]);if(keys.some(k=>!k||!GEN[k]))return null;const n=+m[3];if(n<1||n>30)return null;return{seed:parseInt(m[1],36),g:m[2],n,keys}}
