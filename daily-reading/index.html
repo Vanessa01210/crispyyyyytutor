@@ -200,10 +200,14 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 @media(prefers-reduced-motion:no-preference){.glow{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{from{opacity:.3}to{opacity:.8}}}
 @page{size:A4;margin:0}
 @media print{body{background:#fff}body>*:not(#print){display:none!important}#print{position:static}#print .pg{margin:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.homelink{display:inline-flex;align-items:center;gap:4px;margin:10px 0 2px;padding:5px 14px;border:2px solid #e9a29a;border-radius:99px;background:#fff6f4;color:#b65f55;font-size:15px;text-decoration:none;font-weight:600}
+.homelink:hover{background:#e9a29a;color:#fff}
+@media print{.homelink{display:none!important}}
 </style>
 </head>
 <body>
 <header class="wrap">
+ <a class="homelink" href="../">🏠 回酥酥老師家教</a>
  <div class="strip">
   <span id="issue"></span>
   <div class="who"><span id="whoTxt" class="hand"></span><button class="chip" id="loginBtn" type="button">學生登入</button></div>
