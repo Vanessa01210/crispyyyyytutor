@@ -10,7 +10,7 @@ const D=window.ISLAND,DG=window.DIAG,GD=window.GUIDE,GR=window.GENREF,GEN=window
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
 const item=ref=>{const[g,u,i]=ref.split('-');const G=D.find(x=>x.id===g);if(!G||!G.units[+u]||!G.units[+u].items[+i])throw'noref';return{G,U:G.units[+u],it:G.units[+u].items[+i],ref}};
-const GN={g3:'三年級',g4:'四年級',g5:'五年級',g6:'六年級',all:'三～六年級'};
+const GN={g2:'二年級',g3:'三年級',g4:'四年級',g5:'五年級',g6:'六年級',all:'二～六年級'};
 const showM=m=>m.n===0?`${m.w}`:MU.F(m.n,m.d,m.w||'');
 const star=f=>`<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.5-9 8.5 2.5 12L20 30l-10.5 6 2.5-12-9-8.5L15 14z" fill="${f==='y'?'#f2d58a':f==='c'?'#f6dcd8':'#fffdf8'}" stroke="#8a6a55" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const top0=()=>window.scrollTo(0,0);
@@ -29,11 +29,11 @@ function parent(pre){if(pre&&pre!==ps.g){ps.g=pre;ps.sel=null}
  const n=nQ(ps.sel.length);
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">幫孩子做卡關診斷</h2>
  <div class="card" style="margin-top:6px">
-  <div class="step"><span class="num">1</span><b>孩子的年級</b></div><div class="chips">${['g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-pg="${g}" aria-pressed="${g===ps.g}">${GN[g]}</button>`).join('')}</div>
+  <div class="step"><span class="num">1</span><b>孩子的年級</b></div><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-pg="${g}" aria-pressed="${g===ps.g}">${GN[g]}</button>`).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">2</span><b>現在是</b></div><div class="chips">${['a','b'].map(x=>`<button class="chip" type="button" data-sem="${x}" aria-pressed="${x===ps.sem}">${SEMN[x]}</button>`).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">3</span><b>孩子已經學過的單元</b></div>
   <p class="small" style="margin:-4px 0 8px">還沒教到的請點一下取消，只考學過的內容才準。</p>
-  <div class="chips">${cur.map(chip).join('')}</div>
+  <div class="chips">${cur.map(chip).join('')||`<p class="small" style="margin:0">${GN[ps.g]}${SEMN[ps.sem]}的題目還在製作中，請先選「${SEMN.a}」。</p>`}</div>
   ${prev.length?`<p class="small" style="margin:12px 0 6px">上學期的單元（想一起複習可以加選）</p><div class="chips">${prev.map(chip).join('')}</div>`:''}
   <div class="btns"><button class="btn" type="button" id="startD" ${n?'':'disabled'}>開始診斷（${n} 題起，約 ${Math.max(5,n)} 分鐘）</button></div>
   <p class="small">請讓孩子自己作答，家長先不要提示。每題選完答案，還會問孩子「你是怎麼想的」和「有多確定」；答錯的地方會再追問一題找錯題，確認是觀念還是粗心。每次診斷都會換新的數字。</p></div></div>`;top0();
@@ -122,7 +122,7 @@ function diagResult(){window.HUB.track('diag');const all=judgeAll(),by=s=>all.fi
   if(accClick(e))return;if(t.id==='again'){quiz(st.keys);return}if(t.id==='back2'){parent();return}
   if(t.id==='share'){const nm=l=>l.map(x=>item(x.ref).it.t).join('、');copy(`【酥酥老師數學診斷】${GN[g0]}，做了 ${nq} 題。${stuck.length?'確定卡住：'+nm(stuck)+'。':''}${sus.length?'待觀察：'+nm(sus)+'。':''}${care.length?'可能是粗心：'+nm(care)+'。':''}${!stuck.length&&!sus.length?'沒有看到卡住的觀念！':''}`,document.getElementById('copied'),'已複製，可以貼到 LINE 傳給老師')}}}
 
-function trialCTA(g,sem,topic){return`<div class="cta"><h2>《加點心》${GN[g]}${SEMN[sem]}講義</h2><p>${topic?`「${esc(topic)}」這個觀念，講義裡有完整的重點圖解和分級練習。`:'每個單元都有重點圖解、小心陷阱和分級練習。'}先免費看試閱，適合再帶回家。</p>
+function trialCTA(g,sem,topic){if(!TRIAL[g+sem])return`<div class="cta"><h2>想有系統地補起來？</h2><p>${topic?`「${esc(topic)}」可以先照上面的方法陪孩子練，再用「練 5 題」多練幾次。`:''}${GN[g]}的《加點心》講義還在準備中，可以先到免費資源下載練習卷，或直接問酥酥老師。</p><div class="btns"><a class="btn" href="${SITE}#resources" target="_blank" rel="noopener">免費資源下載</a>${LINE_OA?`<a class="btn g" href="${LINE_OA}" target="_blank" rel="noopener">加 LINE 問老師</a>`:`<a class="btn g" href="${THREADS}" target="_blank" rel="noopener">私訊酥酥老師</a>`}</div></div>`;return`<div class="cta"><h2>《加點心》${GN[g]}${SEMN[sem]}講義</h2><p>${topic?`「${esc(topic)}」這個觀念，講義裡有完整的重點圖解和分級練習。`:'每個單元都有重點圖解、小心陷阱和分級練習。'}先免費看試閱，適合再帶回家。</p>
  <div class="btns"><a class="btn" href="${trialURL(g,sem)}" target="_blank" rel="noopener">免費看試閱</a><a class="btn w" href="${SITE}#shop" target="_blank" rel="noopener">購買講義</a>${LINE_OA?`<a class="btn g" href="${LINE_OA}" target="_blank" rel="noopener">加 LINE 問老師</a>`:`<a class="btn g" href="${THREADS}" target="_blank" rel="noopener">私訊酥酥老師</a>`}</div></div>`}
 function sheet(gen,g,label,btn,msgEl){const p={seed:Math.floor(Math.random()*1e9),g,n:10,keys:[gen]};makePDF(p,btn,msgEl,`${label}補強練習卷`)}
 
@@ -179,10 +179,10 @@ function practice(box,keys){let right=0,tries=0,cur,done,cnt=0;
  nq()}
 
 /* ---------- 派卷：卷號編碼 ---------- */
-const KEYS=['pv3','addsub','mul1','div1','time3','unit3','frac3','dec3','pv4','round','mul2','div2','order4','angle4','improper','fracw','deccmp','decadd','decmulw','area4','time4','prime','gl5','reduce','add','sub','borrow','mul','fracof','decmul','decdivw','area5','vol','pct','order5','sd','fracdiv','decdiv','ratio','speed','circle','scale','solvex','trees','word','order6'];
+const KEYS=['pv3','addsub','mul1','div1','time3','unit3','frac3','dec3','pv4','round','mul2','div2','order4','angle4','improper','fracw','deccmp','decadd','decmulw','area4','time4','prime','gl5','reduce','add','sub','borrow','mul','fracof','decmul','decdivw','area5','vol','pct','order5','sd','fracdiv','decdiv','ratio','speed','circle','scale','solvex','trees','word','order6','n200','as2','cm2','rel2','cap2','step2','tt1','clk2','tt2','cmp2'];
 const AL='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const encPaper=p=>`p-1${p.seed.toString(36)}-${p.g}-${p.n}-${p.keys.map(k=>AL[KEYS.indexOf(k)]).join('')}`;
-function decPaper(s){const m=/^p-1([0-9a-z]+)-(g3|g4|g5|g6)-(\d{1,2})-([0-9a-zA-Z]+)$/.exec(s);if(!m)return null;const keys=[...m[4]].map(c=>KEYS[AL.indexOf(c)]);if(keys.some(k=>!k||!GEN[k]))return null;const n=+m[3];if(n<1||n>30)return null;return{seed:parseInt(m[1],36),g:m[2],n,keys}}
+function decPaper(s){const m=/^p-1([0-9a-z]+)-(g2|g3|g4|g5|g6)-(\d{1,2})-([0-9a-zA-Z]+)$/.exec(s);if(!m)return null;const keys=[...m[4]].map(c=>KEYS[AL.indexOf(c)]);if(keys.some(k=>!k||!GEN[k]))return null;const n=+m[3];if(n<1||n>30)return null;return{seed:parseInt(m[1],36),g:m[2],n,keys}}
 function seeded(seed,fn){const o=Math.random;let s=seed>>>0;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=o}}
 const buildQs=p=>seeded(p.seed,()=>{const out=[];for(let i=0;i<p.n;i++){const k=p.keys[i%p.keys.length];out.push({...GEN[k](),key:k})}return out});
 const unitsOf=p=>{const G=D.find(x=>x.id===p.g);return G.units.filter(u=>u.g.some(k=>p.keys.includes(k))).map(u=>u.name)};
@@ -195,7 +195,7 @@ function teacher(){if(!tb.seed)tb.seed=Math.floor(Math.random()*1e9);const G=D.f
  let body='';
  if(tb.tab==='make'){const sel=U.filter(u=>tb.sel.includes(u.name));const keys=[...new Set(sel.flatMap(u=>u.g))];const p={seed:tb.seed,g:tb.g,n:tb.n,keys};const ok=keys.length>0;
   body=`<div class="card" style="margin-top:0;border-radius:0 30px 30px 30px">
-  <div class="step"><span class="num">1</span><b>年級</b></div><div class="chips">${['g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-g="${g}" aria-pressed="${g===tb.g}">${GN[g]}</button>`).join('')}</div>
+  <div class="step"><span class="num">1</span><b>年級</b></div><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-g="${g}" aria-pressed="${g===tb.g}">${GN[g]}</button>`).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">2</span><b>單元</b><button class="back" type="button" id="all" style="padding:0">全選／全不選</button></div><div class="chips">${U.map(u=>`<button class="chip" type="button" data-u="${esc(u.name)}" aria-pressed="${tb.sel.includes(u.name)}">${esc(u.name)}</button>`).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">3</span><b>題數</b></div><div class="chips">${[5,10,15,20].map(n=>`<button class="chip" type="button" data-n="${n}" aria-pressed="${n===tb.n}">${n} 題</button>`).join('')}</div>
   ${ok?`<div class="step" style="margin-top:20px"><span class="num">4</span><b>派出去</b></div>
@@ -278,7 +278,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 document.getElementById('home').onclick=()=>go('');
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
 function route(){app.onclick=null;const h=location.hash.slice(1);
- if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
+ if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
 window.APP={accHTML,accClick,openViz,practice,item};
 window.addEventListener('hashchange',route);route();
 window.__app={encPaper,decPaper,buildQs,judge,b64e,b64d,KEYS};

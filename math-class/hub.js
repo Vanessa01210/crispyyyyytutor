@@ -2,7 +2,7 @@
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
-const GN={g3:'三年級',g4:'四年級',g5:'五年級',g6:'六年級',all:'各年級'};
+const GN={g2:'二年級',g3:'三年級',g4:'四年級',g5:'五年級',g6:'六年級',all:'各年級'};
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
 /* ---------- 紀錄（只存在這台裝置的瀏覽器） ---------- */
@@ -49,6 +49,12 @@ const plain=h=>String(h).replace(/<span>(\d+)<\/span>/g,'$1 又 ').replace(/<i>(
 
 /* ---------- 改考卷 ---------- */
 const FIX=[
+ {g:'g2',ref:'g2-1-1',q:'52 － 27 ＝ ？',s:['個位：2 不夠減 7，改成 7 － 2 ＝ 5','十位：5 － 2 ＝ 3','答案是 35'],w:0,ex:'不夠減不能倒過來減。要向十位借 1 個十，12 － 7 ＝ 5；十位剩 4，4 － 2 ＝ 2。',ans:'25'},
+ {g:'g2',ref:'g2-1-0',q:'47 ＋ 38 ＝ ？',s:['個位：7 ＋ 8 ＝ 15，寫 5','十位：4 ＋ 3 ＝ 7','答案是 75'],w:1,ex:'個位滿 10 要進 1 到十位，十位是 4 ＋ 3 ＋ 1 ＝ 8。',ans:'85'},
+ {g:'g2',ref:'g2-3-0',q:'哥哥有 35 元，比弟弟多 8 元，弟弟有幾元？',s:['題目有「多」，所以用加法','35 ＋ 8 ＝ 43','答：弟弟有 43 元'],w:0,ex:'哥哥比較多、弟弟比較少，要用減法：35 － 8 ＝ 27。',ans:'27 元'},
+ {g:'g2',ref:'g2-7-0',q:'短針指在 9 和 10 中間，長針指著 3，是幾點幾分？',s:['長針指著 3，是 3 點','短針過了 9，是 45 分','答案是 3 點 45 分'],w:0,ex:'短針看「點」、長針看「分」。短針過了 9 是 9 點，長針指 3 是 15 分，答案 9 點 15 分。',ans:'9 點 15 分'},
+ {g:'g2',ref:'g2-5-0',q:'公車上有 25 人，下車 8 人，又上車 6 人，現在車上有幾人？',s:['先算下車：25 － 8 ＝ 17','所以車上有 17 人','答：17 人'],w:1,ex:'還有「又上車 6 人」沒算，17 ＋ 6 ＝ 23 人。',ans:'23 人'},
+ {g:'g2',ref:'g2-6-2',q:'8 × 7 ＝ ？',s:['8 × 5 ＝ 40','再加 2 個 8：40 ＋ 8 ＝ 48','答案是 48'],w:1,ex:'2 個 8 是 16，40 ＋ 16 ＝ 56。',ans:'56'},
  {g:'g3',ref:'g3-1-0',q:'4002 － 1567 ＝ ？',s:['個位：2 不夠減 7，就改成 7 － 2 ＝ 5','十位：0 不夠減 6，改成 6 － 0 ＝ 6','百位：0 不夠減 5，改成 5 － 0 ＝ 5','千位：4 － 1 ＝ 3，答案 3565'],w:0,ex:'不夠減不能倒過來減。個位 2 不夠減 7，要向前借；十位、百位都是 0，一路借到千位：千位 4 變 3，百位、十位的 0 變成 9，個位變 12。',ans:'2435'},
  {g:'g3',ref:'g3-3-0',q:'412 ÷ 4 ＝ ？',s:['百位：4 ÷ 4 ＝ 1，商寫 1','十位：1 不夠除 4，跳過不寫','12 ÷ 4 ＝ 3，商寫 3','答案是 13'],w:1,ex:'不夠除也要在那一位寫 0。十位 1 不夠除 4，商寫 0，再把 1 和下一位 2 合成 12。',ans:'103'},
  {g:'g3',ref:'g3-4-1',q:'3 時 20 分 － 1 時 45 分 ＝ ？',s:['20 分不夠減 45 分，向「時」借 1','借來的 1 小時是 100 分：20 ＋ 100 ＝ 120 分','120 － 45 ＝ 75 分，2 － 1 ＝ 1 時','答案是 1 時 75 分'],w:1,ex:'1 小時是 60 分，不是 100 分。20 ＋ 60 ＝ 80 分，80 － 45 ＝ 35 分。',ans:'1 時 35 分'},
@@ -93,7 +99,7 @@ const sweet=(i,on)=>{const c=on?['#f2d58a','#e8a09a','#9bb38a','#a9c9e0','#d9a0c
  return`<svg viewBox="0 0 80 72">${sh}</svg>`};
 const SITE='https://vanessa01210.github.io/crispyyyyytutor/',READ_URL=SITE+'daily-reading/';
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const gchips=(cur,attr,all)=>`<div class="chips">${(all?['all']:[]).concat(['g3','g4','g5','g6']).map(x=>`<button class="chip" type="button" data-${attr}="${x}" aria-pressed="${x===cur}">${x==='all'?'全部':GN[x]}</button>`).join('')}</div>`;
+const gchips=(cur,attr,all)=>`<div class="chips">${(all?['all']:[]).concat(['g2','g3','g4','g5','g6']).map(x=>`<button class="chip" type="button" data-${attr}="${x}" aria-pressed="${x===cur}">${x==='all'?'全部':GN[x]}</button>`).join('')}</div>`;
 
 /* ---------- 教室場景 ---------- */
 const VY=170,yL=(x,Y)=>VY+(Y-VY)*(200-x)/188,yR=(x,Y)=>VY+(Y-VY)*(x-200)/188;
@@ -199,6 +205,10 @@ function play(app){playG=playG||S.grade;const DG=window.DIAG.filter(t=>t.g===pla
 
 /* ---------- 學生座位：月考模擬（改錯考卷） ---------- */
 const OK=[
+ {g:'g2',q:'63 － 28 ＝ ？',s:['個位 3 不夠減 8，向十位借 1，13 － 8 ＝ 5','十位剩 5，5 － 2 ＝ 3','答案是 35'],ans:'35'},
+ {g:'g2',q:'每盤有 4 顆草莓，6 盤有幾顆？',s:['一份 4 顆，有 6 份','4 × 6 ＝ 24','答：24 顆'],ans:'24 顆'},
+ {g:'g2',q:'鉛筆的一端對準 3 公分，另一端對準 10 公分，鉛筆長幾公分？',s:['長度 ＝ 終點 － 起點','10 － 3 ＝ 7','答：7 公分'],ans:'7 公分'},
+ {g:'g2',q:'用掉 15 元，還剩 23 元，原來有幾元？',s:['原來的錢 ＝ 用掉的 ＋ 剩下的','15 ＋ 23 ＝ 38','答：38 元'],ans:'38 元'},
  {g:'g3',q:'305 × 4 ＝ ？',s:['個位：5 × 4 ＝ 20，寫 0 進 2','十位：0 × 4 ＝ 0，加進位 2，寫 2','百位：3 × 4 ＝ 12，寫 12','答案是 1220'],ans:'1220'},
  {g:'g3',q:'3 時 50 分 ＋ 2 時 25 分 ＝ ？',s:['50 分 ＋ 25 分 ＝ 75 分','75 分 ＝ 1 時 15 分','3 ＋ 2 ＋ 1 ＝ 6 時','答案是 6 時 15 分'],ans:'6 時 15 分'},
  {g:'g4',q:'39650 用四捨五入法取到千位',s:['保留到千位，看下一位百位是 6','6 比 5 大，要進位','千位 9 加 1 變 10，再往萬位進 1','答案是 40000'],ans:'40000'},
@@ -234,7 +244,7 @@ function cards(app){const k=dkey(),ck=day(k).ck,days=[];for(let i=13;i>=0;i--){c
  <div class="card"><h3 style="margin:0">最近 14 天 <small class="small">每天練了幾分鐘，★ 是有打卡的日子</small></h3><div class="bars">${days.map(d=>`<div><span style="height:${d.m/mx*100}%">${d.m?`<i>${d.m}</i>`:''}</span><em>${d.ck?'★':''}${d.lab}</em></div>`).join('')}</div></div>
  <h3 style="margin:22px 0 0">我的點心卡（${S.cards.length} / ${BADGES.length}）</h3><p class="small" style="margin:2px 0 0">完成任務就能拿到一張點心卡，點卡片看背面的小知識。</p>
  <div class="cardgrid">${BADGES.map((b,i)=>{const on=S.cards.includes(b.id),c=Math.min(b.cur(),b.need);return`<button class="scard${on?' on':''}" type="button" data-c="${i}">${sweet(i,on)}<b>${on?b.card:'？？？'}</b><span class="small">${b.desc||'第一次打卡'}</span><span class="meter" style="width:80%"><span style="width:${c/b.need*100}%"></span></span></button>`}).join('')}</div><div id="cfact"></div>
- <div class="card"><h3 style="margin:0">我的資料</h3><div class="btns" style="align-items:center"><label class="vl">名字 <input class="vi" id="nm2" value="${esc(S.name)}" placeholder="同學" maxlength="10" style="width:7em"></label><label class="vl">年級 <select class="vi" id="gr2">${['g3','g4','g5','g6'].map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}</option>`).join('')}</select></label></div>
+ <div class="card"><h3 style="margin:0">我的資料</h3><div class="btns" style="align-items:center"><label class="vl">名字 <input class="vi" id="nm2" value="${esc(S.name)}" placeholder="同學" maxlength="10" style="width:7em"></label><label class="vl">年級 <select class="vi" id="gr2">${['g2','g3','g4','g5','g6'].map(g=>`<option value="${g}" ${g===S.grade?'selected':''}>${GN[g]}</option>`).join('')}</select></label></div>
  <p class="small">稱號：${esc(title())}。紀錄存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料會重新開始。</p></div></div>`;window.scrollTo(0,0);
  $('#nm2').onchange=e=>{S.name=e.target.value.trim();save()};$('#gr2').onchange=e=>{S.grade=e.target.value;save()};
  const ckb=$('#ckin');if(ckb&&!ck)ckb.onclick=()=>{day(k).ck=true;save();toast(`打卡成功！連續 ${streak()} 天`);award();setTimeout(()=>cards(app),400)};
@@ -250,6 +260,7 @@ const gtop=(title,right)=>`<div class="qtop"><b class="sc">${title}</b><b class=
 
 /* 翻翻樂：找出一樣大的兩張 */
 const MEM={
+ g2:()=>{const f=[['1 個百','10 個十'],['1 個十','10 個一'],['半小時','30 分鐘'],['1 小時','60 分鐘'],['4 個 5','5 × 4'],['3 個十、4 個一','34'],['5 ＋ 5 ＋ 5','15']];const s=new Set(),m=[];while(m.length<3){const a=rnd(2,9),b=rnd(2,9),p=a*b;if(s.has(p))continue;s.add(p);m.push([`${a} × ${b}`,`${p}`])}return[...m,...shuf(f).slice(0,3)]},
  g3:()=>{const f=[['1 公升','1000 毫升'],['1 公分','10 公釐'],['1 分鐘','60 秒'],['1 公斤','1000 公克'],['1 小時','60 分'],['1/2','2/4'],['3/3','1']];const s=new Set(),m=[];while(m.length<3){const a=rnd(3,9),b=rnd(3,9),p=a*b;if(s.has(p))continue;s.add(p);m.push([`${a} × ${b}`,`${p}`])}return[...m,...shuf(f).slice(0,3)]},
  g4:()=>shuf([['0.5','1/2'],['0.25','1/4'],['0.75','3/4'],['2 又 1/2','5/2'],['1 公里','1000 公尺'],['1 平方公尺','10000 平方公分'],['0.07','7/100'],['1 又 3/4','7/4'],['2/4','1/2'],['36 萬','360000']]).slice(0,6),
  g5:()=>shuf([['3/4','75%'],['0.2','1/5'],['18/24','3/4'],['1 公頃','10000 平方公尺'],['25 × 4','100'],['12 的 3/4','9'],['0.3 × 0.2','0.06'],['3 ÷ 4','3/4'],['八折','原價的 80%'],['1 立方公尺','1000000 立方公分']]).slice(0,6),
@@ -262,6 +273,7 @@ function memory(app){const g=playG,pairs=MEM[g](),cards=shuf(pairs.flatMap((p,i)
 
 /* 數字泡泡：點符合規則的泡泡 */
 const BUB={
+ g2:[['雙數',()=>{const n=rnd(10,99);return[n,n%2===0]}],['5 的乘法答案',()=>{const n=Math.random()<.5?rnd(1,9)*5:rnd(1,50);return[n,n%5===0&&n<=45]}],['比 100 大',()=>{const n=rnd(60,180);return[n,n>100]}]],
  g3:[['單數',()=>{const n=rnd(10,99);return[n,n%2===1]}],['5 的倍數',()=>{const n=Math.random()<.45?rnd(2,19)*5:rnd(10,99);return[n,n%5===0]}],['比 500 大',()=>{const n=rnd(300,700);return[n,n>500]}]],
  g4:[['3 的倍數',()=>{const n=Math.random()<.45?rnd(4,33)*3:rnd(10,99);return[n,n%3===0]}],['比 0.5 大',()=>{const n=rnd(5,95)/100;return[n,n>.5]}],['假分數',()=>{const d=rnd(2,9),n=rnd(1,2*d);return[`${n}/${d}`,n>=d]}]],
  g5:[['質數',()=>{const n=rnd(2,50);return[n,isPrime(n)]}],['比 1/2 大',()=>{const d=rnd(3,12),n=rnd(1,d-1);return[`${n}/${d}`,n/d>.5]}],['可以約分',()=>{const d=rnd(4,12),n=rnd(1,d-1);return[`${n}/${d}`,gcd(n,d)>1]}]],
