@@ -16,7 +16,7 @@ const arcp=(cx,cy,r,a0,a1)=>{const[x0,y0]=pt(cx,cy,r,a0),[x1,y1]=pt(cx,cy,r,a1);
  const board=hd.map((h,i)=>h?R(hx[i]-28,70,56,64,W)+T(hx[i],62,h,12,MU):'').join('')+`<circle cx="230" cy="122" r="5" fill="${RED}"/>`;
  const digs=(sh,o=1)=>[['3',0],['4',-1],['5',-2]].map(([d,p])=>T(L(xo(p),xo(p+sh),o),116,d,30)).join('');
 add({id:'pv10',g:'g5',ref:'g5-2-9',u:'分數、小數乘法',nolink:1,title:'小數 × 10、× 100',desc:'為什麼看起來像小數點往右移？',steps:[
- {say:'3.45：個位 3、十分位 4、百分位 5。',draw:t=>board+Gp(t,digs(0,1))+T(200,180,'3.45',22,INK,'middle',t)},
+ {say:'3.45：個位 3、十分位（小數點後第 1 位） 4、百分位（小數點後第 2 位） 5。',draw:t=>board+Gp(t,digs(0,1))+T(200,180,'3.45',22,INK,'middle',t)},
  {say:'3.45 × 10：每個數字都變成 10 倍，整排往左移一位，變成 34.5。',draw:t=>board+digs(1,t)+good(200,180,'3.45 × 10 ＝ 34.5',ck(t,.7,1),20)},
  {say:'× 100 就往左移兩位，變成 345。數字往左移，看起來就像小數點往右移。',draw:t=>board+[['3',0],['4',-1],['5',-2]].map(([d,p])=>T(L(xo(p),xo(p+2),t),116,d,30)).join('')+good(200,180,'3.45 × 100 ＝ 345',ck(t,.7,1),20)+T(200,212,'× 10 移一位，× 100 移兩位',14,MU,'middle',ck(t,.7,1))}]})}
 
@@ -26,14 +26,14 @@ add({id:'pv10',g:'g5',ref:'g5-2-9',u:'分數、小數乘法',nolink:1,title:'小
 add({id:'mixmul',g:'g5',ref:'g5-2-2',title:'2 又 1/2 × 2 又 1/2',desc:'整數乘整數、分數乘分數，對嗎？',steps:[
  {say:'把 2 又 1/2 × 2 又 1/2 畫成邊長 2 又 1/2 的正方形，面積就是答案。',draw:t=>base(t)+T(x0+S/2,y0+S+22,'2 又 1/2',14)+T(x0+S+30,y0+S/2,'2 又 1/2',14)},
  {say:'切成四塊：2 × 2 ＝ 4，兩條長條各是 2 × 1/2 ＝ 1，角落是 1/2 × 1/2 ＝ 1/4。',draw:t=>base(1)+T(x0+u,y0+u+6,'4',22,INK,'middle',ck(t,0,.3))+T(x0+2.25*u,y0+u+6,'1',18,INK,'middle',ck(t,.3,.6))+T(x0+u,y0+2.25*u+6,'1',18,INK,'middle',ck(t,.3,.6))+T(x0+2.25*u,y0+2.25*u+5,'1/4',11,INK,'middle',ck(t,.6,1))},
- {say:'加起來 4 ＋ 1 ＋ 1 ＋ 1/4 ＝ 6 又 1/4。只算 2 × 2 和 1/2 × 1/2，會漏掉兩條長條。也可以先化成假分數：5/2 × 5/2 ＝ 25/4。',draw:t=>base(1)+T(x0+u,y0+u+6,'4',22)+T(x0+2.25*u,y0+u+6,'1',18)+T(x0+u,y0+2.25*u+6,'1',18)+T(x0+2.25*u,y0+2.25*u+5,'1/4',11)+good(300,80,'4＋1＋1＋1/4',t,16)+good(300,110,'＝ 6 又 1/4',t,20)+bad(300,160,'4 又 1/4',t)+T(300,195,'5/2 × 5/2 ＝ 25/4',14,DG,'middle',t)}]})}
+ {say:'加起來 4 ＋ 1 ＋ 1 ＋ 1/4 ＝ 6 又 1/4。只算 2 × 2 和 1/2 × 1/2，會漏掉兩條長條。也可以先化成假分數（分子比分母大或一樣大的分數）：5/2 × 5/2 ＝ 25/4。',draw:t=>base(1)+T(x0+u,y0+u+6,'4',22)+T(x0+2.25*u,y0+u+6,'1',18)+T(x0+u,y0+2.25*u+6,'1',18)+T(x0+2.25*u,y0+2.25*u+5,'1/4',11)+good(300,80,'4＋1＋1＋1/4',t,16)+good(300,110,'＝ 6 又 1/4',t,20)+bad(300,160,'4 又 1/4',t)+T(300,195,'5/2 × 5/2 ＝ 25/4',14,DG,'middle',t)}]})}
 
 /* 3 ÷ 4 ＝ 3/4 */
 {const CL=[Y,P,G,B],cx=[80,200,320];
 add({id:'div34',g:'g5',ref:'g5-2-10',u:'分數、小數乘法',nolink:1,title:'3 個披薩分給 4 人',desc:'3 ÷ 4 為什麼是 3/4？',steps:[
  {say:'3 個披薩平分給 4 個人，每人分到多少？3 ÷ 4 不夠 1 個。',draw:t=>cx.map(x=>pie(x,100,46,1,['#f6e3bd'],[t])).join('')+T(200,190,'3 ÷ 4 ＝ ？',22,INK,'middle',t)},
  {say:'每個披薩都切成 4 片，4 個人每人從每個披薩拿 1 片。',draw:t=>cx.map(x=>pie(x,100,46,4,CL,[1,1,1,1].map(()=>.3+.7*t))).join('')+['甲','乙','丙','丁'].map((s,i)=>dot(110+i*60,185,CL[i],10)+T(110+i*60,212,s,13)).join('')},
- {say:'看黃色的人：拿到 3 片 1/4，就是 3/4 個。所以 3 ÷ 4 ＝ 3/4，被除數當分子，除數當分母。',draw:t=>cx.map(x=>pie(x,100,46,4,CL,[1,1-.7*t,1-.7*t,1-.7*t])).join('')+good(200,190,'3 ÷ 4 ＝ 3/4（個）',ck(t,.5,1),22)}]})}
+ {say:'看黃色的人：拿到 3 片 1/4，就是 3/4 個。所以 3 ÷ 4 ＝ 3/4，被除數（÷ 前面的數）當分子，除數（÷ 後面的數）當分母。',draw:t=>cx.map(x=>pie(x,100,46,4,CL,[1,1-.7*t,1-.7*t,1-.7*t])).join('')+good(200,190,'3 ÷ 4 ＝ 3/4（個）',ck(t,.5,1),22)}]})}
 
 /* 分數除以整數 */
 add({id:'fracdivint',g:'g5',ref:'g5-2-11',u:'分數、小數乘法',nolink:1,title:'分數除以整數：3/5 ÷ 2',desc:'把塗色的部分再平分。',steps:[
@@ -47,7 +47,7 @@ add({id:'fracdivint',g:'g5',ref:'g5-2-11',u:'分數、小數乘法',nolink:1,tit
 add({id:'decdivint',g:'g5',ref:'g5-2-4',title:'小數除以整數：8.4 ÷ 4',desc:'商的小數點要放哪裡？',steps:[
  {say:'8.4 元是 8 個 1 元和 4 個 1 角，要平分給 4 個人。',draw:t=>Array.from({length:12},(_,k)=>{const[x,y]=src(k);return k<8?yuan(x,y,t):jiao(x,y,t)}).join('')+T(330,80,'8.4 元',20,INK,'middle',t)},
  {say:'1 元先分：8 個 1 元，每人 2 個。1 角再分：4 個 1 角，每人 1 個。',draw:t=>[0,1,2,3].map(p=>box(30+p*90,135,78,78,W).replace('fill="#fffdf8"','fill="#fffdf8" stroke-dasharray="4 3"')).join('')+Array.from({length:12},(_,k)=>{const a=src(k),b=dst(k),s=ck(t,k/12*.8,k/12*.8+.2),x=L(a[0],b[0],s),y=L(a[1],b[1],s);return k<8?yuan(x,y):jiao(x,y)}).join('')},
- {say:'每人 2 元 1 角，就是 2.1 元。8.4 ÷ 4 ＝ 2.1：商的小數點要和被除數的小數點對齊，寫成 21 就差了 10 倍。',draw:t=>[0,1,2,3].map(p=>box(30+p*90,135,78,78,W)).join('')+Array.from({length:12},(_,k)=>{const[x,y]=dst(k);return k<8?yuan(x,y):jiao(x,y)}).join('')+good(200,60,'8.4 ÷ 4 ＝ 2.1（元）',t,22)+bad(200,96,'21',t)}]})}
+ {say:'每人 2 元 1 角，就是 2.1 元。8.4 ÷ 4 ＝ 2.1：商的小數點要和被除數（÷ 前面的數）的小數點對齊，寫成 21 就差了 10 倍。',draw:t=>[0,1,2,3].map(p=>box(30+p*90,135,78,78,W)).join('')+Array.from({length:12},(_,k)=>{const[x,y]=dst(k);return k<8?yuan(x,y):jiao(x,y)}).join('')+good(200,60,'8.4 ÷ 4 ＝ 2.1（元）',t,22)+bad(200,96,'21',t)}]})}
 
 /* 公畝、公頃 */
 {const c=16;
@@ -132,7 +132,7 @@ add({id:'factortree',g:'g6',ref:'g6-0-1',title:'質因數分解：因數樹',des
 add({id:'decrem',g:'g6',ref:'g6-1-3',title:'小數除法的餘數：7.3 ÷ 0.4',desc:'餘數是 1 還是 0.1？',steps:[
  {say:'7.3 元，每包 0.4 元，可以買幾包？兩個數都 × 10，變成 73 角 ÷ 4 角。每個綠點是 1 角。',draw:t=>dots(t)+T(330,60,'7.3 ÷ 0.4',18)+T(330,90,'↓ 都 × 10',13,MU)+T(330,118,'73 ÷ 4',18,RED,'middle',t)},
  {say:'4 角一包，可以包 18 包，最後剩下 1 個綠點。73 ÷ 4 ＝ 18 餘 1。',draw:t=>dots(1,t)+T(330,60,'73 ÷ 4',18)+T(330,90,'＝ 18 餘 1',18,INK,'middle',t)},
- {say:'剩下的是 1「角」，就是 0.1 元，所以餘數是 0.1，不是 1。驗算：0.4 × 18 ＋ 0.1 ＝ 7.3 ✓。餘數的小數點要對齊原本的被除數。',draw:t=>dots(1,1)+`<circle cx="36" cy="172" r="14" fill="none" stroke="${RED}" stroke-width="2.5" opacity="${t}"/>`+good(330,60,'餘數 0.1',t,20)+T(330,92,'0.4×18＋0.1',13,DG,'middle',t)+T(330,112,'＝ 7.3 ✓',13,DG,'middle',t)+bad(330,150,'餘數 1',t)}]})}
+ {say:'剩下的是 1「角」，就是 0.1 元，所以餘數是 0.1，不是 1。驗算：0.4 × 18 ＋ 0.1 ＝ 7.3 ✓。餘數的小數點要對齊原本的被除數（÷ 前面的數）。',draw:t=>dots(1,1)+`<circle cx="36" cy="172" r="14" fill="none" stroke="${RED}" stroke-width="2.5" opacity="${t}"/>`+good(330,60,'餘數 0.1',t,20)+T(330,92,'0.4×18＋0.1',13,DG,'middle',t)+T(330,112,'＝ 7.3 ✓',13,DG,'middle',t)+bad(330,150,'餘數 1',t)}]})}
 
 /* 比：調果汁 */
 {const cup=(x,y,f,o=1)=>`<path d="M${x} ${y}l4 30h16l4 -30Z" fill="${f}" stroke="${INK}" stroke-width="1.2" opacity="${o}"/>`,JU='#f4b860';
@@ -140,7 +140,7 @@ add({id:'decrem',g:'g6',ref:'g6-1-3',title:'小數除法的餘數：7.3 ÷ 0.4',
 add({id:'juice',g:'g6',ref:'g6-2-1',title:'比：調一壺一樣濃的果汁',desc:'3 ： 2 和 6 ： 4 為什麼相等？',steps:[
  {say:'左邊壺：3 杯果汁配 2 杯水，果汁和水的比是 3 ： 2。',draw:t=>[0,1,2].map(i=>cup(30+i*28,60,JU,ck(t,i/5,(i+1)/5))).join('')+[0,1].map(i=>cup(114+i*28,60,WATER,ck(t,(i+3)/5,(i+4)/5))).join('')+pitcher(70,t)+T(105,225,'3 ： 2',18)},
  {say:'右邊壺：6 杯果汁配 4 杯水。果汁多了一倍，水也多了一倍。',draw:t=>[0,1,2].map(i=>cup(30+i*28,60,JU)).join('')+[0,1].map(i=>cup(114+i*28,60,WATER)).join('')+pitcher(70)+T(105,225,'3 ： 2',18)+Array.from({length:6},(_,i)=>cup(215+(i%3)*26,40+Math.floor(i/3)*36,JU,t)).join('')+Array.from({length:4},(_,i)=>cup(300+(i%2)*26,40+Math.floor(i/2)*36,WATER,t)).join('')+pitcher(260,t)+T(295,225,'6 ： 4',18,INK,'middle',t)},
- {say:'兩壺的顏色一樣，味道一樣濃！前項和後項同時 × 2，比不變：3 ： 2 ＝ 6 ： 4。比值都是 3 ÷ 2 ＝ 1.5。如果變成 6 ： 3，水不夠多，就比較濃了。',draw:t=>pitcher(70)+pitcher(260)+T(105,225,'3 ： 2',18)+T(295,225,'6 ： 4',18)+good(200,60,'3 ： 2 ＝ 6 ： 4',t,22)+T(200,92,'比值都是 1.5',15,DG,'middle',t)+bad(200,118,'6 ： 3 就比較濃',t,14)}]})}
+ {say:'兩壺的顏色一樣，味道一樣濃！前項和後項（比號前面和後面的數）同時 × 2，比不變：3 ： 2 ＝ 6 ： 4。比值（前面的數 ÷ 後面的數）都是 3 ÷ 2 ＝ 1.5。如果變成 6 ： 3，水不夠多，就比較濃了。',draw:t=>pitcher(70)+pitcher(260)+T(105,225,'3 ： 2',18)+T(295,225,'6 ： 4',18)+good(200,60,'3 ： 2 ＝ 6 ： 4',t,22)+T(200,92,'比值都是 1.5',15,DG,'middle',t)+bad(200,118,'6 ： 3 就比較濃',t,14)}]})}
 
 /* 放大縮小與面積 */
 {const sqg=(x,y,n,c,o=1)=>{let s=`<rect x="${x}" y="${y}" width="${n*c}" height="${n*c}" fill="${Y}" stroke="${INK}" stroke-width="2" opacity="${o}"/>`;for(let i=1;i<n;i++)s+=ln(x+i*c,y,x+i*c,y+n*c,INK,1,o,'4 3')+ln(x,y+i*c,x+n*c,y+i*c,INK,1,o,'4 3');return s};
@@ -162,7 +162,7 @@ add({id:'circum',g:'g6',ref:'g6-4-0',title:'圓周長：讓圓滾一圈',desc:'�
 add({id:'pi',g:'g6',ref:'g6-4-0',title:'圓周率：直徑繞圓一圈',desc:'3.14 是怎麼來的？',steps:[
  {say:'先量出這個圓的直徑，剪一條一樣長的繩子。',draw:t=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${W}" stroke="${INK}" stroke-width="2"/>`+ln(cx-r,cy,cx-r+2*r*t,cy,RED,4)+T(cx,cy-10,'直徑',14,RED,'middle',t)},
  {say:'把這條直徑長的繩子沿著圓周繞：繞 1 次、2 次、3 次……',dur:2400,draw:t=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${W}" stroke="${INK}" stroke-width="2"/>`+[0,1,2].map(k=>{const s=ck(t,k/3,(k+1)/3);return s>0?`<path d="${arcp(cx,cy,r,k*seg,k*seg+seg*s)}" fill="none" stroke="${[RED,DG,B][k]}" stroke-width="7"/>`+T(...pt(cx,cy,r+20,k*seg+seg/2),k+1,15,[RED,DG,INK][k],'middle',s):''}).join('')},
- {say:'繞了 3 次，還剩一小段，大約是 0.14 個直徑。不管圓多大，圓周長都是直徑的 3.14…倍，這個數叫做圓周率。',draw:t=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${W}" stroke="${INK}" stroke-width="2"/>`+[0,1,2].map(k=>`<path d="${arcp(cx,cy,r,k*seg,k*seg+seg)}" fill="none" stroke="${[RED,DG,B][k]}" stroke-width="7"/>`+T(...pt(cx,cy,r+20,k*seg+seg/2),k+1,15)).join('')+`<path d="${arcp(cx,cy,r,3*seg,360)}" fill="none" stroke="${Y}" stroke-width="9" opacity="${t}"/>`+T(...pt(cx,cy,r+26,352),'0.14',12,RED,'middle',t)+good(200,236,'圓周長 ÷ 直徑 ＝ 3.14…',t,15)}]})}
+ {say:'繞了 3 次，還剩一小段，大約是 0.14 個直徑。不管圓多大，圓周長都是直徑的 3.14…倍，這個數叫做圓周率（大約是 3.14）。',draw:t=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${W}" stroke="${INK}" stroke-width="2"/>`+[0,1,2].map(k=>`<path d="${arcp(cx,cy,r,k*seg,k*seg+seg)}" fill="none" stroke="${[RED,DG,B][k]}" stroke-width="7"/>`+T(...pt(cx,cy,r+20,k*seg+seg/2),k+1,15)).join('')+`<path d="${arcp(cx,cy,r,3*seg,360)}" fill="none" stroke="${Y}" stroke-width="9" opacity="${t}"/>`+T(...pt(cx,cy,r+26,352),'0.14',12,RED,'middle',t)+good(200,236,'圓周長 ÷ 直徑 ＝ 3.14…',t,15)}]})}
 
 /* 扇形周長 */
 {const cx=120,cy=190,r=110,len=2*r+Math.PI*r/2,path=`M${cx} ${cy}L${cx+r} ${cy}A${r} ${r} 0 0 0 ${cx} ${cy-r}Z`;
@@ -176,7 +176,7 @@ add({id:'sector',g:'g6',ref:'g6-4-2',title:'扇形周長：別忘了兩條半徑
  const stack=n=>{let s='';for(let k=0;k<n;k++)s+=coin(120,200-k*9,1,k===n-1?'#fbe7b0':Y);return s};
  const tri=n=>{let s='';for(let k=0;k<n;k++){const y=200-k*9;s+=`<polygon points="270,${y} 360,${y} 330,${y-22}" fill="${k===n-1?'#f8dfda':P}" stroke="${INK}" stroke-width="1"/>`}return s};
 add({id:'prismvol',g:'g6',ref:'g6-5-0',title:'柱體體積：一層一層疊',desc:'為什麼是底面積 × 高？',steps:[
- {say:'一枚硬幣的面，就是「底面積」。',draw:t=>coin(120,200,t)+T(120,160,'底面積',16,RED,'middle',t)},
+ {say:'一枚硬幣的面，就是「底面積（最底下那一面的大小）」。',draw:t=>coin(120,200,t)+T(120,160,'底面積',16,RED,'middle',t)},
  {say:'一枚一枚往上疊，疊多高，就有幾層一樣大的底面積。圓柱的體積 ＝ 底面積 × 高。',draw:t=>stack(Math.max(1,Math.round(14*t)))+ln(200,200,200,200-13*9*t,RED,2.5)+T(214,200-6*9,'高',14,RED,'start',t)},
  {say:'不管底是圓形、三角形還是長方形，柱體體積都是「底面積 × 高」。三角柱不能直接用長 × 寬 × 高，要先算三角形的底面積。',draw:t=>stack(14)+tri(Math.max(1,Math.round(14*t)))+good(200,30,'柱體體積 ＝ 底面積 × 高',t,18)}]})}
 
@@ -191,7 +191,7 @@ add({id:'cylsurf',g:'g6',ref:'g6-5-1',title:'圓柱表面積：把側面攤開',
 {const xs=[1,2,3,4],tbl=(r1,r2,lab1,lab2,o3=0,r3=[],c3=DG)=>T(60,70,lab1,13,MU)+T(60,105,lab2,13,MU)+xs.map((_,i)=>T(140+i*55,70,r1[i],17)+T(140+i*55,105,r2[i],17)+(o3?T(140+i*55,140,r3[i],16,c3,'middle',o3):'')).join('')+ln(100,82,360,82,MU,1)+(o3?T(60,140,'y ÷ x',13,c3,'middle',o3):'');
 add({id:'prop',g:'g6',ref:'g6-2-3',title:'正比：比值一直不變',desc:'一起變大就是正比嗎？',steps:[
  {say:'一枝鉛筆 5 元。買 1、2、3、4 枝，價錢是 5、10、15、20 元。',draw:t=>Gp(t,tbl([1,2,3,4],[5,10,15,20],'枝數 x','價錢 y'))},
- {say:'每一組都用價錢 ÷ 枝數，比值都是 5，一直不變，所以價錢和枝數成正比。',draw:t=>tbl([1,2,3,4],[5,10,15,20],'枝數 x','價錢 y',t,[5,5,5,5])+good(200,190,'比值固定 → 正比',ck(t,.6,1),18)},
+ {say:'每一組都用價錢 ÷ 枝數，比值（前面的數 ÷ 後面的數）都是 5，一直不變，所以價錢和枝數成正比。',draw:t=>tbl([1,2,3,4],[5,10,15,20],'枝數 x','價錢 y',t,[5,5,5,5])+good(200,190,'比值固定 → 正比',ck(t,.6,1),18)},
  {say:'年齡和身高：7 歲 120 公分、8 歲 126 公分……雖然一起變大，但身高 ÷ 年齡不一樣，所以不是正比。',draw:t=>tbl([7,8,9,10],[120,126,133,137],'年齡','身高',t,['17.1','15.8','14.8','13.7'],RED)+bad(200,190,'比值一直在變 → 不是正比',ck(t,.6,1),15)}]})}
 
 /* 圓形圖 */

@@ -62,7 +62,7 @@ const LESSONS=[
 {const r=56,hw=r*Math.sin(rad(22.5)),h=r*Math.cos(rad(22.5)),cx=80,cy=120,x0=190,y0=80;
  const sec=(i,t,lbl)=>{const a0=-90+i*45+22.5,even=i%2===0,ax=x0+i*hw,ay=even?y0:y0+h,a1=even?90:-90;const x=L(cx,ax,t),y=L(cy,ay,t),a=L(a0,a1+(a0>a1+180?360:0),t);return`<path d="${sect(r,a,22.5)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" fill="${even?Y:P}" stroke="${INK}" stroke-width="1.5"/>`};
  LESSONS[4].steps=[
- {say:'把一個圓像切蛋糕一樣，平分成 8 片扇形。',draw:t=>Array.from({length:8},(_,i)=>sec(i,0)).join('').replace(/stroke-width="1.5"/g,`stroke-width="1.5" stroke-opacity="${.3+.7*t}"`)+T(cx,cy+r+24,'半徑 r',14)},
+ {say:'把一個圓像切蛋糕一樣，平分成 8 片扇形（像一片披薩的形狀）。',draw:t=>Array.from({length:8},(_,i)=>sec(i,0)).join('').replace(/stroke-width="1.5"/g,`stroke-width="1.5" stroke-opacity="${.3+.7*t}"`)+T(cx,cy+r+24,'半徑 r',14)},
  {say:'把扇形一上一下排好……',draw:t=>Array.from({length:8},(_,i)=>sec(i,t)).join('')},
  {say:'就變成一個很像長方形的形狀！長是圓周的一半，高是半徑。',draw:t=>Array.from({length:8},(_,i)=>sec(i,1)).join('')+`<line x1="${x0-hw}" y1="${y0+h+14}" x2="${x0+7*hw+hw}" y2="${y0+h+14}" stroke="#c96f68" stroke-width="2.5" opacity="${t}"/>`+T(x0+3.5*hw,y0+h+34,'圓周的一半 ＝ r × 3.14',14,'#c96f68','middle',t)+`<line x1="${x0+8*hw+10}" y1="${y0}" x2="${x0+8*hw+10}" y2="${y0+h}" stroke="#6f8e5e" stroke-width="2.5" opacity="${t}"/>`+T(x0+8*hw+18,y0+h/2+5,'r',16,'#6f8e5e','start',t)},
  {say:'長方形面積 ＝ 長 × 高 ＝ r × 3.14 × r，所以圓面積 ＝ 半徑 × 半徑 × 3.14。',draw:t=>Array.from({length:8},(_,i)=>sec(i,1)).join('')+T(200,40,'圓面積 ＝ 半徑 × 半徑 × 3.14',19,INK,'middle',t)}]}
@@ -70,9 +70,9 @@ const LESSONS=[
 /* 小數除法：小數點一起移 */
 {const dig=(s,x0,dot,zero,dx)=>{let o='';[...s].forEach((c,i)=>o+=T(x0+i*24,120,c,32));if(zero)o+=T(x0+s.length*24,120,'0',32,'#c96f68','middle',zero);if(dot!=null)o+=`<circle cx="${x0+dot*24-12}" cy="116" r="3.5" fill="#c96f68"/>`;return o};
  LESSONS[6].steps=[
- {say:'4.5 ÷ 0.15：除數 0.15 是小數，先想辦法把它變成整數。',draw:t=>dig('45',60,1)+T(150,120,'÷',30)+dig('015',190,1)},
+ {say:'4.5 ÷ 0.15：除數（÷ 後面的數） 0.15 是小數，先想辦法把它變成整數。',draw:t=>dig('45',60,1)+T(150,120,'÷',30)+dig('015',190,1)},
  {say:'0.15 × 100 ＝ 15：除數的小數點往右移兩位。',draw:t=>dig('45',60,1)+T(150,120,'÷',30)+dig('015',190,t<1?L(1,3,t):null)+T(230,70,'× 100',16,'#c96f68','middle',t)},
- {say:'被除數也要一起 × 100，小數點也往右移兩位，不夠的位數補 0。',draw:t=>dig('45',60,t<1?L(1,3,t):null,t)+T(150,120,'÷',30)+dig('015',190,null)+T(90,70,'× 100',16,'#c96f68','middle',t)+T(230,70,'× 100',16,'#c96f68')},
+ {say:'被除數（÷ 前面的數）也要一起 × 100，小數點也往右移兩位，不夠的位數補 0。',draw:t=>dig('45',60,t<1?L(1,3,t):null,t)+T(150,120,'÷',30)+dig('015',190,null)+T(90,70,'× 100',16,'#c96f68','middle',t)+T(230,70,'× 100',16,'#c96f68')},
  {say:'兩個數同時乘 100，商不變：4.5 ÷ 0.15 ＝ 450 ÷ 15 ＝ 30。只移除數會算錯！',draw:t=>dig('45',60,null,1)+T(150,120,'÷',30)+dig('015',190,null)+T(200,190,'4.5 ÷ 0.15 ＝ 450 ÷ 15 ＝ 30',20,INK,'middle',t)}]}
 
 

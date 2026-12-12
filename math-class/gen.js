@@ -44,23 +44,23 @@ G.dec3=()=>{const t=R(0,1);if(t){const c=R(1,15),m=R(1,9);return{q:`${c} 公分 
 G.improper=()=>{const d=R(2,9),n=R(1,d-1),w=R(1,5);if(Math.random()<.5)return{q:`把 ${F(n,d,w)} 化成假分數`,kind:'frac',ans:{w:0,n:w*d+n,d},form:'improper',steps:[`${w} 個整數 ＝ ${w} × ${d} ＝ ${w*d} 個 ${F(1,d)}`,`再加 ${n} 個：${w*d+n}，答案 ${F(w*d+n,d)}`]};
  return{q:`把 ${F(w*d+n,d)} 化成帶分數`,kind:'frac',ans:{w,n,d},form:'mixed',steps:[`${w*d+n} ÷ ${d} ＝ ${w} 餘 ${n}`,`商是整數，餘數是分子：${F(n,d,w)}`]}};
 G.fracw=()=>{const d=R(3,9),n=R(1,d-1),k=R(2,6),m=mixed(n*k,d);return{q:`${F(n,d)} × ${k} ＝ ？`,kind:'frac',ans:m,steps:[`${k} 個 ${F(n,d)} ＝ ${n*k} 個 ${F(1,d)}，分母不變`,`${F(n*k,d)} ＝ ${showM(m)}`]}};
-G.reduce=()=>{let a,b;do{[a,b]=pf(3,10)}while(b<3);const k=R(2,6);return{q:`把 ${F(a*k,b*k)} 化成最簡分數`,kind:'frac',ans:{w:0,n:a,d:b},steps:[`${a*k} 和 ${b*k} 的最大公因數是 ${k}`,`分子分母同除以 ${k}：${F(a,b)}`]}};
+G.reduce=()=>{let a,b;do{[a,b]=pf(3,10)}while(b<3);const k=R(2,6);return{q:`把 ${F(a*k,b*k)} 化成最簡分數`,kind:'frac',ans:{w:0,n:a,d:b},steps:[`${a*k} 和 ${b*k} 的最大公因數（兩個數都能整除的數裡面，最大的那一個）是 ${k}`,`分子分母同除以 ${k}：${F(a,b)}`]}};
 const addsubF=sub=>{let a,b,c,d;do{[a,b]=pf(2,10);[c,d]=pf(2,10)}while(b===d||lcm(b,d)>48||a*d===c*b);if(sub&&a*d<c*b)[a,b,c,d]=[c,d,a,b];const L=lcm(b,d),x=a*L/b,y=c*L/d,m=mixed(sub?x-y:x+y,L);
- return{q:`${F(a,b)} ${sub?'－':'＋'} ${F(c,d)} ＝ ？`,kind:'frac',ans:m,steps:[`分母 ${b} 和 ${d} 的最小公倍數是 ${L}，先通分`,`${F(a,b)} ＝ ${F(x,L)}，${F(c,d)} ＝ ${F(y,L)}（分子也要乘）`,`分子${sub?'相減':'相加'}：${F(sub?x-y:x+y,L)}`,`約分：${showM(m)}`]}};
+ return{q:`${F(a,b)} ${sub?'－':'＋'} ${F(c,d)} ＝ ？`,kind:'frac',ans:m,steps:[`分母 ${b} 和 ${d} 的最小公倍數（兩個數的倍數裡，第一個一起碰到的）是 ${L}，先通分`,`${F(a,b)} ＝ ${F(x,L)}，${F(c,d)} ＝ ${F(y,L)}（分子也要乘）`,`分子${sub?'相減':'相加'}：${F(sub?x-y:x+y,L)}`,`約分：${showM(m)}`]}};
 G.add=()=>addsubF(0);G.sub=()=>addsubF(1);
 G.borrow=()=>{const b=R(3,10),a=R(1,b-2),c=R(a+1,b-1),W=R(2,6),V=R(1,W-1),[n,d]=simp(a+b-c,b),w=W-1-V;return{q:`${F(a,b,W)} － ${F(c,b,V)} ＝ ？`,kind:'frac',ans:{w,n,d},steps:[`${F(a,b)} 不夠減 ${F(c,b)}，從整數借 1 ＝ ${F(b,b)}`,`${F(a,b,W)} ＝ ${F(a+b,b,W-1)}`,`整數 ${W-1} － ${V} ＝ ${w}，分數 ${F(a+b,b)} － ${F(c,b)} ＝ ${F(a+b-c,b)}`,`答案 ${showM({w,n,d})}`]}};
 G.mul=()=>{const[a,b]=pf(2,9),[c,d]=pf(2,9),m=mixed(a*c,b*d);return{q:`${F(a,b)} × ${F(c,d)} ＝ ？`,kind:'frac',ans:m,steps:[`分子乘分子、分母乘分母：${F(a*c,b*d)}`,`約分：${showM(m)}（也可以先交叉約分）`]}};
 G.fracof=()=>{const b=R(3,8),a=R(1,b-1),k=R(2,9);return{q:`${b*k} 公尺的 ${F(a,b)} 是幾公尺？`,...one(a*k,'公尺'),steps:[`「的」就是乘：${b*k} × ${F(a,b)}`,`${b*k} ÷ ${b} × ${a} ＝ ${a*k}`]}};
 G.fracdiv=()=>{if(Math.random()<.4){const n=R(2,6),[a,b]=pf(2,8),m=mixed(n*b,a);return{q:`${n} ÷ ${F(a,b)} ＝ ？`,kind:'frac',ans:m,steps:[`除以一個分數 ＝ 乘以它的倒數`,`${n} × ${F(b,a)} ＝ ${F(n*b,a)} ＝ ${showM(m)}`,`想想看：${n} 裡面有幾個 ${F(a,b)}？答案比 ${n} 大`]}}
- const[a,b]=pf(2,9),[c,d]=pf(2,9),m=mixed(a*d,b*c);return{q:`${F(a,b)} ÷ ${F(c,d)} ＝ ？`,kind:'frac',ans:m,steps:[`被除數不動，除數顛倒：${F(a,b)} × ${F(d,c)}`,`＝ ${F(a*d,b*c)} ＝ ${showM(m)}`]}};
+ const[a,b]=pf(2,9),[c,d]=pf(2,9),m=mixed(a*d,b*c);return{q:`${F(a,b)} ÷ ${F(c,d)} ＝ ？`,kind:'frac',ans:m,steps:[`被除數（÷ 前面的數）不動，除數（÷ 後面的數）顛倒：${F(a,b)} × ${F(d,c)}`,`＝ ${F(a*d,b*c)} ＝ ${showM(m)}`]}};
 
 /* 小數 */
 G.deccmp=()=>{const a=R(1,9),x=`0.${a}`,y=Math.random()<.6?`0.${a-1}${R(1,9)}`:`0.${a}${R(1,9)}`,X=+x,Y=+y;return mc(`${x} 和 ${y}，哪一個比較大？`,X>Y?x:y,[X>Y?y:x,'一樣大'],[`補 0 讓位數一樣：${x.padEnd(4,'0')} 和 ${y}`,`比較 ${Math.round(X*100)} 格和 ${Math.round(Y*100)} 格，${X>Y?x:y} 比較大`])};
 G.decadd=()=>{const a=R(11,99)/10,b=R(101,999)/100,sub=Math.random()<.4&&a>b;const r=sub?a-b:a+b;return{q:`${fmt(a)} ${sub?'－':'＋'} ${fmt(b)} ＝ ？`,...one(+r.toFixed(2)),steps:[`小數點對齊：${a.toFixed(2)} 和 ${b.toFixed(2)}（補 0）`,`${a.toFixed(2)} ${sub?'－':'＋'} ${b.toFixed(2)} ＝ ${r.toFixed(2)}`]}};
 G.decmulw=()=>{const a=R(11,99)/10,k=R(2,9);return{q:`${fmt(a)} × ${k} ＝ ？`,...one(+(a*k).toFixed(1)),steps:[`先當整數算：${Math.round(a*10)} × ${k} ＝ ${Math.round(a*10)*k}`,`${fmt(a)} 有 1 位小數，答案也點 1 位：${fmt(a*k)}`,`估算：${Math.round(a)} × ${k} 大約 ${Math.round(a)*k}`]}};
 G.decmul=()=>{const a=R(2,9)/10,b=Math.random()<.5?R(2,9)/10:R(11,49)/10,p=+(a*b).toFixed(3),k=(fmt(a).split('.')[1]||'').length+(fmt(b).split('.')[1]||'').length;return{q:`${fmt(a)} × ${fmt(b)} ＝ ？`,...one(p),steps:[`先當整數乘：${fmt(a).replace('0.','').replace('.','')} × ${fmt(b).replace('.','')}`,`小數位數 ${(fmt(a).split('.')[1]||'').length} ＋ ${(fmt(b).split('.')[1]||'').length} ＝ ${k} 位`,`答案 ${fmt(p)}，比 ${fmt(b)} 小（乘以比 1 小的數）`]}};
-G.decdivw=()=>{const q=R(11,99)/10,b=R(2,9),a=+(q*b).toFixed(1);return{q:`${fmt(a)} ÷ ${b} ＝ ？`,...one(q),steps:[`像整數一樣除`,`商的小數點和被除數的小數點對齊`,`${fmt(a)} ÷ ${b} ＝ ${fmt(q)}，驗算 ${fmt(q)} × ${b} ＝ ${fmt(a)}`]}};
-G.decdiv=()=>{const b=pick([R(2,9)/10,R(11,99)/100]),q=Math.random()<.6?R(3,40):R(11,99)/10,a=+(b*q).toFixed(3),k=(fmt(b).split('.')[1]||'').length,m=10**k;return{q:`${fmt(a)} ÷ ${fmt(b)} ＝ ？`,...one(q),steps:[`除數 ${fmt(b)} 有 ${k} 位小數，兩個數同時 × ${m}`,`${fmt(a)} ÷ ${fmt(b)} ＝ ${fmt(a*m)} ÷ ${fmt(b*m)}`,`＝ ${fmt(q)}`]}};
+G.decdivw=()=>{const q=R(11,99)/10,b=R(2,9),a=+(q*b).toFixed(1);return{q:`${fmt(a)} ÷ ${b} ＝ ？`,...one(q),steps:[`像整數一樣除`,`商的小數點和被除數（÷ 前面的數）的小數點對齊`,`${fmt(a)} ÷ ${b} ＝ ${fmt(q)}，驗算 ${fmt(q)} × ${b} ＝ ${fmt(a)}`]}};
+G.decdiv=()=>{const b=pick([R(2,9)/10,R(11,99)/100]),q=Math.random()<.6?R(3,40):R(11,99)/10,a=+(b*q).toFixed(3),k=(fmt(b).split('.')[1]||'').length,m=10**k;return{q:`${fmt(a)} ÷ ${fmt(b)} ＝ ？`,...one(q),steps:[`除數（÷ 後面的數） ${fmt(b)} 有 ${k} 位小數，兩個數同時 × ${m}`,`${fmt(a)} ÷ ${fmt(b)} ＝ ${fmt(a*m)} ÷ ${fmt(b*m)}`,`＝ ${fmt(q)}`]}};
 
 /* 概數、四則 */
 G.round=()=>{const p=pick([100,1000,10000]),nm={100:'百',1000:'千',10000:'萬'}[p];let n=R(p*3,p*99);if(Math.random()<.5){n=(Math.floor(n/(p*10))*10+9)*p+R(p/2,p-1)}const r=Math.round(n/p)*p;return{q:`${n} 用四捨五入法取到${nm}位，約是多少？`,...one(r),steps:[`看${nm}位的下一位：${Math.floor(n%p/(p/10))}`,`${Math.floor(n%p/(p/10))>=5?'5 以上進位':'4 以下捨去'}${String(Math.floor(n/p)).endsWith('9')&&r>n?'，9 進位變 10 要再往前進':''}`,`答案 ${r}`]}};
@@ -94,15 +94,15 @@ G.circle=()=>{const t=R(0,3),r=R(2,10);if(t===0)return{q:`半徑 ${r} 公分的�
 
 /* 因數倍數 */
 G.prime=()=>{const P=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47],C=[1,9,15,21,25,27,33,35,39,45,49,51,57];const p=pick(P);return mc('下面哪一個是質數？',`${p}`,shuf(C).slice(0,3).map(String),[`質數只有 1 和自己兩個因數`,`${p} 只有 1 和 ${p}；1 不是質數，9、15、21 這些奇數都還有別的因數`])};
-G.gl5=()=>{const k=R(2,6),a=k*R(2,5);let b;do{b=k*R(2,6)}while(b===a);if(Math.random()<.5)return{q:`甲公車每 ${a} 分一班，乙公車每 ${b} 分一班，兩車同時發車後，至少再過幾分會再一起發車？`,...one(lcm(a,b),'分'),steps:[`再一起發車：要找兩個數的公倍數，答案比 ${a}、${b} 大`,`最小公倍數是 ${lcm(a,b)}`]};
- return{q:`${a} 公分和 ${b} 公分的兩條緞帶，要剪成一樣長、沒有剩下的小段，每段最長幾公分？`,...one(gcd(a,b),'公分'),steps:[`剪成一樣長、沒有剩：要找公因數，答案比 ${a}、${b} 小`,`最大公因數是 ${gcd(a,b)}`]}};
-G.sd=()=>{const k=R(2,8),a=k*R(2,7);let b;do{b=k*R(2,7)}while(b===a);return{q:`用短除法求 ${a} 和 ${b} 的最大公因數和最小公倍數`,kind:'multi',fields:[{l:'最大公因數',u:'',ans:gcd(a,b)},{l:'最小公倍數',u:'',ans:lcm(a,b)}],steps:[`一直用兩個數的公因數去除，除到沒有公因數`,`最大公因數 ＝ 左邊相乘 ＝ ${gcd(a,b)}`,`最小公倍數 ＝ 左邊 × 最下面 ＝ ${gcd(a,b)} × ${a/gcd(a,b)} × ${b/gcd(a,b)} ＝ ${lcm(a,b)}`]}};
+G.gl5=()=>{const k=R(2,6),a=k*R(2,5);let b;do{b=k*R(2,6)}while(b===a);if(Math.random()<.5)return{q:`甲公車每 ${a} 分一班，乙公車每 ${b} 分一班，兩車同時發車後，至少再過幾分會再一起發車？`,...one(lcm(a,b),'分'),steps:[`再一起發車：要找兩個數的公倍數（兩個數都有的倍數），答案比 ${a}、${b} 大`,`最小公倍數（兩個數的倍數裡，第一個一起碰到的）是 ${lcm(a,b)}`]};
+ return{q:`${a} 公分和 ${b} 公分的兩條緞帶，要剪成一樣長、沒有剩下的小段，每段最長幾公分？`,...one(gcd(a,b),'公分'),steps:[`剪成一樣長、沒有剩：要找公因數，答案比 ${a}、${b} 小`,`最大公因數（兩個數都能整除的數裡面，最大的那一個）是 ${gcd(a,b)}`]}};
+G.sd=()=>{const k=R(2,8),a=k*R(2,7);let b;do{b=k*R(2,7)}while(b===a);return{q:`用短除法求 ${a} 和 ${b} 的最大公因數和最小公倍數`,kind:'multi',fields:[{l:'最大公因數',u:'',ans:gcd(a,b)},{l:'最小公倍數',u:'',ans:lcm(a,b)}],steps:[`一直用兩個數的公因數去除，除到沒有公因數`,`最大公因數（兩個數都能整除的數裡面，最大的那一個） ＝ 左邊相乘 ＝ ${gcd(a,b)}`,`最小公倍數（兩個數的倍數裡，第一個一起碰到的） ＝ 左邊 × 最下面 ＝ ${gcd(a,b)} × ${a/gcd(a,b)} × ${b/gcd(a,b)} ＝ ${lcm(a,b)}`]}};
 
 /* 百分率、比、速率、比例尺、未知數、間隔 */
 G.pct=()=>{const t=R(0,2);if(t===0){const p=R(1,99);return{q:`${fmt(p/100)} ＝ ＿ ％`,...one(p,'％'),steps:[`百分率就是「分母 100」`,`${fmt(p/100)} ＝ ${p} 個 0.01 ＝ ${p}％`]}}
  if(t===1){const[n,d]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[7,10],[3,20],[9,25]]);return{q:`${F(n,d)} ＝ ＿ ％`,...one(n*100/d,'％'),steps:[`擴分成分母 100：${F(n*100/d,100)}`,`所以是 ${n*100/d}％`]}}
  const P=R(2,9)*100,z=R(5,9);return{q:`原價 ${P} 元的商品打 ${z} 折，要付多少元？`,...one(P*z/10,'元'),steps:[`打 ${z} 折 ＝ 付原價的 ${z*10}％`,`${P} × ${fmt(z/10)} ＝ ${P*z/10} 元（便宜的是 ${100-z*10}％）`]}};
-G.ratio=()=>{if(Math.random()<.5){const g=R(1,6),a=g*R(1,9),b=g*R(1,9);return{q:`女生 ${a} 人、男生 ${b} 人，「女生和男生的比」的比值是多少？`,kind:'frac',ans:mixed(a,b),steps:[`女生在前：${a}：${b}`,`比值 ＝ ${a} ÷ ${b} ＝ ${FM(a,b)}`]}}
+G.ratio=()=>{if(Math.random()<.5){const g=R(1,6),a=g*R(1,9),b=g*R(1,9);return{q:`女生 ${a} 人、男生 ${b} 人，「女生和男生的比」的比值是多少？`,kind:'frac',ans:mixed(a,b),steps:[`女生在前：${a}：${b}`,`比值（前面的數 ÷ 後面的數） ＝ ${a} ÷ ${b} ＝ ${FM(a,b)}`]}}
  const d=R(3,8),n=R(1,d-1),k=R(2,9);return{q:`A 是 B 的 ${F(n,d)}，A 是 ${n*k}，B 是多少？`,...one(d*k),steps:[`B 是基準量（當作 1），A ＝ B × ${F(n,d)}`,`B ＝ ${n*k} ÷ ${F(n,d)} ＝ ${n*k} × ${F(d,n)} ＝ ${d*k}`]}};
 G.speed=()=>{const t=R(0,2);if(t===0){const v=R(1,12)*6;return{q:`時速 ${v} 公里 ＝ 分速 ＿ 公尺`,...one(v*1000/60,'公尺'),steps:[`時速 ${v} 公里 ＝ ${v*1000} 公尺 / 60 分`,`${v*1000} ÷ 60 ＝ ${fmt(v*1000/60)}（1 小時是 60 分，不是 100）`]}}
  if(t===1){const v=R(3,9)*10,h=R(2,5);return{q:`汽車時速 ${v} 公里，${h} 小時可以走幾公里？`,...one(v*h,'公里'),steps:[`距離 ＝ 速率 × 時間`,`${v} × ${h} ＝ ${v*h}`]}}
