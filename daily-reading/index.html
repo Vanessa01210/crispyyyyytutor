@@ -199,7 +199,7 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 @media(max-width:600px){.cols p{text-align:left}.strip{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.glow{animation:glow 3s ease-in-out infinite alternate}@keyframes glow{from{opacity:.3}to{opacity:.8}}}
 @page{size:A4;margin:0}
-@media print{body{background:#fff}body>*:not(#print){display:none!important}#print{position:static}#print .pg{margin:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body{background:#fff}body>*:not(#print){display:none!important}#print{position:static}#print .pg{margin:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print mark{background:#fff0a0}#print .pg{min-height:0;height:296.5mm;overflow:hidden;break-inside:avoid}}
 .homelink{display:inline-flex;align-items:center;gap:4px;margin:10px 0 2px;padding:5px 14px;border:2px solid #e9a29a;border-radius:99px;background:#fff6f4;color:#b65f55;font-size:15px;text-decoration:none;font-weight:600}
 .homelink:hover{background:#e9a29a;color:#fff}
 @media print{.homelink{display:none!important}}
@@ -3115,7 +3115,7 @@ const ARTICLES=[
 
 /* 每期的手繪插圖（依文章 id） */
 const ART={
-"2026-12-13-fire-ex-kaohsiung":`<img src="photos/2026-12-13-fire-ex.jpg" alt="高雄巨蛋舞台上，滅火器在燈光下演出" loading="lazy">`,
+"2026-12-13-fire-ex-kaohsiung":`<img src="photos/2026-12-13-fire-ex.jpg" alt="高雄巨蛋舞台上，滅火器在燈光下演出">`,
 "2026-12-11-respect-everyone":`<svg viewBox="0 0 400 300">
 <defs><radialGradient id="reGlow" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff6e0"/><stop offset="1" stop-color="#f3dcc4"/></radialGradient>
 <radialGradient id="reFlame" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#fff4b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
@@ -4071,12 +4071,17 @@ function paginate(){
   f.innerHTML=`<span>酥酥老師每日讀報｜IG、Threads @crispyyyyy0121</span><span>${i+1} / ${all.length}</span>`});
 }
 
+// 等 #print 裡的照片載入完成（避免印出空白或 PDF 卡住）
+function printImgs(){return Promise.all([...$("print").querySelectorAll("img")].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,8000)})))}
+// 列印時，每一頁內容超過一張 A4 就等比例縮小，避免一頁被拆成兩頁
+function fitPages(){$("print").querySelectorAll(".pg").forEach(p=>{p.style.zoom="";p.style.minHeight="0";const H=1115,h=p.scrollHeight;p.style.minHeight="";if(h>H)p.style.zoom=(H/h).toFixed(4)})}
+
 async function makePdf(){
  const msg=$("pdfMsg"),btn=$("pdfBtn");
  if(!window.html2canvas||!window.jspdf){msg.textContent="PDF 工具還沒載入完成，請稍後再按一次。";return}
  btn.disabled=true;msg.textContent="正在製作 PDF，請稍等幾秒……";
  try{
-  buildPrint();await new Promise(r=>setTimeout(r,50));await document.fonts.ready;paginate();
+  buildPrint();await new Promise(r=>setTimeout(r,50));await document.fonts.ready;await printImgs();paginate();
   const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"});
   const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight();
   const pgs=[...$("print").querySelectorAll(".pg")];
@@ -4102,7 +4107,7 @@ $("bZj").addEventListener("click",()=>setLang("zhj"));
 $("bEn").addEventListener("click",()=>setLang("en"));
 $("pdfBtn").addEventListener("click",makePdf);
 $("bpmfBtn").addEventListener("click",()=>{bpmf=!bpmf;try{localStorage.setItem("dr-bpmf",bpmf?"1":"0")}catch(e){}render()});
-if(window.self===window.top){$("printBtn").hidden=false;$("printBtn").addEventListener("click",async()=>{buildPrint();await document.fonts.ready;paginate();window.print()})}
+if(window.self===window.top){$("printBtn").hidden=false;$("printBtn").addEventListener("click",async()=>{buildPrint();await document.fonts.ready;await printImgs();paginate();fitPages();window.print()})}
 
 document.addEventListener("click",e=>{
  const b=e.target.closest(".opts button");
