@@ -70,6 +70,35 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
 .exbtn:disabled{background:var(--paper-2);border-color:var(--line);color:var(--muted);box-shadow:none;cursor:default}
 .exmsg{min-height:1.3em;font-size:14px;color:var(--pink-dark);margin:6px 0 0;text-align:center}
 .exlog{font-size:13px;color:var(--muted);margin:8px 0 0;padding:0;list-style:none}
+.bk{position:relative;background:#fbf7ee;border:1.5px solid #e6dcc8;border-radius:10px;padding:14px 14px 10px;margin-top:4px;box-shadow:0 3px 10px rgba(90,64,51,.1);background-image:repeating-linear-gradient(0deg,transparent 0 37px,rgba(0,0,0,0) 37px);font-family:var(--hand)}
+.bk::before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:10px;background:radial-gradient(circle,#efe6d6 3px,transparent 3.5px) 0 0/22px 10px repeat-x}
+.bk-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2.5px solid #2f3e63;padding-bottom:4px}
+.bk-h b{font-family:Georgia,"Times New Roman",serif;font-size:21px;color:#2f3e63;letter-spacing:.01em}
+.bk-h b small{font-family:var(--hand);font-size:14px;margin-left:6px;color:#2f3e63}
+.bk-h span,.bk-no{font-family:ui-monospace,Menlo,Consolas,monospace;color:#2f3e63;font-size:14px}
+.bk-who{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#2f3e63;padding:6px 0;border-bottom:1px solid #d8ccb6}
+.bk table{font-size:14px;table-layout:fixed;color:#2f3e63}
+.bk th{font-weight:400;text-align:left;font-size:13px;color:#2f3e63;padding:5px 2px;border-bottom:1.5px solid #2f3e63}
+.bk td{padding:6px 1px;border-bottom:1px dashed #d8ccb6;color:#2f3e63;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk td.mo,.bk th.r{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:-.02em}
+.bk .r{text-align:right!important}
+.bk td.ln{color:#9aa0b3;font-size:12px}
+.bk td.bal{font-weight:700}
+.bk tr.mile td.sum{color:#c0392b}
+.bk .seal{display:inline-block;margin-left:6px;border:2px solid #c0392b;color:#c0392b;border-radius:50%;width:42px;height:42px;line-height:1.1;font-size:11px;text-align:center;padding-top:7px;transform:rotate(-12deg);vertical-align:middle;opacity:.85}
+.bk tr.fd td{color:#6f8a5c}
+.bk-nav{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}
+.bk-nav button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:2px 12px;color:var(--ink);cursor:pointer}
+.bk-nav button:disabled{opacity:.35;cursor:default}
+.bk-empty{text-align:center;color:var(--muted);font-size:14px;padding:18px 0}
+.fdbox{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.fdbox h3{margin:0 0 4px;font-weight:400;font-size:19px;color:#2f3e63}
+.fdbox p{margin:0 0 6px;font-size:14px;color:var(--muted);line-height:1.6}
+.fdbar{height:10px;border-radius:99px;background:var(--paper-2);overflow:hidden;margin:6px 0}
+.fdbar i{display:block;height:100%;background:var(--sage)}
+.fdbtn{font:inherit;font-size:15px;border:2px solid #2f3e63;background:#3d5080;color:#fff;border-radius:99px;padding:5px 16px;cursor:pointer}
+.fdbtn.ghost{background:#fff;color:var(--muted);border-color:var(--line)}
+.fdbtn:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body data-no-susu-chip="1">
@@ -91,6 +120,12 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
     <h2>今日任務 <small id="todayDate"></small></h2>
     <div id="tasks"></div>
     <button class="claim" id="claim" onclick="claim()">三個任務都完成，領 100 枚酥酥幣 🎁</button>
+  </div>
+
+  <div class="sec">
+    <h2>📒 讀報存摺 <small>每讀一份報，就存進一筆</small></h2>
+    <div class="bk" id="bk"></div>
+    <div class="fdbox" id="fd"></div>
   </div>
 
   <div class="sec">
@@ -132,6 +167,7 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
       <tr><td>　 捏碎脆皮、丟掉煩惱、鍵盤敲 50 下</td><td>+12</td></tr>
       <tr><td>　 賣掉重複的扭蛋</td><td>+5～100</td></tr>
       <tr><td>🍰 拿到一張點心卡</td><td>+100</td></tr>
+      <tr><td>🏦 定存 7 天、讀報 5 天</td><td>利息 10%</td></tr>
     </table>
     <p class="note" style="text-align:left;margin-top:8px">同一份讀報、同一堂動畫課只有第一次會給酥酥幣喔！</p>
     <div class="go-row"><a href="../relax/">🎰 去轉扭蛋</a><a href="../relax/">🛍️ 去商店街</a></div>
@@ -202,7 +238,60 @@ async function doExchange(){
   exBusy = false; paintEx();
 }
 
-addEventListener("DOMContentLoaded", () => { render(); renderAcct(); paintEx(); loadEx(); });
+
+// ---------- 讀報存摺 ----------
+const BK_PER = 15; let bkPage = null;
+function bkName(){ const a = SUSU.acct(); if (a) return a.name; const n = SUSU.classData().name; if (n) return n; try { const u = JSON.parse(localStorage.getItem("dr-user") || "null"); if (u && u.name) return u.name; } catch(e){} return "小讀者"; }
+function bkNo(name){ let h = 5381; for (const c of String(name)) h = (h * 33 + c.codePointAt(0)) >>> 0; const d = String(h).padStart(10, "0") + String(h * 7 % 99991).padStart(5, "0"); return `${d.slice(0,4)}-${d.slice(4,8)}-${d.slice(8,12)}`; }
+function renderBook(){
+  const list = SUSU.book(), pages = Math.max(1, Math.ceil(list.length / BK_PER));
+  if (bkPage === null || bkPage > pages) bkPage = pages;
+  const nm = bkName(); let bal = 0;
+  const rows = list.map(r => { bal += r.n || 0; return Object.assign({ b: bal }, r); }).slice((bkPage - 1) * BK_PER, bkPage * BK_PER);
+  const dt = d => d ? d.slice(2).replace(/-/g, "/") : "—";
+  const body = rows.length ? rows.map((r, i) => {
+    const ln = String(i + 1).padStart(2, "0");
+    if (r.t === "m") return `<tr class="mile"><td class="ln mo">${ln}</td><td class="mo">${dt(r.d)}</td><td class="sum" colspan="3">★ 里程碑 <span class="seal">存滿<br>${esc(r.s)}</span></td></tr>`;
+    if (r.t === "k") return `<tr class="mile"><td class="ln mo">${ln}</td><td class="mo">${dt(r.d)}</td><td class="sum" colspan="3">🔥 ${esc(r.s)}</td></tr>`;
+    if (r.t === "fd") return `<tr class="fd"><td class="ln mo">${ln}</td><td class="mo">${dt(r.d)}</td><td colspan="3">🏦 ${esc(r.s)}</td></tr>`;
+    return `<tr><td class="ln mo">${ln}</td><td class="mo">${dt(r.d)}</td><td title="${esc(r.s)}">${r.t === "i" ? "🏦 " : ""}${esc(r.s)}</td><td class="mo r">${(r.n || 0).toLocaleString()}</td><td class="mo r bal">${r.b.toLocaleString()}</td></tr>`;
+  }).join("") : "";
+  $("bk").innerHTML = `<div class="bk-h"><b>酥酥 Bank<small>讀報存摺</small></b><span>P.${bkPage}</span></div>
+    <div class="bk-who"><span>戶名　${esc(nm)}</span><span class="bk-no">${bkNo(nm)}</span></div>
+    ${rows.length ? `<table><colgroup><col style="width:22px"><col style="width:76px"><col><col style="width:40px"><col style="width:58px"></colgroup>
+    <tr><th>行</th><th>日期</th><th>摘要</th><th class="r">存入</th><th class="r">結存</th></tr>${body}</table>`
+    : `<div class="bk-empty">還沒有存款喔！<br><a href="../daily-reading/">去讀第一份報 📰</a>，就會存進第一筆</div>`}
+    ${pages > 1 ? `<div class="bk-nav"><button type="button" onclick="bkGo(-1)" ${bkPage <= 1 ? "disabled" : ""}>← 前一頁</button><span>第 ${bkPage} / ${pages} 頁</span><button type="button" onclick="bkGo(1)" ${bkPage >= pages ? "disabled" : ""}>後一頁 →</button></div>` : ""}`;
+  renderFd();
+}
+function bkGo(d){ bkPage += d; renderBook(); }
+
+// ---------- 定存 ----------
+let fdAmt = 100, fdSure = false;
+function renderFd(){
+  const F = SUSU.FD, i = SUSU.fdInfo(), c = SUSU.coins();
+  if (i) {
+    const pct = Math.round(i.read / i.need * 100);
+    $("fd").innerHTML = `<h3>🏦 我的定存：${i.amt.toLocaleString()} 枚</h3>
+      <p>已讀 <b style="font-weight:400;color:var(--ink)">${i.read} / ${i.need}</b> 天，還剩 <b style="font-weight:400;color:var(--ink)">${i.left}</b> 天到期（${i.end.slice(5).replace("-", "/")}）</p>
+      <div class="fdbar"><i style="width:${pct}%"></i></div>
+      <p>${i.ok ? `🎉 已經讀滿 ${i.need} 天了！到期會拿到利息 <b style="font-weight:400;color:#b8862a">${i.interest}</b> 枚` : `讀滿 ${i.need} 天，到期就能多拿 <b style="font-weight:400;color:#b8862a">${i.interest}</b> 枚利息`}</p>
+      <button type="button" class="fdbtn ghost" id="fdOut">${fdSure ? "確定提前領回？（沒有利息）再按一次" : "提前領回"}</button>`;
+    $("fdOut").onclick = () => { if (!fdSure) { fdSure = true; renderFd(); return; } fdSure = false; SUSU.fdSettle(true); render(); renderBook(); paintEx(); };
+    return;
+  }
+  fdAmt = Math.max(F.min, Math.min(fdAmt, Math.floor(c / 100) * 100 || F.min));
+  const intr = Math.min(F.cap, Math.round(fdAmt * F.rate));
+  $("fd").innerHTML = `<h3>🏦 酥酥銀行定存</h3>
+    <p>把酥酥幣存進定存 ${F.days} 天，這 ${F.days} 天裡有 ${F.need} 天讀報，到期就能多拿 10% 利息（最多 ${F.cap} 枚）。想提早領出也可以，本金全部拿回，但沒有利息。</p>
+    <div class="ex"><div class="step"><button type="button" onclick="fdSet(-100)" aria-label="少 100">−</button><b id="fdN" style="min-width:64px">${fdAmt}</b><button type="button" onclick="fdSet(100)" aria-label="多 100">＋</button></div>
+    <span class="cost">枚，讀滿 ${F.need} 天可拿利息 <b>${intr}</b> 🪙</span></div>
+    <button type="button" class="exbtn" id="fdIn" ${c < fdAmt ? "disabled" : ""} style="margin-top:10px">${c < F.min ? `最少要存 ${F.min} 枚，還差 ${F.min - c}` : c < fdAmt ? "酥酥幣不夠" : `存進定存 ${fdAmt} 枚`}</button>
+    <p class="exmsg" id="fdMsg"></p>`;
+  $("fdIn").onclick = () => { const e = SUSU.fdDeposit(fdAmt); if (e) { $("fdMsg").textContent = e; return; } SUSU.toast("🏦 存好了！這 7 天記得讀報喔"); render(); renderBook(); paintEx(); };
+}
+function fdSet(d){ fdAmt += d; renderFd(); }
+addEventListener("DOMContentLoaded", () => { render(); renderAcct(); paintEx(); loadEx(); renderBook(); });
 </script>
 </body>
 </html>

@@ -53,15 +53,90 @@
 
   // ---------- 統計（給護照和點心卡用） ----------
   function stats(){ return get("stats", { reads: [], perfect: [] }); }
-  function read(id, right, total){
-    const s = stats(); let got = 0;
+  function read(id, right, total, title){
+    const s = stats(); let got = 0; readDay();
     if (!s.reads.includes(id)) { s.reads.push(id); set("stats", s); }
     if (earn(60, "讀完一份報！", "read:" + id, { quiet: true })) got += 60;
     if (total && right === total) { if (!s.perfect.includes(id)) { s.perfect.push(id); set("stats", s); } if (earn(40, "", "perfect:" + id, { quiet: true })) got += 40; }
     task("read");
+    if (got) bookAdd({ t: "r", s: title || ("讀報 " + id), n: got });
     if (got) toast(`+${got} 🪙 ${got > 60 ? "讀完又全對，太厲害了！" : "讀完一份報！"}`);
     else toast("這一份之前已經領過酥酥幣囉，讀別期試試看 📰");
     return got;
+  }
+
+
+  // ---------- 讀報存摺：每讀一份報記一行；結存＝讀報累積賺到的幣（含定存利息） ----------
+  const MILES = [1000, 3000, 5000, 10000, 20000, 50000], STREAKS = [3, 7, 14, 30, 60, 100];
+  const FD = { min: 100, days: 7, need: 5, rate: 0.1, cap: 100 };
+  const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  function rdays(){ return get("rdays", []); }
+  function readDay(d){ d = d || today(); const r = rdays(); if (!r.includes(d)) { r.push(d); r.sort(); set("rdays", r); } }
+  function readStreak(d){ const r = new Set(rdays()); let n = 0; d = d || today(); while (r.has(d)) { n++; d = addDays(d, -1); } return n; }
+  function book(){ return get("book", null) || []; }
+  // 加一行；同時檢查有沒有跨過里程碑、今天是不是新的連讀紀錄
+  function bookAdd(row, list, quiet){
+    const own = !list; list = list || book(); const d = ("d" in row) ? row.d : today();
+    const bal = list.reduce((a, r) => a + (r.n || 0), 0);
+    const firstToday = row.t === "r" && !list.some(r => r.t === "r" && r.d === d);
+    list.push({ d, t: row.t, s: row.s, n: row.n || 0 });
+    const nb = bal + (row.n || 0);
+    MILES.forEach(m => { if (bal < m && nb >= m) { list.push({ d, t: "m", s: m >= 10000 ? (m / 10000) + " 萬" : m.toLocaleString(), n: 0 }); if (!quiet) setTimeout(() => toast(`★ 讀報存摺存滿 ${m.toLocaleString()}！`), 2800); } });
+    if (firstToday) { const k = row.k || readStreak(d); if (STREAKS.includes(k)) list.push({ d, t: "k", s: `連讀 ${k} 天`, n: 0 }); }
+    if (own) set("book", list);
+    return list;
+  }
+  // 第一次打開：把以前的讀報紀錄整理成存摺
+  function bookInit(){
+    if (get("book", null)) return;
+    const u = raw("dr-user", null), recs = u && u.id ? raw("dr-scores-" + u.id, []) : [];
+    const byId = {};
+    (Array.isArray(recs) ? recs : []).forEach(r => {
+      if (!r || !r.article) return; const d = (r.at ? new Date(r.at).toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" }) : "");
+      if (d) readDay(d);
+      const o = byId[r.article] || (byId[r.article] = { d, s: r.title || ("讀報 " + r.article), perfect: false });
+      if (r.total && r.right === r.total) o.perfect = true;
+    });
+    const s = stats();
+    s.reads.forEach(id => { if (!byId[id]) byId[id] = { d: "", s: "讀報 " + id, perfect: s.perfect.includes(id) }; });
+    const rows = Object.values(byId).sort((a, b) => (a.d || "0").localeCompare(b.d || "0"));
+    let list = [], seen = new Set(); const rd = new Set(rdays());
+    rows.forEach(o => {
+      let k = 0; if (o.d && !seen.has(o.d)) { seen.add(o.d); let x = o.d; while (rd.has(x)) { k++; x = addDays(x, -1); } }
+      list = bookAdd({ d: o.d, t: "r", s: o.s, n: 60 + (o.perfect ? 40 : 0), k: k || 99999 }, list, true);
+    });
+    set("book", list);
+  }
+
+  // ---------- 酥酥銀行定存：存 7 天，這 7 天讀報 5 天，到期領 10% 利息（最多 100） ----------
+  function fd(){ return get("fd", null); }
+  function fdInfo(){
+    const f = fd(); if (!f) return null;
+    const end = addDays(f.start, FD.days), r = rdays().filter(d => d >= f.start && d < end).length;
+    const left = Math.max(0, Math.round((new Date(end + "T00:00:00Z") - new Date(today() + "T00:00:00Z")) / 864e5));
+    const interest = Math.min(FD.cap, Math.round(f.amt * FD.rate));
+    return { amt: f.amt, start: f.start, end, read: Math.min(r, FD.need), need: FD.need, left, interest, ok: r >= FD.need, due: today() >= end };
+  }
+  function fdDeposit(n){
+    n = Math.floor(+n || 0);
+    if (fd()) return "已經有一筆定存了，到期後才能再存";
+    if (n < FD.min) return `最少要存 ${FD.min} 枚`;
+    if (!spend(n)) return "酥酥幣不夠喔";
+    set("fd", { amt: n, start: today() });
+    bookAdd({ t: "fd", s: `存入定存 ${n.toLocaleString()} 枚（7 天）` });
+    return "";
+  }
+  function fdSettle(early){
+    const i = fdInfo(); if (!i) return "";
+    if (!early && !i.due) return "";
+    set("fd", null);
+    const got = (!early && i.ok) ? i.interest : 0;
+    earn(i.amt, "", null, { quiet: true });
+    if (early) bookAdd({ t: "fd", s: `提前領回定存 ${i.amt.toLocaleString()} 枚` });
+    else bookAdd({ t: "fd", s: `定存到期，領回 ${i.amt.toLocaleString()} 枚` });
+    if (got) { earn(got, "", null, { quiet: true }); bookAdd({ t: "i", s: "定存利息", n: got }); }
+    const msg = early ? `領回 ${i.amt} 枚（提前領回沒有利息）` : got ? `🏦 定存到期！領回 ${i.amt} 枚＋利息 ${got} 枚` : `🏦 定存到期，領回 ${i.amt} 枚（讀報不到 ${FD.need} 天，這次沒有利息）`;
+    toast(msg); return msg;
   }
 
   // ---------- 跨網站的點心卡任務（數學教室和護照共用） ----------
@@ -318,13 +393,14 @@
 
   function boot(){
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-    const msg = allowance(), back = backfill(); mountChip(); paint(); if (!window.HUB) awardExtra();
+    const msg = allowance(), back = backfill(); bookInit(); const fdm = fdSettle(); mountChip(); paint(); if (!window.HUB) awardExtra();
     if (msg) setTimeout(() => toast(msg), 400);
     if (back) setTimeout(() => toast(back), msg ? 3200 : 400);
+    if (fdm) setTimeout(() => toast(fdm), (msg ? 2800 : 0) + (back ? 2800 : 0) + 400);
     startSync();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
-    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep };
+    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, book, fdInfo, fdDeposit, fdSettle, FD, readStreak };
 })();

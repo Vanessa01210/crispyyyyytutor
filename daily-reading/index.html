@@ -4131,7 +4131,7 @@ $("quiz").addEventListener("submit",async e=>{
   fb.textContent=(ok?"答對了！":"正確答案："+(q.k==="txt"?q.a:q.o[q.a]))+(q.why?"　"+q.why:"");
  });
  $("score").textContent=`${right} / ${total} 題答對`;
- if(window.SUSU){if(answered===total)SUSU.read(A.id,right,total);else SUSU.toast("每一題都寫完，才能領到酥酥幣喔 ✏️")}
+ if(window.SUSU){if(answered===total)SUSU.read(A.id,right,total,strip(A[lang].title));else SUSU.toast("每一題都寫完，才能領到酥酥幣喔 ✏️")}
  if(Store.user){
   try{await Store.save({article:A.id,no:A.no,title:strip(A[lang].title),lang,right,total});$("score").textContent+="・已記錄";renderScores()}
   catch(err){$("score").textContent+="・這次沒記錄到"}
