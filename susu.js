@@ -61,18 +61,37 @@
     task("read");
     if (got) bookAdd({ t: "r", s: title || ("讀報 " + id), n: got });
     if (got) toast(`+${got} 🪙 ${got > 60 ? "讀完又全對，太厲害了！" : "讀完一份報！"}`);
+    else if (total && right === total && useItem("retry")) { earn(40, "", null, { quiet: true }); got = 40; bookAdd({ t: "r", s: "🔁 再挑戰 " + (title || id), n: 40 }); toast("🔁 用了再挑戰券，全對！+40 🪙"); }
     else toast("這一份之前已經領過酥酥幣囉，讀別期試試看 📰");
     return got;
   }
 
+
+
+  // ---------- 道具（酥酥道具屋買的）：連讀保護卡、定存加息券、數學提示卡、讀報再挑戰券 ----------
+  const ITEMS = {
+    guard: { em: "🔥", nm: "連讀保護卡", pr: 150, max: 2, tip: "漏讀一天時自動使用，連讀天數不歸零" },
+    boost: { em: "🏦", nm: "定存加息券", pr: 120, tip: "下一次定存利息變 15%（上限 150）" },
+    hint:  { em: "💡", nm: "數學提示卡", pr: 10, tip: "練習卡住時看第一步提示，答對照樣領幣" },
+    retry: { em: "🔁", nm: "讀報再挑戰券", pr: 30, tip: "讀過的報重寫一次，全對再領 40 幣（自動使用）" }
+  };
+  function items(){ return get("items", {}); }
+  function itemN(k){ return items()[k] || 0; }
+  function addItem(k, n){ const it = items(); const mx = ITEMS[k].max || 99; if ((it[k] || 0) + (n || 1) > mx) return false; it[k] = (it[k] || 0) + (n || 1); set("items", it); return true; }
+  function useItem(k){ const it = items(); if (!it[k]) return false; it[k]--; set("items", it); return true; }
 
   // ---------- 讀報存摺：每讀一份報記一行；結存＝讀報累積賺到的幣（含定存利息） ----------
   const MILES = [1000, 3000, 5000, 10000, 20000, 50000], STREAKS = [3, 7, 14, 30, 60, 100];
   const FD = { min: 100, days: 7, need: 5, rate: 0.1, cap: 100 };
   const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   function rdays(){ return get("rdays", []); }
-  function readDay(d){ d = d || today(); const r = rdays(); if (!r.includes(d)) { r.push(d); r.sort(); set("rdays", r); } }
-  function readStreak(d){ const r = new Set(rdays()); let n = 0; d = d || today(); while (r.has(d)) { n++; d = addDays(d, -1); } return n; }
+  function readDay(d){
+    const live = !d; d = d || today(); const r = rdays(); if (r.includes(d)) return;
+    // 今天第一次讀，昨天沒讀、前天有讀 → 自動用一張連讀保護卡補昨天
+    if (live) { const y = addDays(d, -1), pv = get("rprot", []); if (!r.includes(y) && !pv.includes(y) && (r.includes(addDays(y, -1)) || pv.includes(addDays(y, -1))) && useItem("guard")) { pv.push(y); set("rprot", pv); setTimeout(() => toast("🔥 用了一張連讀保護卡，連讀天數保住了！"), 3000); } }
+    r.push(d); r.sort(); set("rdays", r);
+  }
+  function readStreak(d){ const r = new Set(rdays().concat(get("rprot", []))); let n = 0; d = d || today(); while (r.has(d)) { n++; d = addDays(d, -1); } return n; }
   function book(){ return get("book", null) || []; }
   // 加一行；同時檢查有沒有跨過里程碑、今天是不是新的連讀紀錄
   function bookAdd(row, list, quiet){
@@ -114,15 +133,16 @@
     const f = fd(); if (!f) return null;
     const end = addDays(f.start, FD.days), r = rdays().filter(d => d >= f.start && d < end).length;
     const left = Math.max(0, Math.round((new Date(end + "T00:00:00Z") - new Date(today() + "T00:00:00Z")) / 864e5));
-    const interest = Math.min(FD.cap, Math.round(f.amt * FD.rate));
-    return { amt: f.amt, start: f.start, end, read: Math.min(r, FD.need), need: FD.need, left, interest, ok: r >= FD.need, due: today() >= end };
+    const interest = f.boost ? Math.min(150, Math.round(f.amt * 0.15)) : Math.min(FD.cap, Math.round(f.amt * FD.rate));
+    return { boost: !!f.boost, amt: f.amt, start: f.start, end, read: Math.min(r, FD.need), need: FD.need, left, interest, ok: r >= FD.need, due: today() >= end };
   }
   function fdDeposit(n){
     n = Math.floor(+n || 0);
     if (fd()) return "已經有一筆定存了，到期後才能再存";
     if (n < FD.min) return `最少要存 ${FD.min} 枚`;
     if (!spend(n)) return "酥酥幣不夠喔";
-    set("fd", { amt: n, start: today() });
+    const boost = useItem("boost");
+    set("fd", boost ? { amt: n, start: today(), boost: 1 } : { amt: n, start: today() });
     bookAdd({ t: "fd", s: `存入定存 ${n.toLocaleString()} 枚（7 天）` });
     return "";
   }
@@ -402,5 +422,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
-    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, book, fdInfo, fdDeposit, fdSettle, FD, readStreak };
+    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem };
 })();

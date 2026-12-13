@@ -69,6 +69,7 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
 .exbtn{display:block;width:100%;margin-top:10px;border:2px solid #c99a3e;background:#e7c27d;color:#fff;border-radius:99px;padding:8px;font:inherit;font-size:17px;box-shadow:0 3px 0 #c99a3e;cursor:pointer}
 .exbtn:disabled{background:var(--paper-2);border-color:var(--line);color:var(--muted);box-shadow:none;cursor:default}
 .exmsg{min-height:1.3em;font-size:14px;color:var(--pink-dark);margin:6px 0 0;text-align:center}
+.itm{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1.5px dashed var(--line)}.itm:last-child{border-bottom:none}.itm .e{font-size:26px;text-align:center}.itm small{display:block;color:var(--muted);font-size:13px;line-height:1.4}.itm b{font-weight:400;font-size:20px;color:#b8862a}
 .exlog{font-size:13px;color:var(--muted);margin:8px 0 0;padding:0;list-style:none}
 .bk{position:relative;background:#fbf7ee;border:1.5px solid #e6dcc8;border-radius:10px;padding:14px 14px 10px;margin-top:4px;box-shadow:0 3px 10px rgba(90,64,51,.1);background-image:repeating-linear-gradient(0deg,transparent 0 37px,rgba(0,0,0,0) 37px);font-family:var(--hand)}
 .bk::before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:10px;background:radial-gradient(circle,#efe6d6 3px,transparent 3.5px) 0 0/22px 10px repeat-x}
@@ -129,6 +130,11 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
   </div>
 
   <div class="sec">
+    <h2>🎒 我的道具 <small>在商店街的「酥酥道具屋」買</small></h2>
+    <div id="items"></div>
+  </div>
+
+  <div class="sec">
     <h2>🍯 酥酥幣換章 <small>500 🪙 ＝ 1 個章</small></h2>
     <p style="margin:0;font-size:15px">換好之後，上課時酥酥老師會幫你蓋在<b style="font-weight:400;color:var(--pink-dark)">紙本集點卡</b>上，就能拿去獎勵小舖換禮物！每週最多換 10 個章。</p>
     <div class="ex">
@@ -168,9 +174,10 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
       <tr><td>　 賣掉重複的扭蛋</td><td>+5～100</td></tr>
       <tr><td>🍰 拿到一張點心卡</td><td>+100</td></tr>
       <tr><td>🏦 定存 7 天、讀報 5 天</td><td>利息 10%</td></tr>
+      <tr><td>🧁 甜點店營業賺到的（每天最多）</td><td>+150</td></tr>
     </table>
     <p class="note" style="text-align:left;margin-top:8px">同一份讀報、同一堂動畫課只有第一次會給酥酥幣喔！</p>
-    <div class="go-row"><a href="../relax/">🎰 去轉扭蛋</a><a href="../relax/">🛍️ 去商店街</a></div>
+    <div class="go-row"><a href="../relax/">🎰 去轉扭蛋</a><a href="../relax/">🧁 去開甜點店</a><a href="../relax/">🛍️ 去商店街</a></div>
   </div>
 
   <p class="note" id="saveNote">紀錄存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料會重新開始。</p>
@@ -262,9 +269,14 @@ function renderBook(){
     <tr><th>行</th><th>日期</th><th>摘要</th><th class="r">存入</th><th class="r">結存</th></tr>${body}</table>`
     : `<div class="bk-empty">還沒有存款喔！<br><a href="../daily-reading/">去讀第一份報 📰</a>，就會存進第一筆</div>`}
     ${pages > 1 ? `<div class="bk-nav"><button type="button" onclick="bkGo(-1)" ${bkPage <= 1 ? "disabled" : ""}>← 前一頁</button><span>第 ${bkPage} / ${pages} 頁</span><button type="button" onclick="bkGo(1)" ${bkPage >= pages ? "disabled" : ""}>後一頁 →</button></div>` : ""}`;
-  renderFd();
+  renderFd(); renderItems();
 }
 function bkGo(d){ bkPage += d; renderBook(); }
+function renderItems(){
+  const I = SUSU.ITEMS, it = SUSU.items();
+  $("items").innerHTML = Object.keys(I).map(k => `<div class="itm"><span class="e">${I[k].em}</span><div>${I[k].nm}<small>${I[k].tip}</small></div><b>× ${it[k] || 0}</b></div>`).join("") +
+    `<div class="go-row"><a href="../relax/">🛍️ 去道具屋買</a></div>`;
+}
 
 // ---------- 定存 ----------
 let fdAmt = 100, fdSure = false;
@@ -272,7 +284,7 @@ function renderFd(){
   const F = SUSU.FD, i = SUSU.fdInfo(), c = SUSU.coins();
   if (i) {
     const pct = Math.round(i.read / i.need * 100);
-    $("fd").innerHTML = `<h3>🏦 我的定存：${i.amt.toLocaleString()} 枚</h3>
+    $("fd").innerHTML = `<h3>🏦 我的定存：${i.amt.toLocaleString()} 枚${i.boost ? '<small style="font-size:13px;color:#b8862a">　🏦 加息券 15%</small>' : ''}</h3>
       <p>已讀 <b style="font-weight:400;color:var(--ink)">${i.read} / ${i.need}</b> 天，還剩 <b style="font-weight:400;color:var(--ink)">${i.left}</b> 天到期（${i.end.slice(5).replace("-", "/")}）</p>
       <div class="fdbar"><i style="width:${pct}%"></i></div>
       <p>${i.ok ? `🎉 已經讀滿 ${i.need} 天了！到期會拿到利息 <b style="font-weight:400;color:#b8862a">${i.interest}</b> 枚` : `讀滿 ${i.need} 天，到期就能多拿 <b style="font-weight:400;color:#b8862a">${i.interest}</b> 枚利息`}</p>
@@ -281,9 +293,9 @@ function renderFd(){
     return;
   }
   fdAmt = Math.max(F.min, Math.min(fdAmt, Math.floor(c / 100) * 100 || F.min));
-  const intr = Math.min(F.cap, Math.round(fdAmt * F.rate));
+  const intr = SUSU.itemN('boost') ? Math.min(150, Math.round(fdAmt * .15)) : Math.min(F.cap, Math.round(fdAmt * F.rate));
   $("fd").innerHTML = `<h3>🏦 酥酥銀行定存</h3>
-    <p>把酥酥幣存進定存 ${F.days} 天，這 ${F.days} 天裡有 ${F.need} 天讀報，到期就能多拿 10% 利息（最多 ${F.cap} 枚）。想提早領出也可以，本金全部拿回，但沒有利息。</p>
+    <p>把酥酥幣存進定存 ${F.days} 天，這 ${F.days} 天裡有 ${F.need} 天讀報，到期就能多拿 10% 利息（最多 ${F.cap} 枚）。${SUSU.itemN('boost') ? '你有加息券，這次會自動變成 15%！' : ''}想提早領出也可以，本金全部拿回，但沒有利息。</p>
     <div class="ex"><div class="step"><button type="button" onclick="fdSet(-100)" aria-label="少 100">−</button><b id="fdN" style="min-width:64px">${fdAmt}</b><button type="button" onclick="fdSet(100)" aria-label="多 100">＋</button></div>
     <span class="cost">枚，讀滿 ${F.need} 天可拿利息 <b>${intr}</b> 🪙</span></div>
     <button type="button" class="exbtn" id="fdIn" ${c < fdAmt ? "disabled" : ""} style="margin-top:10px">${c < F.min ? `最少要存 ${F.min} 枚，還差 ${F.min - c}` : c < fdAmt ? "酥酥幣不夠" : `存進定存 ${fdAmt} 枚`}</button>
@@ -291,7 +303,7 @@ function renderFd(){
   $("fdIn").onclick = () => { const e = SUSU.fdDeposit(fdAmt); if (e) { $("fdMsg").textContent = e; return; } SUSU.toast("🏦 存好了！這 7 天記得讀報喔"); render(); renderBook(); paintEx(); };
 }
 function fdSet(d){ fdAmt += d; renderFd(); }
-addEventListener("DOMContentLoaded", () => { render(); renderAcct(); paintEx(); loadEx(); renderBook(); });
+addEventListener("DOMContentLoaded", () => { render(); renderAcct(); paintEx(); loadEx(); renderBook(); renderItems(); });
 </script>
 </body>
 </html>

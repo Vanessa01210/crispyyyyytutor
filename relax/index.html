@@ -313,6 +313,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
     <button class="tab" data-g="cut" onclick="show('cut')"><span class="ic">🔪</span>切切樂</button>
     <button class="tab" data-g="wash" onclick="show('wash')"><span class="ic">🧽</span>刷刷洗洗</button>
     <button class="tab" data-g="snake" onclick="show('snake')"><span class="ic">🐍</span>貪食蛇</button>
+    <button class="tab" data-g="bakery" onclick="show('bakery')"><span class="ic">🧁</span>甜點店</button>
     <button class="tab" data-g="shop" onclick="show('shop')"><span class="ic">🛍️</span>血拚</button>
     <button class="tab" data-g="gacha" onclick="show('gacha')"><span class="ic">🎰</span>扭蛋機</button>
   </div>
@@ -430,6 +431,9 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
       <div class="dex"><h4>扭蛋圖鑑 <button class="sell-btn" onclick="sellDupes()">💰 賣掉所有重複的</button></h4><p style="margin:-2px 0 6px;font-size:13px;color:var(--muted)">重複的扭蛋可以賣掉換酥酥幣：普通 5・稀有 15・超稀有 40・隱藏版 100（點格子賣一個）</p><div class="dex-grid" id="dex"></div></div>
       <div class="prize" id="prize" onclick="closePrize(event)"><div class="prize-card" id="prizeCard"></div></div>
     </section>
+
+    <!-- 甜點店 -->
+    <section class="game" id="g-bakery"><div id="bkBox"></div></section>
 
     <!-- 9 血拚：逛街商店街 -->
     <section class="game" id="g-shop">
@@ -606,7 +610,8 @@ const INFO = {
   cut:    ["切切樂", "唰～往下劃一刀，把食物切成一片一片"],
   wash:   ["刷刷洗洗", "用海綿把玩泥巴的小動物刷乾淨"],
   snake:  ["貪食蛇", "吃水果長長大，不要撞到牆和自己"],
-  shop:   ["酥酥商店街", "用玩遊戲賺來的酥酥幣逛街買東西"],
+  bakery: ["酥酥甜點店", "進貨、訂價、開店賺酥酥幣，最後自己當老闆算帳"],
+  shop:   ["酥酥商店街", "買的東西會擺進甜點店當裝潢；道具屋的道具買了真的能用"],
   gacha:  ["酥酥扭蛋機", "轉一顆扭蛋，收集 24 種角色，還有隱藏版喔"]
 };
 let cur = "bubble";
@@ -617,6 +622,7 @@ function show(g){
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.g === g));
   document.querySelectorAll(".game").forEach(s => s.classList.toggle("on", s.id === "g-"+g));
   document.getElementById("gTitle").textContent = INFO[g][0]; document.getElementById("gHint").textContent = INFO[g][1];
+  if (g === "bakery" && window.BAKERY) BAKERY.render();
 }
 
 /* ---------- 1 捏泡泡紙 ---------- */
@@ -927,7 +933,9 @@ const SHOPS = [
   { name:"小樹文具書店", bg:"#e6eedc", dk:"#6f8a5c", clerk:"🐢", hi:["慢慢挑，不急喔～","新的手帳本很好寫！","要不要一套漫畫？"],
     items:[["📚","整套漫畫",200],["✏️","可愛鉛筆",5],["🖍️","蠟筆盒",30],["📒","手帳本",45],["🎨","水彩組",60],["📖","故事書",40]] },
   { name:"夢想旅行社", bg:"#dcecf6", dk:"#5c97c2", clerk:"🐧", hi:["想去哪裡放假呢？","海島旅行最紓壓了！","行李準備好了嗎？"],
-    items:[["🏖️","海島旅行",900],["🗻","富士山之旅",800],["🎡","遊樂園門票",150],["🏕️","露營",300],["🚢","郵輪假期",999],["🎢","雲霄飛車",80]] }
+    items:[["🏖️","海島旅行",900],["🗻","富士山之旅",800],["🎡","遊樂園門票",150],["🏕️","露營",300],["🚢","郵輪假期",999],["🎢","雲霄飛車",80]] },
+  { name:"酥酥道具屋", bg:"#e8ecf8", dk:"#3d5080", clerk:"🦉", tool:true, hi:["道具買了會放進護照，真的能用喔！","連讀保護卡最多帶 2 張～","提示卡可以在數學練習用喔"],
+    items:["guard","boost","hint","retry"].map(k => { const t = SUSU.ITEMS[k]; return [t.em, t.nm, t.pr, k]; }) }
 ];
 let cart = [], shopTotal = store.get("shop", 0), curShop = 0, paying = false;
 const $ = id => document.getElementById(id);
@@ -949,8 +957,11 @@ function enterShop(i){
 }
 function toStreet(){ view("vStreet"); }
 function buy(i, k, btn){
-  const [em, nm, pr] = SHOPS[i].items[k];
+  const [em, nm, pr, key] = SHOPS[i].items[k], tool = SHOPS[i].tool;
+  if (tool && SUSU.itemN(key) >= (SUSU.ITEMS[key].max || 99)) { sfx.bonk(); floatText($("g-shop"), $("g-shop").clientWidth/2, 80, `${nm}最多只能帶 ${SUSU.ITEMS[key].max} 張喔`); return; }
   if (!spend(pr)) { sfx.bonk(); floatText($("g-shop"), $("g-shop").clientWidth/2, 80, "酥酥幣不夠了！去玩其他遊戲賺一點 🪙"); return; } cart.push({ s:i, k, em, nm, pr }); shopTotal++; store.set("shop", shopTotal); $("shopTotal").textContent = shopTotal;
+  if (tool) { SUSU.addItem(key); floatText($("g-shop"), $("g-shop").clientWidth/2, 80, `${em} ${SUSU.ITEMS[key].tip}`); }
+  else { const d = window.BAKERY ? BAKERY.decor() : store.get("decor", {}); d[nm] = d[nm] || { em, pr, q:0 }; d[nm].q++; store.set("decor", d); if (window.BAKERY) BAKERY.render(); }
   sfx.ching(); buzz(10);
   const from = btn.querySelector(".em").getBoundingClientRect();
   let q = btn.querySelector(".qty"); if (!q) { q = document.createElement("span"); q.className = "qty"; btn.prepend(q); }
@@ -1084,5 +1095,6 @@ fillDome(); drawDex(); document.getElementById("gTurns").textContent = gTurns;
 
 
 </script>
+<script src="bakery.js"></script>
 </body>
 </html>
