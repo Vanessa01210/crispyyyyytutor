@@ -57,7 +57,7 @@ mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;pad
 .cols u{text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
 figure{margin:0}
 .photo{border:1px solid var(--rule);aspect-ratio:4/3;background:#3b2a6e}
-.photo svg{width:100%;height:100%;display:block}
+.photo svg,.photo img{width:100%;height:100%;display:block;object-fit:cover}
 figcaption{font-size:14px;color:var(--soft);padding:6px 0 0;line-height:1.5}
 .note{background:var(--note);color:var(--ink);padding:14px 18px 16px;margin:20px 6px 4px;transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.12);font-size:18px;line-height:1.6;position:relative}
 .note::before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(255,255,255,.55);transform:rotate(2deg)}
@@ -156,7 +156,7 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 #print mark{background:linear-gradient(transparent 55%,#ffe066 55%);color:inherit;white-space:nowrap;display:inline-block;line-height:1.3}
 #print u{text-decoration-color:#c8102e;text-decoration-thickness:2px;text-underline-offset:3px}
 #print .ph{border:1px solid #1b1b1b;aspect-ratio:4/3}
-#print .ph svg{width:100%;height:100%;display:block}
+#print .ph svg,#print .ph img{width:100%;height:100%;display:block;object-fit:cover}
 #print .cap{font-size:11.5px;color:#666;line-height:1.5;margin:4px 0 14px}
 #print .sticky{background:#fff3a8;padding:12px 14px;transform:rotate(-1.5deg);font-size:15px;line-height:1.6;box-shadow:0 4px 10px rgba(0,0,0,.12)}
 #print .sticky b{display:block;color:#2456a6;font-weight:400;font-size:17px}
@@ -300,6 +300,147 @@ const FIREBASE_CONFIG=null;
 // 例：什麼 ㄕㄣˊ（「什」不加標記）、時候 ㄏㄡˋ、地方 ㄈㄤ、因為 ㄨㄟˋ、更加的「更」ㄍㄥˋ（不加標記）。
 // 老師指定的例外：「一」「不」標變調（一個 ㄧˊ ˙ㄍㄜ、不是 ㄅㄨˊ ㄕˋ、想一想 一讀輕聲）；姊姊 ㄐㄧㄝˇ ˙ㄐㄧㄝ；場 ㄔㄤˇ；厚實 ㄏㄡˋ ㄕˊ。
 const ARTICLES=[
+{
+ id:"2026-12-13-fire-ex-kaohsiung",no:21,date:"2026-12-13",cat:"藝文・音樂",level:"國小高年級～國中",
+ zh:{level:"國小高年級",edition:"中文・國小版",len:"約 1,000 字・閱讀約 5 分鐘",kicker:"藝文・音樂^1｜高雄",title:"從同班同學到巨蛋舞台：滅火器回家鄉開唱",
+  deck:"台灣搖滾樂^1團「滅火器」12 月 12 日和 13 日，在高雄巨蛋連開兩場演唱會。巨蛋旁邊，就是團員們高中時讀的學校。二十多年前一^2起玩音樂^1的同班同學，這次回到家鄉，唱給上萬名歌迷聽。",
+  caption:"照片：酥酥老師攝於 12 月 12 日的高雄巨蛋。舞台燈光一^1道道打下來，滅火器正在演出，台下擠滿了歌迷。",
+  note:"讀完後想一^3想：滅火器的團員是怎麼認識^3的？他們為^1什麼特別想在高雄巨蛋開唱？你有沒有一^1個^1想和好朋友一^2起完成的夢想？",
+  body:[
+   "12 月 12 日晚上^2，高雄巨蛋裡亮起一^1片燈海。台灣搖滾{樂^1團}「滅火器」回到家鄉高雄，舉辦他們第一次的高雄巨蛋演唱會。今年 7 月底門票一^2開賣，很快就被搶光，樂^1團只好再{加開} 13 日一^2場。第一天晚上^2，場內座無虛席，擠滿了上萬名歌迷。",
+   "這場演唱會對滅火器來說特別有意義。高雄巨蛋的隔壁，就是三民家商。1999 年，主唱楊大正、吉他手鄭宇辰和貝斯手陳敬元進入這所學校，成了同班同學。三個志同道合的少^1年，因為^1都喜歡音樂^1，就開始一^2起練團，後來組成了滅火器。",
+   "楊大正在台上開心地說：「我們終於回到最熟^1悉的家鄉高雄、來到母校旁邊開唱了！」他還和大家分享高中時在學校附近打籃球的回憶。誰想得^1到，當年的學生，有一^2天會站在學校旁邊的巨蛋上表演呢？",
+   "今年 7 月，滅火器才在台北小巨蛋開過演唱會，這次又來到高雄巨蛋，被歌迷稱為「一^2年破雙蛋」。團員說，原本唱完小巨蛋，就覺得^1像在遊戲裡完成了一^1項大任務，沒想到大家的熱情，讓他們能再回到家鄉，還連開兩場。",
+   "演唱會一^2開場，他們唱的是〈長途夜車〉。這首歌唱出了離開家鄉、到外地讀書或工作的人，心裡^1對家的想念。滅火器有很多歌是用{台語}唱的，唱到大家熟^1悉的〈島嶼天光〉時，台下歌迷一^2起舉起手機燈光，異口同聲地大合唱，畫面非常感人。",
+   "演唱會中，楊大正也分享了自己寫〈航向遠方的船〉這首歌的想法。他說：「台灣的{民主}就像一^2艘航向遠方的船。」民主，就是由人民一^2起討論、一^2起投票做決定的方式。一^2艘船要平安到達遠方，需要船上的每個人都出一^1份力；他也希望，這艘航向遠方的船，能把民主的信念傳到更遠的地方。",
+   "除了家鄉，楊大正也把家人放在歌裡。他唱了寫給爸爸^1的〈心內話〉，也唱了^1當^1上爸爸^1以後寫給女兒的〈給女兒〉。在台上，他還特別問起家人有沒有到場，讓人感受到他對家人的重視。",
+   "滅火器一^1路走來，並不^1是一^2直都很順利。楊大正說，樂^1團也曾經遇到低潮，但他們沒有放棄，後來辦了萬人演唱會、得過{金曲獎}，今年又出了新專輯《你也是夢想家》。他在台上答^1應^1歌迷：「我們會努力保持健康繼續唱下去^1，唱到退休唱不^1動！」樂^1團也宣布，明年會回到比較小的 Live House 場地巡迴演出，和歌迷近距離見面。",
+   "從同一^2間教室裡的三個少^1年，到站上巨蛋舞台的樂^1團，滅火器花了二十多年。他們的故事告訴我們：{夢想}不^1會一^1下子^1就實現，但只要有一^2起努力的夥伴，一^1步一^1步向前走，總有一^2天能看見^2自己想去的地方。你的夢想是什麼呢？"],
+  words:[
+   ["樂^1團","ㄩㄝˋ ㄊㄨㄢˊ","一^2群人一^2起演奏樂^1器、表演音樂^1的團體","哥哥^1和同學組了一^1個^1樂^1團。"],
+   ["加開","ㄐㄧㄚ ㄎㄞ","在原本的安排之外，再多開一^2場或一^2班","火車票不^1夠，台鐵加開了好幾班列車。"],
+   ["台語","ㄊㄞˊ ㄩˇ","台灣常用的語言之一，也叫做臺灣台語或閩^1南語","阿嬤常用台語唱歌給我聽。"],
+   ["金曲獎","ㄐㄧㄣ ㄑㄩˇ ㄐㄧㄤˇ","台灣重要的音樂^1獎，頒給表現優秀的歌手、樂^1團和音樂^1作品","這位歌手得過金曲獎。"],
+   ["夢想","ㄇㄥˋ ㄒㄧㄤˇ","心裡^1很希望將來能做到的事","她的夢想是當一^2名獸醫。"],
+   ["民主","ㄇㄧㄣˊ ㄓㄨˇ","由人民一^2起決定國家或團體的事情，例如用投票選出代表","班上用投票選出班長^1，就是民主的做法。"]],
+  idioms:[
+   ["志同道合","彼此的志向和想法相^1同","三個同班同學都喜歡音樂^1，一^2起組了樂^1團","他們志同道合，一^2起成立了環保社團。"],
+   ["座無虛席","座位全都坐滿了，沒有空^1位","第一天晚上^2，巨蛋裡擠滿了上萬名歌迷","這場話劇很受歡迎，劇場裡座無虛席。"],
+   ["異口同聲","大家說出同樣的話；形容意見一^1致","歌迷一^2起舉起手機燈光，跟著大合唱","老師問誰想去郊遊，全班異口同聲地說：「我！」"]],
+  quiz:[
+   {k:"sec",t:"一、閱讀理解"},
+   {k:"mc",t:"滅火器這次的演唱會在哪裡舉行？",o:["台北小巨蛋","高雄巨蛋","台中體育場","台南公園"],a:1},
+   {k:"mc",t:"為^1什麼樂^1團會加開 13 日的演唱會？",o:["因為^1 12 日下雨","因為^1 12 日的門票很快就被搶光","因為^1團員生病了","因為^1巨蛋要整修"],a:1},
+   {k:"mc",t:"楊大正、鄭宇辰和陳敬元是怎麼認識^3的？",o:["在音樂^1比賽中認識^3","他們是兄弟","1999 年在三民家商成為同班同學","在網路上認識^3"],a:2},
+   {k:"mc",t:"為^1什麼這場演唱會對滅火器特別有意義？",o:["因為^1門票最便宜","因為^1巨蛋就在他們高中母校的旁邊，又是在家鄉高雄","因為^1是第一次出國表演","因為^1只有一^2首歌"],a:1},
+   {k:"mc",t:"「一^2年破雙蛋」是什麼意思^2？",o:["一^2年吃了兩顆雞蛋","同一^2年在台北小巨蛋和高雄巨蛋都開了演唱會","打破了兩個紀錄","一^2年出了兩張專輯"],a:1},
+   {k:"mc",t:"〈長途夜車〉這首歌唱出了什麼心情？",o:["離開家鄉的人對家的想念","考試考好的開心","運動比賽的緊張","過年放鞭炮的熱鬧^1"],a:0},
+ {k:"mc",t:"楊大正把台灣的民主比喻成什麼？",o:["一^1列火車","一^2艘航向遠方的船","一^1座高山","一^2顆巨蛋"],a:1},
+      {k:"mc",t:"楊大正在台上答^1應^1歌迷什麼事？",o:["明年就不^1唱了","會努力保持健康，繼續唱下去^1","只在國外表演","每天都開演唱會"],a:1},
+   {k:"sec",t:"二、詞語填空^1"},
+   {k:"sel",t:"爺爺^1喜歡聽用＿＿＿唱的老歌。",o:["台語","加開","夢想"],a:0},
+   {k:"sel",t:"連假^1人很多，客運公司＿＿＿了很多班車。",o:["樂^1團","加開","金曲獎"],a:1},
+   {k:"sel",t:"我的＿＿＿是長大後當一^2名太空人。",o:["夢想","樂^1團","台語"],a:0},
+   {k:"sel",t:"學校的＿＿＿在畢業典禮上表演。",o:["金曲獎","樂^1團","加開"],a:1},
+   {k:"sec",t:"三、成語選填"},
+   {k:"sel",t:"小美和小華都愛畫畫，兩人＿＿＿，常常一^2起去寫生。",o:["志同道合","座無虛席","異口同聲"],a:0},
+   {k:"sel",t:"校慶表演很精采，禮堂裡＿＿＿。",o:["志同道合","座無虛席","異口同聲"],a:1},
+   {k:"sec",t:"四、想一^3想"},
+   {k:"open",t:"滅火器的團員從高中就是好朋友，一^2起努力了二十多年。你有沒有一^1個^1想和朋友或家人一^2起完成的夢想？請寫下來，並想一^3想第一步可以怎麼做。"}]},
+ zhj:{level:"國中",edition:"中文・國中版",len:"約 1,100 字・閱讀約 6 分鐘",kicker:"藝文・音樂^1｜高雄",title:"二十六年的夢想之路：滅火器在母校旁的巨蛋唱給家鄉聽",
+  deck:"成軍 26 年的搖滾樂^1團滅火器，12 月 12、13 日在高雄巨蛋連開兩場演唱會。這座巨蛋就在團員的高中母校旁邊；從同班同學到萬人舞台，他們用二十多年的時間，把一^1個^1少^1年的夢想唱成了真。",
+  caption:"照片：酥酥老師攝於 12 月 12 日的高雄巨蛋。數十道舞台燈光劃^1破煙霧，樂^1團在台上演出，台下歌迷隨著音樂^1揮舞雙手。",
+  note:"閱讀時留意：這場演唱會對樂^1團有哪些特別的意義？作者從哪幾個^1面向介紹滅火器？樂^1團在登上巨蛋之後，為^1什麼還要回到小場地演出？",
+  body:[
+   "「我們終於回到最熟^1悉的家鄉高雄、來到母校旁邊開唱了！」12 月 12 日晚上^2，滅火器主唱楊大正站在高雄巨蛋的舞台上，對著滿場歌迷這麼說。對這個^1樂^1團來說，這不只是一^2場演唱會，更像是一^2場遲到二十多年的回家之旅。",
+   "1999 年，楊大正、鄭宇辰和陳敬元進入高雄的三民家商，成了同班同學。三個志同道合的少^1年因為^1熱愛音樂^1而開始一^2起練團，後來組成了滅火器。巧的是，他們的母校就在今天的高雄巨蛋旁邊。楊大正在台上回憶，高中時常在學校附近打籃球；當年在場邊奔跑的學生，如今站上了隔壁巨蛋的舞台。",
+   "這次演唱會的{熱烈}程度，從售票就看得^1出來。7 月底門票開賣，12 日的場次很快售罄，主辦單位隨即宣布加開 13 日一^2場。再加上今年 7 月在台北小巨蛋的兩場演出，滅火器在同一^2年「北高雙蛋」都登場，被歌迷稱為「一^2年破雙蛋」。樂^1團坦言，原本唱完小巨蛋就覺得^1像是「成就解鎖」，沒想到歌迷的熱情，讓他們能回到故鄉再破一^2顆蛋。",
+   "演唱會以〈長途夜車〉揭開序幕，這首歌描寫離鄉打拚的遊子對家的思念，在家鄉唱來格外動人。滅火器許多作品以{台語}創作，用土地的語言唱出年輕人的心聲；當〈島嶼天光〉的前奏響起，台下歌迷舉起手機燈光，異口同聲地大合唱，整座巨蛋化成一^1片星海。",
+   "演唱會上，楊大正也談到〈航向遠方的船〉的創作想法：「台灣的{民主}就像一^2艘航向遠方的船。」他也希望，這艘船能把民主的信念傳到更遠的地方。這是一^1個^1生動的譬喻：船要穿越風浪、抵達遠方，需要每位乘客齊心協力；民主也需要每個人關心公共事務、參與^1討論和投票，才能一^1路前行。音樂^1人透過作品表達對社會的關懷，也讓歌迷在歌聲中思考自己和這塊土地的關係。",
+   "在激昂的搖滾之外，演唱會也有溫柔的時刻。楊大正演唱寫給父親的〈心內話〉，以及成為父親後寫給女兒的〈給女兒〉，把兩代之間說不出口的情感化成歌聲。從兒子到父親，他的人生{歷程}也一^2首一^2首寫進了作品裡。",
+   "樂^1團的路並非一^2帆風順。楊大正在台上細數^1：曾經在{低潮}中決定成立自己的公司，之後舉辦十五週年演唱會、萬人演唱會，自己辦起音樂^1祭，遠赴美國錄製專輯，也拿下金曲獎肯定。12 月 12 日，他們發行了第七張專輯《你也是夢想家》。面對歌迷的熱情，他許下承諾：「我們會努力保持健康繼續唱下去^1，唱到退休唱不^1動！」",
+   "值得^1注意的是，站上巨蛋之後，滅火器宣布明年 5 月起將在高雄、台中、台北的 Live House 巡迴演出。Live House 是容量較小、專門讓樂^1團現場表演的場地，也是許多獨立樂^1團起步的地方。從萬人場館回到近距離的小舞台，可以看出他們始終如一^1地重視與歌迷面對面的感動。",
+   "一^1個^1樂^1團能走過二十六年，靠的不只是才華，還有夥伴之間的信任、面對挫折的{韌性}，以及不^1忘來時路的初心。滅火器把新專輯取名為《你也是夢想家》，或許也是想告訴台下的每一^1個人：夢想不分大小，只要願意一^1步一^1步前進，每個人都可以是自己故事裡的夢想家。"],
+  words:[
+   ["熱烈","ㄖㄜˋ ㄌㄧㄝˋ","情緒高昂、氣氛熱鬧^1","比賽結束後，全場響起熱烈的掌聲。"],
+   ["歷程","ㄌㄧˋ ㄔㄥˊ","經歷的過程","這本書記錄了她學習游泳的歷程。"],
+   ["低潮","ㄉㄧ ㄔㄠˊ","比喻事情或心情處在不^1順利、低落的時候","他在低潮時，靠著家人的鼓勵重^1新站起來。"],
+   ["韌性","ㄖㄣˋ ㄒㄧㄥˋ","遇到困難^3或挫折時，堅持下去^1、不輕易放棄的特質","面對失敗的韌性，比一^2時的成功更重要。"],
+   ["台語","ㄊㄞˊ ㄩˇ","台灣常用的語言之一，也稱臺灣台語、閩^1南語","許多台語歌曲記錄了台灣人的生活。"],
+   ["民主","ㄇㄧㄣˊ ㄓㄨˇ","由人民作主，透過討論、選舉等方式共同決定公共事務的制度","民主社會尊重每個人表達意見的權利。"]],
+  idioms:[
+   ["志同道合","彼此的志向、理想相^1同","三位同班同學因熱愛音樂^1而一^2起組團","他們志同道合，畢業後一^2起創業。"],
+   ["異口同聲","大家說出相^1同的話，形容意見一^1致","歌迷一^2起高舉手機燈光大合唱","對於這個^1提案，大家異口同聲地表示贊成。"],
+   ["一^2帆風順","比喻事情進行得^1非常順利","樂^1團的路曾遇到低潮，並不總是順利","人生難免有挫折，不可能永遠一^2帆風順。"],
+   ["始終如一","從開始到最後都一^1樣，沒有改變","站上巨蛋之後，仍然回到小舞台和歌迷面對面","他對朋友始終如一，大家都很信任他。"]],
+  quiz:[
+   {k:"sec",t:"一、閱讀理解"},
+   {k:"mc",t:"第一段說這場演唱會「更像是一^2場遲到二十多年的回家之旅」，主要是因為^1什麼？",o:["團員已經二十多年沒回過高雄","巨蛋就在他們高中母校旁，他們從學生時代就在這裡一^2起玩音樂^1","演唱會延期了二十多年","演唱會只在晚上^2舉行"],a:1},
+   {k:"mc",t:"根據第三段，下列敘述何者正確？",o:["13 日的場次是一^2開始就安排好的","12 日場次很快售罄，所以加開 13 日一^2場","滅火器今年只辦了一^2場演唱會","台北小巨蛋的演出是在 12 月"],a:1},
+   {k:"mc",t:"「北高雙蛋」指的是哪兩個場地？",o:["台北小巨蛋和高雄巨蛋","台北車站和高雄車站","北部和南部的學校","台北和高雄的體育館各一^2顆蛋"],a:0},
+   {k:"mc",t:"第四段提到滅火器許多作品以台語創作，作者想強調^1什麼？",o:["台語歌比較好唱","他們用土地的語言唱出年輕人的心聲","台語歌只有老人聽","樂^1團不^1會說華語"],a:1},
+ {k:"mc",t:"楊大正說「台灣的民主就像一^2艘航向遠方的船」，這句話使用了哪一^2種修辭？",o:["譬喻","誇飾","排比^1","設問"],a:0},
+      {k:"mc",t:"第六段介紹〈心內話〉和〈給女兒〉，主要想呈現楊大正的哪一^1面？",o:["對家人、兩代之間的情感","對比賽輸贏的在意","對金錢的看法","對旅行的喜愛"],a:0},
+   {k:"mc",t:"根據第八段，Live House 是什麼樣的場地？",o:["可以容納十萬人的體育場","容量較小、專門讓樂^1團現場表演的場地","錄音室","學校的禮堂"],a:1},
+   {k:"mc",t:"作者在最後一^1段認為，樂^1團能走過二十六年，靠的是什麼？",o:["只靠運氣","才華、夥伴之間的信任、面對挫折的韌性和初心","很多人幫他們買票","只靠一^2首成名曲"],a:1},
+   {k:"sec",t:"二、詞語選填"},
+   {k:"sel",t:"經過多次失敗仍不^1放棄，展現了他的＿＿＿。",o:["韌性","歷程","熱烈"],a:0},
+   {k:"sel",t:"考試失利讓他陷入＿＿＿，好幾天都^1悶^1悶^1不^1樂。",o:["低潮","台語","熱烈"],a:0},
+   {k:"sel",t:"這部紀錄片拍下了運動員從受傷到復出的＿＿＿。",o:["低潮","歷程","韌性"],a:1},
+   {k:"sec",t:"三、成語選填"},
+   {k:"sel",t:"創業過程很少＿＿＿，遇到困難^3是正常的。",o:["志同道合","異口同聲","一^2帆風順","始終如一"],a:2},
+   {k:"sel",t:"這家小店二十年來＿＿＿地用心做麵，深受街坊^2喜愛。",o:["志同道合","異口同聲","一^2帆風順","始終如一"],a:3},
+   {k:"sec",t:"四、想一^3想"},
+   {k:"open",t:"滅火器把新專輯取名為《你也是夢想家》。你認為「夢想家」需要具備哪些特質？請結合文章內容和你自己的經驗，寫一^1段 100 字左右的短文。"}]},
+ en:{level:"國小高年級～國中",edition:"English Edition",len:"About 230 words・CEFR A2",kicker:"Arts・Music",title:"Fire EX. Comes Home to Kaohsiung",
+  deck:"Three high school classmates started a band more than 25 years ago. This weekend, they played two big concerts next to their old school.",
+  caption:"Photo: Teacher Susu took this photo at the Kaohsiung Arena on December 12. Fire EX. is playing under bright stage lights.",
+  note:"螢光筆畫的是生詞，畫底線的是現在完成式 have／has + 過去分詞（表示「從過去一直到現在」）。注意 for 和 since 後面接的東西有什麼不同！",
+  body:[
+   "Fire EX. is a rock {band} from Kaohsiung, Taiwan. On December 12 and 13, the band played two concerts at the Kaohsiung Arena. About ten thousand fans came on the first night.",
+   "The {arena} is right next to the band's old high school. In 1999, the singer, Yang Da-zheng, and two other members were {classmate}s there. They loved music, so they started playing together. They {have been} friends since 1999, and they {have played} music together for more than 25 years.",
+   "\"We are finally back in our {hometown},\" Yang said on the stage. The tickets for the first concert sold out very fast, so the band added a second show.",
+   "Many of their songs are in Taiwanese. When they sang \"Island's Sunrise,\" the fans held up their phone lights and sang together.",
+   "Before one song, Yang said, \"Taiwan's democracy is like a ship sailing far away.\" He hopes the ship can carry the idea of democracy far away. Democracy means people decide things together.",
+   "Yang also sang a song for his father and a song for his daughter. He {has written} many songs about his family and his hometown.",
+   "Life was not always easy for the band, but they never gave up. They {have won} a Golden Melody Award, and they {have just made} a new album, You Are a Dreamer, Too. \"We will keep singing until we are too old to sing!\" Yang said.",
+   "What is your {dream}? Find good friends, work hard, and don't give up!"],
+  words:[
+   ["band","n.","樂團","My brother plays the drums in a band."],
+   ["arena","n.","（大型）室內體育館；巨蛋","The concert is at the arena tonight."],
+   ["classmate","n.","同班同學","Amy is my classmate and my best friend."],
+   ["hometown","n.","家鄉","My hometown is Tainan."],
+   ["dream","n.","夢想","Her dream is to be a doctor."]],
+  grammar:{name:"現在完成式 have／has + 過去分詞 Present Perfect",
+   intro:"想說「從過去到現在一直都是這樣」或「到現在為止做過的事」，就用現在完成式：have／has + 過去分詞。常和 for（多久）、since（從什麼時候開始）一起用。",
+   task:"用現在完成式介紹你自己。例：I have lived in Kaohsiung for ten years. I have known my best friend since first grade.",
+   cols:[
+    [{h:"1. 句型",p:"I／You／We／They + <b>have</b> + 過去分詞<br>He／She／It + <b>has</b> + 過去分詞<br>They <b>have been</b> friends since 1999.<br>（他們從 1999 年起<b>就一直是</b>朋友）"},
+     {h:"2. for 和 since",head:["for + 一段時間","since + 開始的時間點"],bold:1,rows:[["for 25 years","since 1999"],["for three months","since last summer"],["for a long time","since I was six"]]}],
+    [{h:"3. 例句",p:"I <b>have lived</b> here <b>for</b> five years.<br>She <b>has played</b> the piano <b>since</b> 2020.<br>They <b>have won</b> a Golden Melody Award.（到現在為止得過）"},
+     {h:"4. 常見的過去分詞",head:["原形","過去分詞"],bold:1,rows:[["be","been"],["play","played"],["write","written"],["win","won"],["make","made"]]}]]},
+  quiz:[
+   {k:"sec",t:"A. Reading — True or False"},
+   {k:"mc",t:"Fire EX. is a rock band from Taipei.",o:["True","False"],a:1,why:"The band is from Kaohsiung."},
+   {k:"mc",t:"The band played two concerts at the Kaohsiung Arena.",o:["True","False"],a:0},
+   {k:"mc",t:"The arena is next to the band's old high school.",o:["True","False"],a:0},
+   {k:"mc",t:"The band members met in college.",o:["True","False"],a:1,why:"They were high school classmates in 1999."},
+   {k:"mc",t:"The tickets for the first concert sold out very fast.",o:["True","False"],a:0},
+   {k:"mc",t:"Yang sang a song for his daughter.",o:["True","False"],a:0},
+   {k:"mc",t:"Life was always easy for the band.",o:["True","False"],a:1,why:"Life was not always easy, but they never gave up."},
+   {k:"sec",t:"B. Vocabulary — Choose the word"},
+   {k:"sel",t:"Tim and I are in the same class. He is my ___.",o:["classmate","arena","dream"],a:0},
+   {k:"sel",t:"I was born in Taitung. Taitung is my ___.",o:["band","hometown","arena"],a:1},
+   {k:"sel",t:"My ___ is to visit Japan one day.",o:["dream","band","classmate"],a:0},
+   {k:"sec",t:"C. Grammar — Present Perfect"},
+   {k:"sel",t:"We ___ friends since 2022.",o:["have been","has been","are"],a:0},
+   {k:"sel",t:"She ___ in Taichung for six years.",o:["have lived","has lived","living"],a:1},
+   {k:"sel",t:"I have studied English ___ three years.",o:["since","for","at"],a:1},
+   {k:"txt",t:"They have played music together ___ 1999. （填 for 或 since）",a:"since"},
+   {k:"sec",t:"D. Write"},
+   {k:"open",t:"Write about a friend or a hobby. Use the present perfect with for or since. Example: I have played basketball for two years. I have known Kevin since first grade."}]},
+ sources:[["500輯（聯合新聞網）：滅火器將回故鄉高雄開唱「ON FIRE DAY 2026 滅火器高雄巨蛋演唱會」 售票秒殺緊急加開 12/13 場次（2026-08-03）","https://500times.udn.com/wtimes/amp/story/12672/9667411"],["四季線上（民視新聞）：滅火器「一年破雙蛋」！現場粉絲嗨翻（2026-12-12）","https://www.4gtv.tv/article/2026121209000015"],["火氣音樂新聞稿：滅火器回家鄉首登高雄巨蛋開唱！驚喜宣布明年Live House巡演（2026-12-13）","https://benlinmarketing.com/2026/12/13/fekh26d1/"]]
+},
 {
  id:"2026-12-11-respect-everyone",no:20,date:"2026-12-11",cat:"國際・人權",level:"國小高年級～國中",
  zh:{level:"國小高年級",edition:"中文・國小版",len:"約 1,100 字・閱讀約 6 分鐘",kicker:"國際・人權｜美國",title:"每個人都值得^1被尊重：從紐約一^1位廚師的故事談歧視",
@@ -2974,6 +3115,7 @@ const ARTICLES=[
 
 /* 每期的手繪插圖（依文章 id） */
 const ART={
+"2026-12-13-fire-ex-kaohsiung":`<img src="photos/2026-12-13-fire-ex.jpg" alt="高雄巨蛋舞台上，滅火器在燈光下演出" loading="lazy">`,
 "2026-12-11-respect-everyone":`<svg viewBox="0 0 400 300">
 <defs><radialGradient id="reGlow" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff6e0"/><stop offset="1" stop-color="#f3dcc4"/></radialGradient>
 <radialGradient id="reFlame" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#fff4b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
