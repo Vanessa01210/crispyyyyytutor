@@ -14,7 +14,7 @@
    PICTURE: the story's photo slot drawn by hand (purple-lit harbour, light rail, a phone filming)
    COLOUR and TYPE: newsprint ground, black ink, one red spot colour, blue-ink teacher notes; Noto Serif TC for print, Iansui (秋茄體 when installed) for the teacher's hand
    LAYOUT: masthead > lead story with photo and columns > word column > idioms or grammar > worksheet > my scores > back issues */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  --paper:light-dark(#f4f2ec,#17181b);--sheet:light-dark(#fbfaf6,#1f2024);--ink:light-dark(#1b1b1b,#ecebe6);
  --soft:light-dark(#5b5b5b,#a8a7a1);--rule:light-dark(#1b1b1b,#ecebe6);--hair:light-dark(#cfcbc0,#3a3b40);
  --red:light-dark(#c8102e,#ff6075);--pen:light-dark(#2456a6,#8fb2ff);--note:light-dark(#fff3a8,#3d3820);
@@ -203,7 +203,7 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 .homelink{display:inline-flex;align-items:center;gap:4px;margin:10px 0 2px;padding:5px 14px;border:2px solid #e9a29a;border-radius:99px;background:#fff6f4;color:#b65f55;font-size:15px;text-decoration:none;font-weight:600}
 .homelink:hover{background:#e9a29a;color:#fff}
 @media print{.homelink{display:none!important}}
-#qLock{margin:0 0 12px;padding:12px 14px;border:2px dashed var(--red,#c0392b);border-radius:12px;background:#fff8f0;text-align:center;font-size:15px}
+#qLock{margin:0 0 12px;padding:12px 14px;border:2px dashed var(--red,#c0392b);border-radius:12px;background:#fff8f0;color:#5a4033;text-align:center;font-size:15px}
 #qLock .bar{height:8px;border-radius:99px;background:#eee;overflow:hidden;margin-top:8px}#qLock .bar i{display:block;height:100%;background:#e08a6d;width:0;transition:width .5s}
 #quiz.locked{opacity:.35;pointer-events:none;filter:grayscale(.4);user-select:none}
 @media print{#qLock{display:none}#quiz.locked{opacity:1;filter:none}}
