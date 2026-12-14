@@ -203,6 +203,10 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 .homelink{display:inline-flex;align-items:center;gap:4px;margin:10px 0 2px;padding:5px 14px;border:2px solid #e9a29a;border-radius:99px;background:#fff6f4;color:#b65f55;font-size:15px;text-decoration:none;font-weight:600}
 .homelink:hover{background:#e9a29a;color:#fff}
 @media print{.homelink{display:none!important}}
+#qLock{margin:0 0 12px;padding:12px 14px;border:2px dashed var(--red,#c0392b);border-radius:12px;background:#fff8f0;text-align:center;font-size:15px}
+#qLock .bar{height:8px;border-radius:99px;background:#eee;overflow:hidden;margin-top:8px}#qLock .bar i{display:block;height:100%;background:#e08a6d;width:0;transition:width .5s}
+#quiz.locked{opacity:.35;pointer-events:none;filter:grayscale(.4);user-select:none}
+@media print{#qLock{display:none}#quiz.locked{opacity:1;filter:none}}
 </style>
 </head>
 <body>
@@ -4143,7 +4147,7 @@ function render(){
  }).join("")+`<div class="actions"><button class="btn" type="submit">對答案</button><button class="btn ghost" type="button" id="reset">重新作答</button><span class="score" id="score" aria-live="polite"></span></div>`;
  $("pastList").innerHTML=ARTICLES.map(a=>`<a href="${a===LATEST?"./":"?a="+encodeURIComponent(a.id)}#story"${a===A?' aria-current="page"':""}><small>第 ${a.no} 期・${a.date.replace(/-/g,"/")}・${a.cat}${a===A?"・<span style=\"color:var(--red)\">正在讀</span>":""}</small><b>${esc(strip(a.zh.title))}</b><small>${esc(a.en.title)}</small></a>`).join("");
  $("src").innerHTML="本期文章依下列報導改寫，未照搬原文："+A.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join("、");
- renderUser();buildPrint();
+ renderUser();buildPrint();gateInit();
 }
 
 function renderUser(){
@@ -4277,8 +4281,31 @@ document.addEventListener("click",e=>{
  if(b){const q=b.dataset.q;picks[q]=+b.dataset.o;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("box"+q).classList.remove("ok","no");return}
  if(e.target.id==="reset"){for(const k in picks)delete picks[k];render();$("practice").scrollIntoView({behavior:"smooth"})}
 });
+
+/* ---------- 讀完才能作答：停留夠久＋滑到文章最底，題目才會打開（已經領過幣的文章不鎖） ---------- */
+const Gate=window.Gate={id:null,sec:0,need:30,bottom:false,timer:null};
+function gateNeed(){const t=($("body").innerText||"").replace(/\s+/g,"");const en=lang==="en";return Math.min(180,Math.max(30,Math.round(en?t.length/15:t.length/5)))}
+function gateDone(){try{return window.SUSU&&SUSU.get("stats",{reads:[]}).reads.includes(A.id)}catch(e){return false}}
+function gatePaint(){
+ let el=$("qLock");const q=$("quiz");
+ const open=gateDone()||(Gate.sec>=Gate.need&&Gate.bottom);
+ if(open){q.classList.remove("locked");if(el)el.remove();clearInterval(Gate.timer);Gate.timer=null;return}
+ if(!el){el=document.createElement("div");el.id="qLock";q.parentNode.insertBefore(el,q)}
+ q.classList.add("locked");
+ const left=Math.max(0,Gate.need-Gate.sec);
+ el.innerHTML=`🔒 先把文章讀完，才能開始作答<br><small>${left?`還要慢慢讀 ${left} 秒`:"✓ 時間到了"}　${Gate.bottom?"✓ 已經讀到最後":"・還沒讀到文章最後"}</small><div class="bar"><i style="width:${Math.min(100,Math.round((Math.min(Gate.sec,Gate.need)/Gate.need)*(Gate.bottom?100:90)))}%"></i></div>`;
+}
+function gateInit(){
+ if(Gate.id!==A.id){Gate.id=A.id;Gate.sec=0;Gate.bottom=false}
+ Gate.need=gateNeed();
+ if(!Gate.timer&&!gateDone())Gate.timer=setInterval(()=>{if(document.visibilityState==="visible"){Gate.sec++;gatePaint()}},1000);
+ if(!Gate.io&&"IntersectionObserver"in window){Gate.io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){Gate.bottom=true;gatePaint()}})});}
+ if(Gate.io){Gate.io.disconnect();let end=$("bodyEnd");if(!end){end=document.createElement("span");end.id="bodyEnd";end.style.cssText="display:block;height:1px";$("body").appendChild(end)}Gate.io.observe(end)}else Gate.bottom=true;
+ gatePaint();
+}
 $("quiz").addEventListener("submit",async e=>{
  e.preventDefault();
+ if($("quiz").classList.contains("locked")){SUSU&&SUSU.toast("先把文章讀完再作答喔 📖");return}
  const qs=view(A[lang]).quiz.filter(q=>q.k!=="sec");let right=0,total=0;
  let answered=0;
  qs.forEach((q,i)=>{
@@ -4323,6 +4350,6 @@ render();
 Store.init().then(render);
 }
 </script>
-<script src="../susu.js?v=1214b"></script>
+<script src="../susu.js?v=1214c"></script>
 </body>
 </html>

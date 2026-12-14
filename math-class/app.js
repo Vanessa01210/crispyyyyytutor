@@ -138,8 +138,8 @@ function accHTML(ref,k,sub,open){const{it,U}=item(ref);return`<div class="acc" d
  <div class="ab"><p class="picked">常見錯法：${esc(it.e)}</p>${guideHTML(ref)}
  <div class="btns">${it.v?'<button class="btn s g" type="button" data-act="viz" aria-expanded="false">看圖解</button>':''}<button class="btn s w" type="button" data-act="prac" aria-expanded="false">練 5 題</button></div>
  <div class="panel vbox hide"></div><div class="panel pbox hide"></div></div></div>`}
-function openViz(c){const b=c.querySelector('[data-act=viz]');if(!b)return;const box=c.querySelector('.vbox'),{it}=item(c.dataset.ref);
- window.HUB.track('viz',c.dataset.ref);if(!box.dataset.on){box.dataset.on=1;try{window.VZ[it.v](box,it.a||{})}catch(e){box.innerHTML='<p class="vwarn">圖解載入失敗</p>'}}box.classList.remove('hide');b.setAttribute('aria-expanded','true');b.textContent='收起圖解'}
+function openViz(c){const b=c.querySelector('[data-act=viz]');if(!b)return;const box=c.querySelector('.vbox'),{it,U}=item(c.dataset.ref);
+ if(!box.dataset.on){box.dataset.on=1;try{window.VZ[it.v](box,it.a||{})}catch(e){box.innerHTML='<p class="vwarn">圖解載入失敗</p>'}vizGate(box,c.dataset.ref,U.g)}box.classList.remove('hide');b.setAttribute('aria-expanded','true');b.textContent='收起圖解'}
 function accClick(e){const h=e.target.closest('[data-acc]');if(h){const a=h.closest('.acc');if(a.hasAttribute('data-open'))a.removeAttribute('data-open');else a.setAttribute('data-open','');return true}
  const a=e.target.closest('[data-act]');if(!a)return false;const c=a.closest('.acc');
  if(a.dataset.act==='viz'){if(a.getAttribute('aria-expanded')==='true'){c.querySelector('.vbox').classList.add('hide');a.setAttribute('aria-expanded','false');a.textContent='看圖解'}else openViz(c);return true}
@@ -178,6 +178,28 @@ function practice(box,keys){let right=0,tries=0,cur,done,cnt=0,peek=false;window
  box.addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest('[data-po]');if(o){box.dataset.pick=o.dataset.po;chk();return}const p=e.target.closest('[data-p]');if(!p)return;if(p.dataset.p==='next'){box.dataset.pick='';nq()}else if(p.dataset.p==='hint'){if(done||!SUSU.useItem('hint'))return;p.remove();box.querySelector('.fb').innerHTML=`<span class="ok">💡 提示：${cur.steps[0]}</span>`}else{if(!done)peek=true;box.querySelector('.psteps').classList.toggle('hide')}});
  nq()}
 
+
+/* 看完動畫課／圖解後的 1 題小問題：答對才給幣，答錯看詳解再換一題 */
+function quiz1(box,keys,onOk,label){let cur;
+ const nq=(msg)=>{cur=GEN[keys[Math.floor(Math.random()*keys.length)]]();box.dataset.pick='';
+  box.innerHTML=`<p class="score">${label||'🎯 小問題：答對就能領 10 枚酥酥幣'}</p>${msg?`<p class="fb"><span class="bad">${msg}</span></p>`:''}<p class="pq">${cur.q}</p><form class="pa" autocomplete="off">${ansInput(cur)}${cur.kind==='mc'?'':'<button class="btn s g" type="submit">檢查答案</button>'}</form><p class="fb q1fb" aria-live="polite"></p><ol class="psteps hide">${cur.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+  box.querySelector('form').onsubmit=e=>{e.preventDefault();chk()}};
+ const chk=()=>{const r=judge(cur,readAns(box,cur));if(r.ok===null){box.querySelector('.q1fb').innerHTML=`<span class="bad">${r.msg}</span>`;return}
+  if(cur.kind==='mc')box.querySelectorAll('.popt').forEach((b,i)=>{b.classList.toggle('r',i===cur.a);b.classList.toggle('w',i===+box.dataset.pick&&!r.ok);b.disabled=true});
+  if(r.ok){box.querySelector('.q1fb').innerHTML=`<span class="ok">${r.msg}</span>`;box.querySelector('form').querySelectorAll('input,button').forEach(x=>x.disabled=true);onOk();return}
+  window.HUB.miss(keys);box.querySelector('.psteps').classList.remove('hide');
+  box.querySelector('.q1fb').innerHTML=`<span class="bad">${r.msg}</span><br><button class="btn s w" type="button" data-q1="again" style="margin-top:6px">看完詳解了，換一題再試</button>`};
+ box.addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest('[data-po]');if(o&&!o.disabled){box.dataset.pick=o.dataset.po;chk();return}if(e.target.closest('[data-q1]'))nq()});
+ nq()}
+
+/* 圖解：動手操作過、停留 20 秒，再答對 1 題才給幣（看過的圖解直接算） */
+function vizGate(box,ref,keys){const H=window.HUB;if(H.seen('viz',ref)){H.track('viz',ref);return}
+ let touched=false,t=0;const q=document.createElement('div');q.className='panel pbox vq';box.after(q);
+ ['pointerdown','input','keydown'].forEach(ev=>box.addEventListener(ev,()=>{touched=true},true));
+ const paint=()=>{if(!q.isConnected){clearInterval(iv);return}if(!box.classList.contains('hide')&&document.visibilityState==='visible')t++;
+  if(touched&&t>=20){clearInterval(iv);quiz1(q,keys,()=>{H.track('viz',ref);q.insertAdjacentHTML('beforeend','<p class="fb"><span class="ok">🎉 圖解完成！+10 🪙</span></p>')});return}
+  q.innerHTML=`<p class="score" style="margin:0">🎯 ${touched?'':'先動手玩一玩上面的圖解，'}${t<20?`再看 ${20-t} 秒，`:''}就會出現小問題，答對領 10 枚酥酥幣</p>`};
+ const iv=setInterval(paint,1000);paint()}
 /* ---------- 派卷：卷號編碼 ---------- */
 const KEYS=['pv3','addsub','mul1','div1','time3','unit3','frac3','dec3','pv4','round','mul2','div2','order4','angle4','improper','fracw','deccmp','decadd','decmulw','area4','time4','prime','gl5','reduce','add','sub','borrow','mul','fracof','decmul','decdivw','area5','vol','pct','order5','sd','fracdiv','decdiv','ratio','speed','circle','scale','solvex','trees','word','order6','n200','as2','cm2','rel2','cap2','step2','tt1','clk2','tt2','cmp2','n1000','wt2','as3b','shape2','tt0','m2','mix2','cal2','div2b','frac2'];
 const AL='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -279,7 +301,7 @@ document.getElementById('home').onclick=()=>go('');
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
 function route(){app.onclick=null;const h=location.hash.slice(1);
  if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);{const m=/^pu-(g[2-6])-(\d+)$/.exec(h);if(m)return H.play(app,m[1],+m[2])}if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
-window.APP={accHTML,accClick,openViz,practice,item};
+window.APP={accHTML,accClick,openViz,practice,item,quiz1};
 window.addEventListener('hashchange',route);route();
 window.__app={encPaper,decPaper,buildQs,judge,b64e,b64d,KEYS};
 }

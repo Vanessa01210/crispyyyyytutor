@@ -302,6 +302,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
     <h1>酥酥紓壓小屋</h1>
     <p class="sub">上課累了、寫作業卡住了，先休息一下再出發 💛</p>
     <button class="sound" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button><a class="wallet-chip" id="wallet" href="../passport/" style="text-decoration:none;color:inherit">🪙 酥酥幣 <b class="coin-num">0</b><small style="color:var(--muted);font-size:12px">・護照</small></a>
+    <p id="gameCap" style="margin:6px 0 0;font-size:13px;color:var(--muted)"></p>
   </div>
 
   <div class="tabs" role="tablist">
@@ -485,7 +486,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
   <p class="tip">點一下畫面後才會有音效・戴耳機更療癒 🎧<br>安卓手機捏泡泡時會輕輕震動</p>
 </div>
 
-<script src="../susu.js?v=1214b"></script>
+<script src="../susu.js?v=1214c"></script>
 <script>
 /* ---------- 共用：音效、計數儲存 ---------- */
 const store = { get(k, d){ try { const v = localStorage.getItem("susu-relax-"+k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
@@ -596,10 +597,18 @@ function floatText(parent, x, y, txt){ const el = document.createElement("span")
 /* ---------- 酥酥幣錢包：和整個網站共用（../susu.js） ---------- */
 let coins = SUSU.coins();
 function coinPaint(){ coins = SUSU.coins(); SUSU.paint(); }
-function earn(n, where){ SUSU.earn(n, "", null, { quiet: true }); coins = SUSU.coins(); sfx.coin(); if (where) floatText(where, where.clientWidth/2, 30, `+${n} 🪙`); bumpWallet(); SUSU.task("relax"); }
+let capTold = 0;
+function earn(n, where){
+  const g = SUSU.gameEarn(n); coins = SUSU.coins(); SUSU.task("relax"); capPaint();
+  if (!g) { if (where && Date.now() - capTold > 4000) { capTold = Date.now(); floatText(where, where.clientWidth/2, 30, "今天的遊戲幣領完囉，明天再來 🌙"); } return 0; }
+  sfx.coin(); if (where) floatText(where, where.clientWidth/2, 30, `+${g} 🪙`); bumpWallet(); return g;
+}
+// 賣扭蛋是把花掉的幣換回來，不算遊戲收入、不受上限
+function refund(n, where){ SUSU.earn(n, "", null, { quiet: true }); coins = SUSU.coins(); sfx.coin(); if (where) floatText(where, where.clientWidth/2, 30, `+${n} 🪙`); bumpWallet(); }
+function capPaint(){ const e = document.getElementById("gameCap"); if (e) { const l = SUSU.gameLeft(); e.textContent = l ? `今天遊戲還能賺 ${l} 幣` : "今天的遊戲幣領完囉，還是可以玩"; } }
 function spend(n){ const ok = SUSU.spend(n); coins = SUSU.coins(); if (ok) bumpWallet(); return ok; }
 function bumpWallet(){ const w = document.getElementById("wallet"); if (!w) return; w.classList.remove("bump"); void w.offsetWidth; w.classList.add("bump"); }
-coinPaint();
+coinPaint(); capPaint();
 /* ---------- 分頁 ---------- */
 const INFO = {
   bubble: ["捏泡泡紙", "一顆一顆捏，也可以用手指一路滑過去"],
@@ -1074,13 +1083,13 @@ function openCap(){
 }
 function sellOne(i){
   if ((gDex[i] || 0) < 2) { document.getElementById("gState").textContent = "只有一個的捨不得賣，留著收藏吧 💛"; return; }
-  gDex[i]--; store.set("gDex", gDex); const v = SELL[PRIZES[i][0]]; earn(v, document.getElementById("gacha")); drawDex();
+  gDex[i]--; store.set("gDex", gDex); const v = SELL[PRIZES[i][0]]; refund(v, document.getElementById("gacha")); drawDex();
   document.getElementById("gState").textContent = `賣掉一個${PRIZES[i][2]}，拿到 ${v} 枚酥酥幣！`;
 }
 function sellDupes(){
   let sum = 0, n = 0; Object.keys(gDex).forEach(i => { const extra = gDex[i] - 1; if (extra > 0) { sum += extra * SELL[PRIZES[i][0]]; n += extra; gDex[i] = 1; } });
   if (!n) { document.getElementById("gState").textContent = "還沒有重複的扭蛋喔～"; return; }
-  store.set("gDex", gDex); earn(sum, document.getElementById("gacha")); drawDex(); sfx.register();
+  store.set("gDex", gDex); refund(sum, document.getElementById("gacha")); drawDex(); sfx.register();
   document.getElementById("gState").textContent = `賣掉 ${n} 顆重複的扭蛋，拿到 ${sum} 枚酥酥幣！`;
 }
 function closePrize(e){ if (e && e.target !== e.currentTarget) return; document.getElementById("prize").classList.remove("on"); }
@@ -1095,6 +1104,6 @@ fillDome(); drawDex(); document.getElementById("gTurns").textContent = gTurns;
 
 
 </script>
-<script src="bakery.js?v=1214b"></script>
+<script src="bakery.js?v=1214c"></script>
 </body>
 </html>

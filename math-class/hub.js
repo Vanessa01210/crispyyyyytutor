@@ -54,6 +54,7 @@ const title=()=>{const g=BADGES.filter(b=>S.cards.includes(b.id));return g.lengt
 
 /* ---------- 給其他頁面呼叫的紀錄 ---------- */
 const COIN={prac:[4,'答對了'],diag:[30,'完成卡關診斷'],fix:[10,'找到一個錯'],viz:[10,'看完一個圖解'],les:[10,'上完一堂動畫課']};
+function seen(t,v){return t==='viz'?(S.viz||[]).includes(v):t==='les'?(S.les||[]).includes(v):false}
 function track(t,v){const g=t==='viz'?String(v).split('-')[0]:t==='les'?((window.LESSONS||[]).find(l=>l.id===v)||{}).g:curG;if(!mine(g))return;
  if(t==='prac'&&curKeys)curKeys.forEach(k=>{S.pr[k]=(S.pr[k]||0)+1;if(S.wk[k])S.wk[k]--});let fresh=true;if(t==='viz'){fresh=!S.viz.includes(v);if(fresh)S.viz.push(v)}else if(t==='les'){S.les=S.les||[];fresh=!S.les.includes(v);if(fresh)S.les.push(v)}else S.cnt[t]=(S.cnt[t]||0)+1;day(dkey());save();
  if(window.SUSU&&COIN[t]&&fresh){SUSU.earn(COIN[t][0],COIN[t][1])}if(window.SUSU&&SUSU.mathStep)SUSU.mathStep({t,v,keys:curKeys,g});else if(window.SUSU)SUSU.task('math');plan();award()}
@@ -184,7 +185,7 @@ function lessons(app,id){const LS=window.LESSONS;if(lesG===null)lesG=S.grade||'a
  <div class="tabs" role="tablist"><button role="tab" type="button" data-lt="anim" aria-selected="${lesTab==='anim'}">動畫課</button><button role="tab" type="button" data-lt="viz" aria-selected="${lesTab==='viz'}">動手玩圖解</button></div>
  <div class="card" style="margin-top:0;border-radius:0 30px 30px 30px">${gchips(lesTab==='viz'&&lesG==='all'?S.grade:lesG,'lg',lesTab==='anim')}${body}</div></div>`;window.scrollTo(0,0);
  app.onclick=e=>{const t=e.target.closest('[data-lt]');if(t){lesTab=t.dataset.lt;lessons(app);return}const g=e.target.closest('[data-lg]');if(g){lesG=g.dataset.lg;if(lesG!=='all'){S.grade=lesG;save()}lessons(app);return}A.accClick(e)}}
-function player(app,L){curG=L.g;let i=0,raf=0;const n=L.steps.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function player(app,L){curG=L.g;let i=0,raf=0,seenMax=-1,lockUntil=0;const n=L.steps.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="lesson">← 回黑板</button><h2 style="margin-top:6px">${L.title}</h2>${L.g==='g2'?`<button class="chip zyb" type="button" id="lzy" aria-pressed="${!!S.zy}">ㄅ 注音</button>`:''}
  <div class="lboard"><svg viewBox="0 0 400 240" id="lsvg" role="img" aria-label="${esc(L.title)}動畫"></svg></div>
  <div class="lpull" id="lpull"><span id="lpl">✋ 拉拉看</span><input type="range" min="0" max="100" value="0" id="lrange" aria-label="拉動畫面"></div>
@@ -192,15 +193,16 @@ function player(app,L){curG=L.g;let i=0,raf=0;const n=L.steps.length,reduce=matc
  <div class="ldots" id="ldots"></div><div class="btns c"><button class="btn s w" type="button" id="lprev">上一步</button><button class="btn s w" type="button" id="lrep">重播</button><button class="btn s" type="button" id="lnext">下一步 →</button></div><div id="lend"></div></div>`;
  const svg=$('#lsvg'),E=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
  const show=()=>{cancelAnimationFrame(raf);const st=L.steps[i];const sy=String(st.say);$('#lsay').textContent=S.zy&&L.g==='g2'?sy.replace(/(.)\^(\d)/g,(m,c,d)=>c+String.fromCodePoint(0xE01E0+ +d)):sy.replace(/\^\d/g,'');$('#lsay').classList.toggle('zy',!!(S.zy&&L.g==='g2'));$('#ldots').innerHTML=L.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
-  $('#lprev').disabled=i===0;$('#lnext').textContent=i===n-1?'看完了 ✓':'下一步 →';
+  $('#lprev').disabled=i===0;if(i>seenMax){seenMax=i;lockUntil=Date.now()+Math.max(2,Math.ceil(sy.replace(/\^\d/g,'').length/6))*1000}gate();
   const rg=$('#lrange'),pl=$('#lpull');pl.classList.toggle('must',!!st.pull);$('#lpl').textContent=st.pull?'👉 '+st.pull:'✋ 拉拉看';$('#lrep').textContent=st.pull?'自動播放':'重播';
   if(st.pull){rg.value=0;svg.innerHTML=st.draw(0);return}
   if(reduce){rg.value=100;svg.innerHTML=st.draw(1);return}anim()};
+ const gate=()=>{const b=$('#lnext');if(!b){clearInterval(giv);return}const left=Math.ceil((lockUntil-Date.now())/1000),lock=i===seenMax&&left>0;b.disabled=lock;b.textContent=(i===n-1?'看完了 ✓':'下一步 →')+(lock?`（${left}）`:'')};const giv=setInterval(gate,400);
  const anim=()=>{cancelAnimationFrame(raf);const st=L.steps[i],rg=$('#lrange'),t0=performance.now();const fr=now=>{const t=Math.min(1,(now-t0)/(st.dur||1400));svg.innerHTML=st.draw(E(t));rg.value=Math.round(t*100);if(t<1)raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr)};
  $('#lrange').oninput=e=>{cancelAnimationFrame(raf);const v=e.target.value/100;svg.innerHTML=L.steps[i].draw(v);if(v>=.98)$('#lpull').classList.remove('must')};
  $('#lprev').onclick=()=>{if(i>0){i--;show()}};$('#lrep').onclick=()=>{$('#lpull').classList.remove('must');anim()};
- {const zb=$('#lzy');if(zb)zb.onclick=()=>{S.zy=!S.zy;save();zb.setAttribute('aria-pressed',S.zy);show()}}$('#lnext').onclick=()=>{if(i<n-1){i++;show();return}track('les',L.id);const idx=window.LESSONS.indexOf(L),nx=window.LESSONS[idx+1];
-  $('#lend').innerHTML=`<div class="plan" style="margin-top:18px"><h3 style="margin:0">看完了！接下來可以</h3><div class="btns">${L.nolink?'':`<button class="btn s g" type="button" data-go="m-${L.ref}">動手玩圖解</button><button class="btn s w" type="button" id="lprac">練 5 題</button>`}${nx?`<button class="btn s" type="button" data-go="lesson-${nx.id}">下一堂：${nx.title.split('：')[0]}</button>`:''}</div><div class="panel pbox hide" id="lpbox"></div></div>`;
+ {const zb=$('#lzy');if(zb)zb.onclick=()=>{S.zy=!S.zy;save();zb.setAttribute('aria-pressed',S.zy);show()}}$('#lnext').onclick=()=>{if($('#lnext').disabled)return;if(i<n-1){i++;show();return}const idx=window.LESSONS.indexOf(L),nx=window.LESSONS[idx+1];let qk=null;try{qk=seen('les',L.id)||L.nolink?null:window.APP.item(L.ref).U.g}catch(e){}if(!qk)track('les',L.id);
+  $('#lend').innerHTML=`<div class="plan" style="margin-top:18px"><h3 style="margin:0">看完了！接下來可以</h3><div class="btns">${L.nolink?'':`<button class="btn s g" type="button" data-go="m-${L.ref}">動手玩圖解</button><button class="btn s w" type="button" id="lprac">練 5 題</button>`}${nx?`<button class="btn s" type="button" data-go="lesson-${nx.id}">下一堂：${nx.title.split('：')[0]}</button>`:''}</div><div class="panel pbox hide" id="lpbox"></div></div>`;if(qk){$('#lend').insertAdjacentHTML('afterbegin','<div class="panel pbox" id="lq1" style="margin-top:18px"></div>');window.APP.quiz1($('#lq1'),qk,()=>{track('les',L.id);$('#lq1').insertAdjacentHTML('beforeend','<p class="fb"><span class="ok">🎉 這堂課完成了！+10 🪙</span></p>')})}
   if($('#lprac'))$('#lprac').onclick=()=>{const b=$('#lpbox');b.classList.remove('hide');if(!b.dataset.on){b.dataset.on=1;window.APP.practice(b,window.APP.item(L.ref).U.g)}};$('#lend').scrollIntoView({behavior:'smooth',block:'nearest'})};
  show();window.scrollTo(0,0);app.onclick=null}
 
@@ -339,6 +341,6 @@ function tower(app){const L=window.LZ.L,DGs=window.DIAG.filter(t=>t.g===playG),C
  function end(){const sc=score(),nb=sc>(S.tower||0);if(nb)S.tower=sc;save();gameEnd(app,nb?'新紀錄！':'點心塔倒了！',`${sc} 分`,`疊了 ${layers.length} 層${cherry?`、${cherry} 顆櫻桃`:''}。最高分 ${S.tower} 分。<br>答對一題疊一層，連續答對 3 題加一顆櫻桃。`,()=>tower(app))}
  hp();draw();ask()}
 
-window.HUB={scene,lessons,reading,play,exam,daily,cards,track,pk,miss,weakRefs,setG:g=>{curG=g},AG,offNote,plan};setTimeout(plan,0);
+window.HUB={scene,lessons,reading,play,exam,daily,cards,track,seen,pk,miss,weakRefs,setG:g=>{curG=g},AG,offNote,plan};setTimeout(plan,0);
 
 }

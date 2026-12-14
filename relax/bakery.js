@@ -9,7 +9,7 @@
     { id:"bt", em:"🧋", nm:"珍珠奶茶", cost:10, ref:20, un:300 },
     { id:"sc", em:"🍰", nm:"草莓蛋糕", cost:15, ref:30, un:600 }
   ];
-  const CAP = 150, ROUNDS = 3, MAXQ = 8;
+  const ROUNDS = 3, MAXQ = 8;
   const GUESTS = ["👧","🧒","👦","👩","👨","👵","🧓","👱‍♀️","🐻","🐰","🐱","🐶"];
   const S = k => SUSU.get(k), W = (k, v) => SUSU.set(k, v);
   const day = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
@@ -39,7 +39,7 @@
     const t = today();
     return `<div class="bk-shop"><div class="bk-sign">🧁 我的甜點店</div>
       <div class="bk-decor">${list.length ? list.slice(0, 24).join("") : "<small>店裡空空的…去商店街買東西來佈置，人氣會變高喔！</small>"}</div>
-      <div class="bk-meta"><span>人氣 <b>+${Math.round(pop() * 100)}%</b></span><span>今天營業 <b>${t.r} / ${ROUNDS}</b> 次</span><span>今天賺 <b>${t.n} / ${CAP}</b></span></div></div>`;
+      <div class="bk-meta"><span>人氣 <b>+${Math.round(pop() * 100)}%</b></span><span>今天營業 <b>${t.r} / ${ROUNDS}</b> 次</span><span>今天遊戲還能賺 <b>${SUSU.gameLeft()}</b></span></div></div>`;
   }
 
   function render(){
@@ -117,13 +117,14 @@
     let tries = 0;
     const done = right => {
       const bonus = right && gain && R > C ? Math.max(1, Math.round((R - C) * 0.1)) : 0;
-      const t = today(), room = Math.max(0, CAP - t.n);
-      let net = R - C + bonus, pay = R + bonus, capped = false;
-      if (net > room) { net = room; pay = C + room; capped = true; }
-      if (pay > 0) earn(pay, el("bkAfter"));
+      const t = today(), back = Math.min(R, C), profit = R + bonus - back;
+      if (back > 0) SUSU.earn(back, "", null, { quiet: true });   // 進貨本金收回，不算遊戲幣
+      const got = profit > 0 ? earn(profit, el("bkAfter")) : (SUSU.task("relax"), 0);
+      const capped = profit > got; let net = R - C + bonus; if (net > 0) net = got;
+      const pay = back + got;
       t.n += Math.max(0, net); SUSU.set("bk-day", t); SUSU.set("bk-life", life() + Math.max(0, net));
       el("bkFb").innerHTML = (right ? `✅ 答對了！${bonus ? `獎金 +${bonus}` : ""}` : `正確算法：${gain ? `${R} − ${C} ＝ ${ans}，賺了 ${ans}` : `${C} − ${R} ＝ ${ans}，虧了 ${ans}`}`) +
-        `<br>收銀機的 ${pay} 幣收進錢包了${capped ? "（今天賺到上限 150 囉）" : ""}${!gain ? "<br><small>下次試試少進一點貨，或把價錢調低一點？</small>" : ""}`;
+        `<br>收銀機的 ${pay} 幣收進錢包了${capped ? "（今天的遊戲幣上限 50 到了，多賺的收不進錢包）" : ""}${!gain ? "<br><small>下次試試少進一點貨，或把價錢調低一點？</small>" : ""}`;
       el("bkIn").disabled = true; el("bkChk").outerHTML = `<button class="btn" id="bkAgain">回到店裡</button>`;
       el("bkAgain").onclick = () => { phase = "plan"; render(); };
     };

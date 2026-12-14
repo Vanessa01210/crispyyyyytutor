@@ -59,9 +59,10 @@
   function stats(){ return get("stats", { reads: [], perfect: [] }); }
   function read(id, right, total, title){
     const s = stats(); let got = 0; readDay();
-    if (!s.reads.includes(id)) { s.reads.push(id); set("stats", s); }
+    const first = !s.reads.includes(id);   // 只有第一次作答算全對加碼，看過答案再重寫不算
+    if (first) { s.reads.push(id); set("stats", s); }
     if (earn(60, "讀完一份報！", "read:" + id, { quiet: true })) got += 60;
-    if (total && right === total) { if (!s.perfect.includes(id)) { s.perfect.push(id); set("stats", s); } if (earn(40, "", "perfect:" + id, { quiet: true })) got += 40; }
+    if (first && total && right === total) { if (!s.perfect.includes(id)) { s.perfect.push(id); set("stats", s); } if (earn(40, "", "perfect:" + id, { quiet: true })) got += 40; }
     task("read");
     if (got) bookAdd({ t: "r", s: title || ("讀報 " + id), n: got });
     if (got) toast(`+${got} 🪙 ${got > 60 ? "讀完又全對，太厲害了！" : "讀完一份報！"}`);
@@ -83,6 +84,11 @@
   function itemN(k){ return items()[k] || 0; }
   function addItem(k, n){ const it = items(); const mx = ITEMS[k].max || 99; if ((it[k] || 0) + (n || 1) > mx) return false; it[k] = (it[k] || 0) + (n || 1); set("items", it); return true; }
   function useItem(k){ const it = items(); if (!it[k]) return false; it[k]--; set("items", it); return true; }
+
+  // ---------- 小遊戲每天賺幣上限：所有小遊戲合計一天最多 50 ----------
+  const GAME_CAP = 50;
+  function gameLeft(){ const t = todayRec(); return Math.max(0, GAME_CAP - (t.gm || 0)); }
+  function gameEarn(n){ const t = todayRec(), g = Math.max(0, Math.min(n, GAME_CAP - (t.gm || 0))); if (g) { t.gm = (t.gm || 0) + g; set("today", t); earn(g, "", null, { quiet: true }); } return g; }
 
   // ---------- 讀報存摺：每讀一份報記一行；結存＝讀報累積賺到的幣（含定存利息） ----------
   const MILES = [1000, 3000, 5000, 10000, 20000, 50000], STREAKS = [3, 7, 14, 30, 60, 100];
@@ -426,5 +432,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
-    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem };
+    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
 })();
