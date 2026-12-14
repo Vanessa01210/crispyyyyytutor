@@ -31,17 +31,21 @@
   }
   // 數學任務每天依進度出一個：常錯的單元 → 下一堂動畫課 → 下一個沒練過的單元 → 每日一題（一天固定，不會因為重新整理而換）
   function mathTask(){
-    const t = todayRec(); if (t.mt) return t.mt;
-    const p = classData().plan; let mt;
+    const t = todayRec(), a = acct(), G = a && /^g[2-6]$/.test(a.grade || "") ? a.grade : null;
+    // 帳號年級跟任務年級對不上（例如登入前算的任務），就重新出題
+    if (t.mt && (t.math || !G || t.mt.g === G)) return t.mt;
+    let p = classData().plan; if (G && p && p.g !== G) p = null; let mt;
     if (p && p.weak) mt = { type: "unit", weak: 1, gen: p.weak.gen, need: 4, n: 0, label: `複習：${p.weak.name}`, tip: "這個單元最近常錯，練到答對 4 題", url: `../math-class/#pu-${p.g}-${p.weak.u}` };
     else if (p && p.nextLes) mt = { type: "les", id: p.nextLes.id, label: "看下一堂動畫課", tip: p.nextLes.title, url: `../math-class/#lesson-${p.nextLes.id}` };
     else if (p && p.nextUnit) mt = { type: "unit", gen: p.nextUnit.gen, need: 3, n: 0, label: `練新單元：${p.nextUnit.name}`, tip: "一題一題練，答對 3 題", url: `../math-class/#pu-${p.g}-${p.nextUnit.u}` };
+    else if (G && !p) mt = { type: "lesg", label: "看一堂動畫課", tip: "自己年級的動畫課，任選一堂看完", url: "../math-class/#lesson" };
     else mt = { type: "daily", label: "數學教室每日一題", tip: "今天的一題做完就完成", url: "../math-class/#daily" };
-    t.mt = mt; set("today", t); return mt;
+    mt.g = G || (p && p.g) || null; t.mt = mt; set("today", t); return mt;
   }
   function mathStep(e){
     const t = todayRec(); if (t.math) return; const mt = mathTask(); let ok = false;
     if (mt.type === "les") ok = e.t === "les" && e.v === mt.id;
+    else if (mt.type === "lesg") ok = e.t === "les" && (!mt.g || e.g === mt.g);
     else if (mt.type === "daily") ok = e.t === "daily";
     else if (mt.type === "unit" && e.t === "prac" && e.keys && e.keys.includes(mt.gen)) {
       const t2 = todayRec(); t2.mt.n = (t2.mt.n || 0) + 1; set("today", t2); ok = t2.mt.n >= mt.need;

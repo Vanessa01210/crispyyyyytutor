@@ -56,7 +56,7 @@ const title=()=>{const g=BADGES.filter(b=>S.cards.includes(b.id));return g.lengt
 const COIN={prac:[4,'答對了'],diag:[30,'完成卡關診斷'],fix:[10,'找到一個錯'],viz:[10,'看完一個圖解'],les:[10,'上完一堂動畫課']};
 function track(t,v){const g=t==='viz'?String(v).split('-')[0]:t==='les'?((window.LESSONS||[]).find(l=>l.id===v)||{}).g:curG;if(!mine(g))return;
  if(t==='prac'&&curKeys)curKeys.forEach(k=>{S.pr[k]=(S.pr[k]||0)+1;if(S.wk[k])S.wk[k]--});let fresh=true;if(t==='viz'){fresh=!S.viz.includes(v);if(fresh)S.viz.push(v)}else if(t==='les'){S.les=S.les||[];fresh=!S.les.includes(v);if(fresh)S.les.push(v)}else S.cnt[t]=(S.cnt[t]||0)+1;day(dkey());save();
- if(window.SUSU&&COIN[t]&&fresh){SUSU.earn(COIN[t][0],COIN[t][1])}if(window.SUSU&&SUSU.mathStep)SUSU.mathStep({t,v,keys:curKeys});else if(window.SUSU)SUSU.task('math');plan();award()}
+ if(window.SUSU&&COIN[t]&&fresh){SUSU.earn(COIN[t][0],COIN[t][1])}if(window.SUSU&&SUSU.mathStep)SUSU.mathStep({t,v,keys:curKeys,g});else if(window.SUSU)SUSU.task('math');plan();award()}
 
 /* ---------- 小工具 ---------- */
 function toast(t,k){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.className='toast '+(k||'');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2400)}
