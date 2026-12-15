@@ -36,7 +36,7 @@ const SITE = {
    免費資源（檔案放在 Google 雲端，網站直接下載）
    新增方式：在雲端檔案按「共用 → 複製連結」，
    連結中 /d/ 和 /view 中間那串就是檔案 ID。
-   欄位：grade 年級（2～6，或 "all" 不分年級）、sem 學期（"上"/"下"/""）、
+   欄位：grade 年級（2～6、7＝國一，或 "all" 不分年級）、sem 學期（"上"/"下"/""）、
         subject 科目、type 類型、title 標題、version 版本（可留空）、
         files 檔案清單：["顯示名稱", "雲端檔案ID"]，多個檔案會合併成一張卡片
    --------------------------------------------------------- */
@@ -48,6 +48,8 @@ const RESOURCES = [
     ["空白版", "1W2_8hQsF3gDLGERmb0fufwZ6mur5Bfns"],
     ["集點卡（圖片）", "1uq5FdlGXpSDk8H9doHPmQXiQGvWf3a9N"],
   ]},
+
+  { grade: "all", sem: "", subject: "國語", type: "讀報", folder: true, title: "每日讀報列印版（PDF）", files: [["雲端資料夾（持續更新）", "https://drive.google.com/drive/folders/1uXrY6R2GtxNSfExVVGcMiRmNSq7PEqus"]] },
 
   // ===== 二年級 =====
   { grade: 2, sem: "上", subject: "國語", type: "簡報", title: "二上國語各課簡報", files: [
@@ -78,6 +80,7 @@ const RESOURCES = [
     ["練習題", "1fDn1RsCl8ZjaTrXdBY6WiTx9k1NoYJEN"],
     ["詳解", "1OkUxC7y07tzz6ol64jH5n6Gn_JEwhASK"],
   ]},
+  { grade: 3, sem: "上", subject: "數學", type: "練習卷", title: "三上數學練習卷（1～8 單元，附解答）", files: [["PDF 檔", "1_a8KOziuuUQee6KfMZxZseTbo6ZwzATZ"]] },
   { grade: 3, sem: "下", subject: "數學", type: "簡報", title: "三下數學期末複習簡報", files: [["PDF 檔", "1LL6CLUDM34UPYyk6VJ0W9VmVl1AYesX3"]] },
   { grade: 3, sem: "下", subject: "數學", type: "複習圖", title: "三下數學期末複習圖", files: [["PDF 檔", "1S4y5W_C-_DI4k8c4qEoAr5rTWqV9hD3s"]] },
   { grade: 3, sem: "下", subject: "數學", type: "練習卷", title: "三下數學期中考複習卷", files: [["PDF 檔", "1hzhFhBVQXByCJ2rsCuSbqgI4AOV9ru_K"]] },
@@ -120,6 +123,7 @@ const RESOURCES = [
     ["練習題", "1G9qda6UKCZT7cSyGZeREqpRoUV3Rdemh"],
     ["詳解", "1F9K8_KMTzO3VNhTs2hzPykJ2dvdOkaqL"],
   ]},
+  { grade: 4, sem: "上", subject: "數學", type: "練習卷", title: "四上數學單元應用題練習 100 題", files: [["PDF 檔", "1fqCZdA6BfEHnaWv3DfNWhNpnKWV0ikC6"]] },
   { grade: 4, sem: "上", subject: "數學", type: "學習單", title: "四上大數的加減學習單", files: [
     ["大數的加減 1", "1_vRGZ5BWUWw3IlwtLwJFdaJeT9zlpZAP"],
     ["大數的加減 2", "188kRI_uk92Rp_YNdM5SytAPxk8vDRX36"],
@@ -179,6 +183,8 @@ const RESOURCES = [
     ["練習題", "1naHNVlpLoUhEBusbnaIQ2QMzrwD60ze2"],
     ["詳解", "18nHENsU6-DPgBiHuxQXxLjbxDHWoc-3O"],
   ]},
+  { grade: 5, sem: "上", subject: "數學", type: "學習單", title: "五上複合圖形的面積學習單", files: [["PDF 檔", "1E_sUWgzqmR8aRYLObfdXbYGtbab_Sj5h"]] },
+  { grade: 5, sem: "上", subject: "數學", type: "練習卷", title: "五上異分母分數加減與整數四則練習卷", files: [["PDF 檔", "1377LkOi4exH04nM7s74KnO0fxS9rAUVI"]] },
   { grade: 5, sem: "下", subject: "數學", type: "簡報", title: "五下數學期末複習簡報", files: [["PDF 檔", "1s2njozRXpKUd9Cr-f4NUdTExqHzB-lEA"]] },
   { grade: 5, sem: "上", subject: "社會", type: "簡報", version: "康軒", title: "五上社會單元複習", files: [
     ["第一單元", "1EgBbXK_LZc3HAaAyWzUen1riuOju6F-J"],
@@ -220,6 +226,13 @@ const RESOURCES = [
   { grade: 6, sem: "下", subject: "數學", type: "複習圖", title: "六下數學期末複習圖", files: [["PDF 檔", "1HHM45T5Qhr0AmK-hJSPQxqPoHbgI9ONh"]] },
 
   // ===== 不分年級：英語、自然實驗 =====
+  // ===== 國中（七年級） =====
+  { grade: 7, sem: "上", subject: "數學", type: "練習卷", title: "七上數學第一冊分節練習 550 題", files: [["PDF 檔", "196F-gzzUAV3eaM4sJOEZYoK5Luff0are"]] },
+  { grade: 7, sem: "上", subject: "數學", type: "練習卷", title: "七上數學第二章練習", files: [
+    ["2-2 最大公因數與最小公倍數 50 題", "1GfPPQ5jEtkAQlUskWvEtp0ZI9OhxSx50"],
+    ["2-3 分數四則運算、2-4 指數律 綜合練習", "1THn5C8-9yen09luZ0O94WoW_0npKDdfE"],
+  ]},
+
   { grade: "all", sem: "", subject: "英語", type: "繪本教材", title: "英文繪本教材", files: [
     ["The Farmer and the Hat", "1SC6STbUAPM2ycki3RI8bqffq6pcM-ZGX"],
     ["The Hundred Pacer 百步蛇（檔案較大）", "10_o59bIxXk-qmrfBw4ltsywtISz2PsNr"],

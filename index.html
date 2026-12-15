@@ -576,8 +576,8 @@ document.querySelectorAll("h2.ul, h1.ul2").forEach(h => h.appendChild(document.g
 /* ---------- 免費資源 ---------- */
 const dlUrl = id => `https://drive.google.com/uc?export=download&id=${id}`;
 const viewUrl = id => /[\/.]/.test(id) ? id : `https://drive.google.com/file/d/${id}/view`;   // 雲端 ID，或網站內的檔案路徑（例 trials/xxx.pdf）
-const CN = ["","一","二","三","四","五","六"];
-const GRADES = [[2,"二年級"],[3,"三年級"],[4,"四年級"],[5,"五年級"],[6,"六年級"],["tool","不分年級"]];
+const CN = ["","一","二","三","四","五","六","七"];
+const GRADES = [[2,"二年級"],[3,"三年級"],[4,"四年級"],[5,"五年級"],[6,"六年級"],[7,"國一"],["tool","不分年級"]];
 const SUBJECT_ORDER = ["國語","數學","社會","自然","英語","學習工具"];
 const SUBJ_COLOR = {"國語":"var(--pink)","數學":"var(--sage)","社會":"var(--honey)","自然":"#9cc3c9","英語":"#c7b3e0","學習工具":"var(--pink)"};
 let fGrade = 3, fSem = "上", fSubject = "全部科目", expanded = {};
@@ -615,7 +615,9 @@ function renderRes(){
     return `<div class="card res"><span class="tape ${tapes[k%3]}"></span>
       <div class="meta"><span class="pill h">${r.type}</span>${r.version?`<span class="pill v">${r.version}版</span>`:""}${!isTool && !r.sem ? `<span class="pill v">不分學期</span>`:""}</div>
       <h3>${r.title}</h3>
-      <ul class="files">${shown.map(([n,id]) => r.viewOnly
+      <ul class="files">${shown.map(([n,id]) => r.folder
+        ? `<li><span class="name">${n}</span><span class="acts"><a class="dl" href="${id}" target="_blank" rel="noopener">開啟資料夾</a></span></li>`
+        : r.viewOnly
         ? `<li><span class="name">${n}</span><span class="acts"><a class="dl" href="${viewUrl(id)}" target="_blank" rel="noopener">線上試閱</a></span></li>`
         : `<li><span class="name">${n}</span><span class="acts"><a href="${viewUrl(id)}" target="_blank" rel="noopener">預覽</a><a class="dl" href="${dlUrl(id)}" target="_blank" rel="noopener">下載</a></span></li>`).join("")}</ul>
       ${r.viewOnly ? `<p class="trial-note">喜歡的話，完整版可到 <a href="#shop">教材購買</a> 選購</p>` : ""}
