@@ -73,7 +73,7 @@ VZ.mul=(el,a)=>wrapInputs(el,inp('a',a.a,'',5)+'<b>×</b>'+inp('b',a.b,'',3),box
 
 /* ---- 長除法 ---- */
 VZ.div=(el,a)=>wrapInputs(el,inp('a',a.a,'',6)+'<b>÷</b>'+inp('b',a.b,'',3),box=>{
- const A=Math.trunc(num(el,'a')),B=Math.trunc(num(el,'b'));if(!(A>0&&B>0&&B<100&&A<10000000))throw 0;
+ const A=Math.trunc(num(el,'a')),B=Math.trunc(num(el,'b'));if(!(A>0&&B>0&&B<1000&&A<10000000))throw 0;
  const ds=[...String(A)].map(Number),st=[{q:[],t:`從最高位開始，看夠不夠除 ${B}。${B>=10?`估商時把 ${B} 想成 ${Math.round(B/10)*10}。`:''}`}];let r=0,started=false;const q=[];
  ds.forEach((d,i)=>{const cur=r*10+d,qd=Math.floor(cur/B);let t;
   if(!started&&qd===0&&i<ds.length-1){t=`${cur} 不夠除 ${B}，商先不寫，連下一位一起看`;q[i]=null}
@@ -290,6 +290,8 @@ VZ.circ=(el,a)=>{let dia=!!a.dia;el.innerHTML=ctl(`<label class="vl">題目給<s
  bind(el,()=>{const m=val(el,'m'),v=num(el,'v');if(!(v>0&&v<=100))return bad('請輸入正數');const r=m==='r'?v:v/2,d=r*2,C=d*3.14,A=r*r*3.14,R=70,cx=95,cy=85;
   const g=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/><rect x="${cx}" y="${cy-R}" width="${R}" height="${R}" fill="var(--butter)" opacity=".8" stroke="var(--ink)"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--berry)" stroke-width="3"/>${T(cx-R/2,cy+18,`半徑 ${fmt(r)}`,'text-anchor="middle" font-size="13" fill="var(--berry)"')}${T(cx+R/2,cy-R/2+4,'r×r','text-anchor="middle" font-size="13"')}
    <line x1="190" y1="60" x2="390" y2="60" stroke="var(--teal)" stroke-width="4"/>${T(190,48,'圓周拉直：直徑的 3.14 倍','font-size="13" fill="var(--teal)"')}<rect x="190" y="90" width="${R*.6}" height="${R*.6}" fill="var(--butter)" stroke="var(--ink)"/><rect x="${196+R*.6}" y="90" width="${R*.6}" height="${R*.6}" fill="var(--butter)" stroke="var(--ink)"/><rect x="${202+R*1.2}" y="90" width="${R*.6}" height="${R*.6}" fill="var(--butter)" stroke="var(--ink)"/><rect x="${208+R*1.8}" y="90" width="${R*.6*.14}" height="${R*.6}" fill="var(--butter)" stroke="var(--ink)"/>${T(190,150,'面積：約 3.14 個 r×r','font-size="13"')}`;
+  if(a.only==='c'){const g2=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--soft)" stroke="var(--teal)" stroke-width="4"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--berry)" stroke-width="3"/>${T(cx,cy-8,`直徑 ${fmt(d)}`,'text-anchor="middle" font-size="13" fill="var(--berry)"')}${T(cx,cy+22,`半徑 ${fmt(r)}`,'text-anchor="middle" font-size="12"')}<line x1="190" y1="85" x2="390" y2="85" stroke="var(--teal)" stroke-width="4"/>${T(190,70,'圓周拉直：大約是直徑的 3.14 倍','font-size="13" fill="var(--teal)"')}${[0,1,2].map(k=>`<line x1="${190+k*60}" y1="100" x2="${246+k*60}" y2="100" stroke="var(--berry)" stroke-width="3"/>`).join('')}${T(190,125,'3 條多一點點的直徑','font-size="12"')}`;
+   return svg(400,170,g2)+`<p class="vbig">${m==='r'?`半徑 ${fmt(r)} × 2 ＝ 直徑 ${fmt(d)}，`:`直徑 ${fmt(d)}，`}周長 ＝ ${fmt(d)} × 3.14 ＝ ${fmt(C)} 公分</p><p>圓周長 ＝ 直徑 × 3.14。${m==='d'?`題目給的已經是直徑，直接乘 3.14，不要再 <s>× 2</s>。`:`題目給半徑，要先 × 2 變直徑，不是 <s>${fmt(r)} × 3.14</s>。`}</p>`}
   return svg(400,170,g)+`<p class="vbig">直徑 ${fmt(d)}，周長 ＝ ${fmt(d)} × 3.14 ＝ ${fmt(C)} 公分</p><p class="vbig">面積 ＝ ${fmt(r)} × ${fmt(r)} × 3.14 ＝ ${fmt(A)} 平方公分</p><p>周長是長度，只乘一次；面積是「半徑 × 半徑」那個正方形（黃色）的 3.14 倍。${m==='d'?`題目給的是直徑 ${v}，算面積要先 ÷ 2 變半徑，不是 <s>${v} × ${v} × 3.14</s>。`:`別把周長公式 <s>${r} × 2 × 3.14</s> 當成面積。`}</p>`})};
 
 /* ---- 比例尺 ---- */
