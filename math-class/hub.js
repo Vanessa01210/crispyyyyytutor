@@ -23,7 +23,8 @@ function weakRefs(refs,w=3){refs.forEach(r=>{try{const[g,u]=r.split('-');if(!min
 /* 數學任務要用的進度：弱點 → 下一堂動畫課 → 下一個沒練過的單元 */
 function plan(){const g=AG()||S.grade,G=window.ISLAND.find(x=>x.id===g);if(!G){save();return}
  let weak=null;G.units.forEach((U,u)=>{const k=U.g[0],w=S.wk[k]||0;if(w>=2&&(!weak||w>weak.w))weak={gen:k,u,name:U.name,w}});
- const L=(window.LESSONS||[]).find(l=>l.g===g&&!(S.les||[]).includes(l.id));
+ const sOf=l=>window.semOf?semOf(l.ref,l.id):'ab',ok=l=>l.g===g&&!(S.les||[]).includes(l.id)&&sOf(l)!=='x',LS0=window.LESSONS||[];
+ const L=LS0.find(l=>ok(l)&&(!window.semIn||semIn(sOf(l),semNow())))||LS0.find(ok);
  let nu=null;G.units.some((U,u)=>{if((S.pr[U.g[0]]||0)<3){nu={gen:U.g[0],u,name:U.name};return true}return false});
  S.plan={g,weak,nextLes:L?{id:L.id,title:L.title}:null,nextUnit:nu};save()}
 const day=k=>S.days[k]||(S.days[k]={sec:0,ck:false});
@@ -176,16 +177,16 @@ function scene(app){const ck=day(dkey()).ck;
  window.scrollTo(0,0);app.onclick=null}
 
 /* ---------- 黑板：動畫課與動手玩圖解 ---------- */
-let lesG=null,lesTab='anim';
+let lesG=null,lesTab='anim',lesSem=window.semNow?semNow():'a';
 function lessons(app,id){const LS=window.LESSONS;if(lesG===null)lesG=S.grade||'all';if(id){const L=LS.find(x=>x.id===id);if(L)return player(app,L)}
  const A=window.APP;let body='';
  if(lesTab==='unit'){const us=(window.UNITS||[]).filter(u=>lesG==='all'||u.g===lesG);body=`<div class="tests">${us.map(u=>{const all=[...u.concept,...u.examples],dn=all.filter(x=>(S.les||[]).includes(x)).length;return`<button class="tcard" type="button" data-go="unit-${u.id}"><span class="num">${dn===all.length?'✓':'📘'}</span><span><b>${GN[u.g]}・${esc(u.title)}</b><span>${esc(u.desc)}</span></span><i>${dn}/${all.length} 課</i></button>`}).join('')||'<p class="small">這個年級的完整單元製作中，目前有：六年級「圓周長與圓面積」。</p>'}</div>`}
- else if(lesTab==='anim'){const list=LS.filter(l=>!l.unit&&(lesG==='all'||l.g===lesG||l.g==='all'));let lastU='';body=`<div class="tests">${list.map(l=>{const[g,u]=l.ref.split('-'),G=window.ISLAND.find(x=>x.id===g),un=(lesG==='all'?GN[g]+'・':'')+(l.u||(G&&G.units[+u]?G.units[+u].name:'')),hd=un!==lastU?`<h3 style="margin:18px 0 2px">${esc(un)}</h3>`:'';lastU=un;return hd+`<button class="tcard" type="button" data-go="lesson-${l.id}"><span class="num">${(S.les||[]).includes(l.id)?'✓':'▶'}</span><span><b>${l.title}</b><span>${GN[l.g]}・${l.desc}</span></span><i>${l.steps.some(s=>s.pull)?'✋ 動手拉・':''}${l.steps.length} 步</i></button>`}).join('')||'<p class="small">這個年級的動畫課製作中，先看看其他年級或動手玩圖解。</p>'}</div>`}
- else{const g=lesG==='all'?S.grade:lesG,G=window.ISLAND.find(x=>x.id===g);body=G.units.map((u,ui)=>{const it=u.items.map((x,ii)=>({x,ref:`${g}-${ui}-${ii}`})).filter(o=>o.x.v);return it.length?`<h3 style="margin:20px 0 0">${esc(u.name)}</h3>${it.map((o,k)=>A.accHTML(o.ref,S.viz.includes(o.ref)?'✓':k+1,o.x.e,false)).join('')}`:''}).join('')}
+ else if(lesTab==='anim'){const list=LS.filter(l=>!l.unit&&(lesG==='all'||l.g===lesG||l.g==='all')&&semOf(l.ref,l.id)!=='x'&&(lesG==='all'||l.g==='all'||semIn(semOf(l.ref,l.id),lesSem)));let lastU='';body=`<div class="tests">${list.map(l=>{const[g,u]=l.ref.split('-'),G=window.ISLAND.find(x=>x.id===g),un=(lesG==='all'?GN[g]+'・':'')+(l.u||(G&&G.units[+u]?G.units[+u].name:'')),hd=un!==lastU?`<h3 style="margin:18px 0 2px">${esc(un)}</h3>`:'';lastU=un;return hd+`<button class="tcard" type="button" data-go="lesson-${l.id}"><span class="num">${(S.les||[]).includes(l.id)?'✓':'▶'}</span><span><b>${l.title}</b><span>${GN[l.g]}・${l.desc}</span></span><i>${l.steps.some(s=>s.pull)?'✋ 動手拉・':''}${l.steps.length} 步</i></button>`}).join('')||'<p class="small">這個年級的動畫課製作中，先看看其他年級或動手玩圖解。</p>'}</div>`}
+ else{const g=lesG==='all'?S.grade:lesG,G=window.ISLAND.find(x=>x.id===g);body=G.units.map((u,ui)=>{const it=u.items.map((x,ii)=>({x,ref:`${g}-${ui}-${ii}`})).filter(o=>o.x.v&&semIn(semOf(o.ref),lesSem));return it.length?`<h3 style="margin:20px 0 0">${esc(u.name)}</h3>${it.map((o,k)=>A.accHTML(o.ref,S.viz.includes(o.ref)?'✓':k+1,o.x.e,false)).join('')}`:''}).join('')}
  app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">黑板・動畫式概念講解</h2><p class="small" style="margin-top:-6px">先看動畫把觀念看懂，再到「動手玩圖解」自己改數字試試看。</p>
  <div class="tabs" role="tablist"><button role="tab" type="button" data-lt="anim" aria-selected="${lesTab==='anim'}">動畫課</button><button role="tab" type="button" data-lt="viz" aria-selected="${lesTab==='viz'}">動手玩圖解</button><button role="tab" type="button" data-lt="unit" aria-selected="${lesTab==='unit'}">完整單元</button></div>
- <div class="card" style="margin-top:0;border-radius:0 30px 30px 30px">${gchips(lesTab==='viz'&&lesG==='all'?S.grade:lesG,'lg',lesTab!=='viz')}${body}</div></div>`;window.scrollTo(0,0);
- app.onclick=e=>{const t=e.target.closest('[data-lt]');if(t){lesTab=t.dataset.lt;lessons(app);return}const g=e.target.closest('[data-lg]');if(g){lesG=g.dataset.lg;if(lesG!=='all'){S.grade=lesG;save()}lessons(app);return}A.accClick(e)}}
+ <div class="card" style="margin-top:0;border-radius:0 30px 30px 30px">${gchips(lesTab==='viz'&&lesG==='all'?S.grade:lesG,'lg',lesTab!=='viz')}${lesTab!=='unit'&&(lesTab==='viz'||lesG!=='all')?`<div class="tabs" role="tablist" style="margin:10px 0 0"><button role="tab" type="button" data-ls="a" aria-selected="${lesSem==='a'}">上學期</button><button role="tab" type="button" data-ls="b" aria-selected="${lesSem==='b'}">下學期</button></div>`:''}${body}</div></div>`;window.scrollTo(0,0);
+ app.onclick=e=>{const t=e.target.closest('[data-lt]');if(t){lesTab=t.dataset.lt;lessons(app);return}const sm=e.target.closest('[data-ls]');if(sm){lesSem=sm.dataset.ls;lessons(app);return}const g=e.target.closest('[data-lg]');if(g){lesG=g.dataset.lg;if(lesG!=='all'){S.grade=lesG;save()}lessons(app);return}A.accClick(e)}}
 function player(app,L){curG=L.g;let i=0,raf=0,seenMax=-1,lockUntil=0;const n=L.steps.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="${L.unit?'unit-'+L.unit:'lesson'}">${L.unit?'← 回單元':'← 回黑板'}</button><h2 style="margin-top:6px">${L.title}</h2>${L.g==='g2'?`<button class="chip zyb" type="button" id="lzy" aria-pressed="${!!S.zy}">ㄅ 注音</button>`:''}
  <div class="lboard"><svg viewBox="0 0 400 240" id="lsvg" role="img" aria-label="${esc(L.title)}動畫"></svg></div>
@@ -307,7 +308,7 @@ const BUB={
  g2:[['雙數',()=>{const n=rnd(10,99);return[n,n%2===0]}],['5 的乘法答案',()=>{const n=Math.random()<.5?rnd(1,9)*5:rnd(1,50);return[n,n%5===0&&n<=45]}],['比 100 大',()=>{const n=rnd(60,180);return[n,n>100]}]],
  g3:[['單數',()=>{const n=rnd(10,99);return[n,n%2===1]}],['5 的倍數',()=>{const n=Math.random()<.45?rnd(2,19)*5:rnd(10,99);return[n,n%5===0]}],['比 500 大',()=>{const n=rnd(300,700);return[n,n>500]}]],
  g4:[['3 的倍數',()=>{const n=Math.random()<.45?rnd(4,33)*3:rnd(10,99);return[n,n%3===0]}],['比 0.5 大',()=>{const n=rnd(5,95)/100;return[n,n>.5]}],['假分數',()=>{const d=rnd(2,9),n=rnd(1,2*d);return[`${n}/${d}`,n>=d]}]],
- g5:[['質數',()=>{const n=rnd(2,50);return[n,isPrime(n)]}],['比 1/2 大',()=>{const d=rnd(3,12),n=rnd(1,d-1);return[`${n}/${d}`,n/d>.5]}],['可以約分',()=>{const d=rnd(4,12),n=rnd(1,d-1);return[`${n}/${d}`,gcd(n,d)>1]}]],
+ g5:[['24 的因數',()=>{const n=Math.random()<.5?[1,2,3,4,6,8,12,24][Math.floor(Math.random()*8)]:rnd(1,30);return[n,24%n===0]}],['比 1/2 大',()=>{const d=rnd(3,12),n=rnd(1,d-1);return[`${n}/${d}`,n/d>.5]}],['可以約分',()=>{const d=rnd(4,12),n=rnd(1,d-1);return[`${n}/${d}`,gcd(n,d)>1]}]],
  g6:[['12 的因數',()=>{const n=Math.random()<.5?pick([1,2,3,4,6,12]):rnd(1,30);return[n,12%n===0]}],['質數',()=>{const n=rnd(2,60);return[n,isPrime(n)]}],['比 1 大',()=>{const a=rnd(1,9),b=rnd(1,9);return[`${a}/${b} ÷ 1/2`,a/b*2>1]}]]};
 function bubble(app){const[rule,gen]=pick(BUB[playG]);let score=0,miss=0,left=30,spawn;const T0=Date.now();
  app.innerHTML=`<div class="col quiz">${gtop(`點：<span style="color:var(--berry)">${rule}</span>`,'30')}<p class="small" style="text-align:center">只點「${rule}」的泡泡！點對 ＋1，點錯 －1。得分：<b id="bsc">0</b></p><div class="bubbox" id="bbox"></div></div>`;

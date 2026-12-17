@@ -39,7 +39,7 @@ add({k:'dmul4',g:'g4',sem:'b',label:'小數乘法',gen:'decmulw'},()=>{const A=R
 add({k:'area4',g:'g4',sem:'b',label:'面積單位',gen:'area4'},()=>{const m=R(2,9);return mk(`${m} 平方公尺 ＝ ？ 平方公分`,`${m*10000}`,[[`${m*100}`,'g4-7-0'],[`${m*1000}`,'g4-7-0']])});
 
 /* ---------- 五年級 ---------- */
-add({k:'prime5',g:'g5',sem:'a',label:'質數與合數',gen:'prime'},()=>{const p=pick([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]);return mk('下面哪一個是質數？',`${p}`,shuf([1,9,15,21,25,27,33,39,49,51]).slice(0,3).map(x=>[`${x}`,'g5-0-0']))});
+add({k:'prime5',g:'g6',sem:'a',label:'質數與合數',gen:'prime'},()=>{const p=pick([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]);return mk('下面哪一個是質數？',`${p}`,shuf([1,9,15,21,25,27,33,39,49,51]).slice(0,3).map(x=>[`${x}`,'g5-0-0']))});
 add({k:'lcm5',g:'g5',sem:'a',label:'公因數、公倍數應用',gen:'gl5'},()=>{const k=R(2,6),a=k*R(2,5);let b;do{b=k*R(2,6)}while(b===a||b%a===0||a%b===0);return mk(`甲公車每 ${a} 分一班，乙公車每 ${b} 分一班。兩車同時發車後，至少再過幾分會再一起發車？`,`${lcm(a,b)} 分`,[[`${gcd(a,b)} 分`,'g5-0-2'],[`${a*b} 分`,'g5-0-2'],[`${a+b} 分`,'g5-0-2']])});
 add({k:'red5',g:'g5',sem:'a',label:'約分',gen:'reduce'},()=>{let a,b;do{[a,b]=pf(3,9)}while(b<3);const k=pick([4,6,8,9,10,12]),p=k%2===0?2:3;return mk(`${F(a*k,b*k)} 化成最簡分數是？`,F(a,b),[[F(a*k/p,b*k/p),'g5-1-0'],[F(a*k/(k/p),b*k/(k/p)),'g5-1-0'],[F(a,b*k/p),'g5-1-1']])});
 add({k:'add5',g:'g5',sem:'a',label:'異分母分數加法',gen:'add'},()=>{let a,b,c,d;do{[a,b]=pf(2,8);[c,d]=pf(2,8)}while(b===d||lcm(b,d)>40||a*d+c*b>=b*d);const L=lcm(b,d);return mk(`${F(a,b)} ＋ ${F(c,d)} ＝ ？`,MX(a*d+c*b,b*d),[[F(a+c,b+d),'g5-1-2'],[F(a+c,L),'g5-1-3'],[F(a*c,b*d),'g5-1-2']])});
@@ -66,7 +66,7 @@ add({k:'div6b',g:'g6',sem:'a',label:'分數除以分數',gen:'fracdiv'},()=>{let
 add({k:'ddiv6',g:'g6',sem:'a',label:'小數除法',gen:'decdiv'},()=>{const b=pick([0.15,0.25,0.12,0.35,0.45]),q=R(3,40),a=+(b*q).toFixed(2);return mk(`${fmt(a)} ÷ ${fmt(b)} ＝ ？`,`${q}`,[[fmt(q/100),'g6-1-2'],[fmt(q/10),'g6-1-2']])});
 add({k:'base6',g:'g6',sem:'a',label:'基準量與比較量',gen:'ratio'},()=>{const d=R(3,8),n=R(1,d-1),k=R(2,9);return mk(`A 是 B 的 ${F(n,d)}，A 是 ${n*k}，B 是多少？`,`${d*k}`,[[MX(n*k*n,d),'g6-2-2'],[`${n*k*d}`,'g6-2-2']])});
 add({k:'scale6',g:'g6',sem:'a',label:'比例尺',gen:'scale'},()=>{const s=pick([1000,2000,5000]),c=R(2,9);return mk(`比例尺 1：${s}，地圖上 ${c} 公分，實際距離是幾公尺？`,`${c*s/100} 公尺`,[[`${c*s} 公尺`,'g6-5-2'],[`${c*s/1000} 公尺`,'g6-5-2']])});
-add({k:'x6',g:'g6',sem:'a',label:'解未知數',gen:'solvex'},()=>{const a=R(3,15),x=R(3,20);return mk(`x ＋ ${a} ＝ ${x+a}，x 是多少？`,`${x}`,[[`${x+2*a}`,'g6-5-3'],[`${(x+a)*a}`,'g6-5-3']])});
+add({k:'x6',g:'x',sem:'a',label:'解未知數',gen:'solvex'},()=>{const a=R(3,15),x=R(3,20);return mk(`x ＋ ${a} ＝ ${x+a}，x 是多少？`,`${x}`,[[`${x+2*a}`,'g6-5-3'],[`${(x+a)*a}`,'g6-5-3']])});
 add({k:'spd6',g:'g6',sem:'b',label:'速率換算',gen:'speed'},()=>{const v=pick([36,48,60,72,90]);return mk(`時速 ${v} 公里 ＝ 分速幾公尺？`,`${v*1000/60} 公尺`,[[`${v*10} 公尺`,'g6-3-0'],[`${fmt(v/60)} 公尺`,'g6-3-0']])});
 add({k:'avg6',g:'g6',sem:'b',label:'平均速率',gen:'speed'},()=>{const[v1,v2]=pick([[60,40],[60,30],[60,20],[30,20],[90,60],[120,60]]),d=lcm(v1,v2);return mk(`單程 ${d} 公里，去程時速 ${v1} 公里、回程時速 ${v2} 公里，來回的平均時速是多少公里？`,`${2*d/(d/v1+d/v2)}`,[[`${(v1+v2)/2}`,'g6-3-1'],[`${v1+v2}`,'g6-3-1']])});
 add({k:'circ6',g:'g6',sem:'b',label:'圓面積',gen:'circle'},()=>{if(Math.random()<.5){const r=R(2,9);return mk(`半徑 ${r} 公分的圓，面積是多少平方公分？`,fmt(r*r*3.14),[[fmt(r*2*3.14),'g6-4-0'],[fmt(r*r*2*3.14),'g6-4-0']])}
