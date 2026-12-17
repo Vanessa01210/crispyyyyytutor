@@ -27,8 +27,8 @@ window.SEM={
 /* 同一個迷思底下、但學期不同的動畫課 */
 window.SEM_LES={circle:'b',circum:'a',pi:'a'};
 /* 放錯年級的動畫課：質數在六上才教 */
-window.SEM_MOVE={prime:{g:'g6',sem:'a'},perimarea:{g:'g4',sem:'b'}};
-(function(){(window.LESSONS||[]).forEach(l=>{const m=window.SEM_MOVE[l.id];if(m){l.g0=l.g;l.g=m.g;l.semX=m.sem}})})();
+window.SEM_MOVE={prime:{g:'g6',sem:'a',u:'因數與倍數'},perimarea:{g:'g4',sem:'b',u:'周長與面積'}};
+(function(){(window.LESSONS||[]).forEach(l=>{const m=window.SEM_MOVE[l.id];if(m){l.g0=l.g;l.g=m.g;l.semX=m.sem;if(m.u)l.u=m.u}})})();
 window.semOf=function(ref,lid){
  if(lid&&window.SEM_LES[lid])return window.SEM_LES[lid];
  if(lid){const L=(window.LESSONS||[]).find(x=>x.id===lid);if(L&&L.semX)return L.semX}
