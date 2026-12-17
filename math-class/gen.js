@@ -24,8 +24,10 @@ G.addsub=()=>{if(Math.random()<.6){const a=R(2,9)*1000+pick([0,0,R(1,9)*100])+pi
 G.mul1=()=>{const a=Math.random()<.4?R(1,9)*100+R(1,9):R(12,98),b=R(3,9);return{q:`${a} × ${b} ＝ ？`,...one(a*b),steps:[`從個位乘起：先乘，再加進位`,...[...String(a)].reverse().map((d,i)=>`${['個','十','百'][i]}位：${d} × ${b} ＝ ${d*b}`),`${a} × ${b} ＝ ${a*b}${String(a).includes('0')?'（中間 0 那一位不能漏）':''}`]}};
 G.mul2=()=>{const a=R(102,899),b=R(12,89);const t=Math.floor(b/10),u=b%10;return{q:`${a} × ${b} ＝ ？`,...one(a*b),steps:[`${a} × ${u} ＝ ${a*u}`,`${a} × ${t*10} ＝ ${a*t*10}（乘十位的數，往左一位）`,`${a*u} ＋ ${a*t*10} ＝ ${a*b}`]}};
 const divQ=(b,q)=>{const r=R(0,b-1),a=q*b+r;return{q:`${a} ÷ ${b} ＝ ？`,kind:'multi',fields:[{l:'商',u:'',ans:q},{l:'餘',u:'',ans:r}],steps:[`從最高位開始除，不夠除的那一位商要寫 0`,`商 ${q}，餘 ${r}`,`驗算：${b} × ${q}${r?` ＋ ${r}`:''} ＝ ${a}，餘數 ${r} 比 ${b} 小`]}};
-G.div1=()=>divQ(R(3,9),Math.random()<.6?R(1,9)*100+R(1,9):R(12,99));
-G.div2=()=>divQ(R(12,48),Math.random()<.5?R(1,9)*100+R(1,9):R(12,99));
+/* 三下講義：二、三位數 ÷ 一位數（被除數最多 999） */
+G.div1=()=>{let b,q;do{b=R(3,9);q=Math.random()<.6?R(1,3)*100+R(1,9):R(12,99)}while(q*b+b-1>999);return divQ(b,q)};
+/* 四上講義：除數是二位數（被除數最多四位數） */
+G.div2=()=>{let b,q;do{b=R(12,48);q=Math.random()<.5?R(1,9)*100+R(1,9):R(12,99)}while(q*b+b-1>9999);return divQ(b,q)};
 
 /* 時間、單位 */
 G.time3=()=>{const h1=R(3,11),m1=R(0,40),h2=R(1,h1-1),m2=R(m1+1,59);const M=m1+60,H=h1-1;return{q:`${h1} 時 ${m1} 分 － ${h2} 時 ${m2} 分 ＝ ？`,kind:'multi',fields:[{l:'',u:'時',ans:H-h2},{l:'',u:'分',ans:M-m2}],steps:[`${m1} 分不夠減 ${m2} 分，向時借 1 小時 ＝ 60 分`,`${h1} 時 ${m1} 分 ＝ ${H} 時 ${M} 分`,`${H} － ${h2} ＝ ${H-h2} 時，${M} － ${m2} ＝ ${M-m2} 分`]}};

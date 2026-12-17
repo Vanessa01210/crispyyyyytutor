@@ -250,7 +250,7 @@ const OK=[
  {g:'g6',q:'6 ÷ 1/2 ＝ ？',s:['想成 6 裡面有幾個 1/2','除以 1/2 等於乘以 2','6 × 2 ＝ 12'],ans:'12'},
  {g:'g6',q:'時速 60 公里 ＝ 分速幾公里？',s:['1 小時 ＝ 60 分','60 公里 ÷ 60 ＝ 1 公里','答案是分速 1 公里'],ans:'分速 1 公里'}];
 let exG=null,paper=null;
-function exam(app,fresh){exG=exG||S.grade;curG=exG;curKeys=null;if(fresh||!paper||paper.g!==exG){const items=shuf([...FIX.filter(f=>f.g===exG).map(f=>({...f,bad:true})),...OK.filter(f=>f.g===exG).map(f=>({...f,bad:false}))]).slice(0,5);paper={g:exG,items,ans:items.map(()=>({m:null,st:null})),done:false}}
+function exam(app,fresh){exG=exG||S.grade;curG=exG;curKeys=null;if(fresh||!paper||paper.g!==exG){const items=shuf([...FIX.filter(f=>f.g===exG&&!(f.ref&&window.semOf&&semOf(f.ref)==='x')).map(f=>({...f,bad:true})),...OK.filter(f=>f.g===exG).map(f=>({...f,bad:false}))]).slice(0,5);paper={g:exG,items,ans:items.map(()=>({m:null,st:null})),done:false}}
  const P=paper,pts=Math.round(100/P.items.length);
  const itemHTML=(f,i)=>{const a=P.ans[i];let res='';
   if(P.done){const got=!f.bad?(a.m==='o'?pts:0):(a.m==='x'?(a.st===f.w?pts:Math.round(pts/2)):0);res=`<div class="exres ${got===pts?'ok':'no'}"><b>${got} / ${pts} 分</b>${f.bad?`小明這題算錯了，錯在第 ${f.w+1} 步。${esc(f.ex)}<br>正確答案：${esc(f.ans)}　<button class="back" type="button" data-go="m-${f.ref}" style="padding:0">看這個觀念的圖解</button>`:`小明這題算對了，答案是 ${esc(f.ans)}。`}</div>`;a.got=got}
@@ -293,7 +293,7 @@ const gtop=(title,right)=>`<div class="qtop"><b class="sc">${title}</b><b class=
 /* 翻翻樂：找出一樣大的兩張 */
 const MEM={
  g2:()=>{const f=[['1 個百','10 個十'],['1 個十','10 個一'],['半小時','30 分鐘'],['1 小時','60 分鐘'],['4 個 5','5 × 4'],['3 個十、4 個一','34'],['5 ＋ 5 ＋ 5','15']];const s=new Set(),m=[];while(m.length<3){const a=rnd(2,9),b=rnd(2,9),p=a*b;if(s.has(p))continue;s.add(p);m.push([`${a} × ${b}`,`${p}`])}return[...m,...shuf(f).slice(0,3)]},
- g3:()=>{const f=[['1 公升','1000 毫升'],['1 公分','10 公釐'],['1 分鐘','60 秒'],['1 公斤','1000 公克'],['1 小時','60 分'],['1/2','2/4'],['3/3','1']];const s=new Set(),m=[];while(m.length<3){const a=rnd(3,9),b=rnd(3,9),p=a*b;if(s.has(p))continue;s.add(p);m.push([`${a} × ${b}`,`${p}`])}return[...m,...shuf(f).slice(0,3)]},
+ g3:()=>{const f=[['1 公升','1000 毫升'],['1 公分','10 公釐'],['1 分鐘','60 秒'],['1 公斤','1000 公克'],['1 小時','60 分'],['1 公尺','100 公分'],['3/3','1']];const s=new Set(),m=[];while(m.length<3){const a=rnd(3,9),b=rnd(3,9),p=a*b;if(s.has(p))continue;s.add(p);m.push([`${a} × ${b}`,`${p}`])}return[...m,...shuf(f).slice(0,3)]},
  g4:()=>shuf([['0.5','1/2'],['0.25','1/4'],['0.75','3/4'],['2 又 1/2','5/2'],['1 公里','1000 公尺'],['1 平方公尺','10000 平方公分'],['0.07','7/100'],['1 又 3/4','7/4'],['2/4','1/2'],['36 萬','360000']]).slice(0,6),
  g5:()=>shuf([['3/4','75%'],['0.2','1/5'],['18/24','3/4'],['1 公頃','10000 平方公尺'],['25 × 4','100'],['12 的 3/4','9'],['0.3 × 0.2','0.06'],['3 ÷ 4','3/4'],['八折','原價的 80%'],['1 立方公尺','1000000 立方公分']]).slice(0,6),
  g6:()=>shuf([['6 ÷ 1/2','12'],['3 ： 2','6 ： 4'],['時速 60 公里','分速 1 公里'],['36','2×2×3×3'],['25%','90°（圓形圖）'],['直徑 10','半徑 5'],['3/4 ÷ 3/8','2'],['1 ： 1000','圖上 1 公分是 10 公尺'],['12 和 18 的最小公倍數','36']]).slice(0,6)};
