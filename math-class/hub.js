@@ -26,6 +26,7 @@ function plan(){const g=AG()||S.grade,G=window.ISLAND.find(x=>x.id===g);if(!G){s
  const sOf=l=>window.semOf?semOf(l.ref,l.id):'ab',ok=l=>l.g===g&&!(S.les||[]).includes(l.id)&&sOf(l)!=='x',LS0=window.LESSONS||[];
  const L=LS0.find(l=>ok(l)&&(!window.semIn||semIn(sOf(l),semNow())))||LS0.find(ok);
  let nu=null;G.units.some((U,u)=>{if((S.pr[U.g[0]]||0)<3){nu={gen:U.g[0],u,name:U.name};return true}return false});
+ const F=window.SUSU&&SUSU.FOCUS&&SUSU.FOCUS[g];if(F){const FL=LS0.find(l=>ok(l)&&window.huOf&&huOf(l,l.ref,g)===F.hu&&semIn(semOf(l.ref,l.id),F.sem||'a'));S.plan={g,focus:F.id,weak:weak&&weak.u===F.u?weak:null,nextLes:FL?{id:FL.id,title:FL.title}:null,nextUnit:{gen:F.gen,u:F.u,name:F.name}};save();return}
  S.plan={g,weak,nextLes:L?{id:L.id,title:L.title}:null,nextUnit:nu};save()}
 const day=k=>S.days[k]||(S.days[k]={sec:0,ck:false});
 const checkedDays=()=>Object.values(S.days).filter(d=>d.ck).length;
@@ -201,7 +202,7 @@ function player(app,L){curG=L.g;let i=0,raf=0,seenMax=-1,lockUntil=0;const n=L.s
   const rg=$('#lrange'),pl=$('#lpull');pl.classList.toggle('must',!!st.pull);$('#lpl').textContent=st.pull?'👉 '+st.pull:'✋ 拉拉看';$('#lrep').textContent=st.pull?'自動播放':'重播';
   if(st.pull){rg.value=0;svg.innerHTML=st.draw(0);return}
   if(reduce){rg.value=100;svg.innerHTML=st.draw(1);return}anim()};
- const gate=()=>{const b=$('#lnext');if(!b){clearInterval(giv);return}const st=L.steps[i],left=Math.ceil((lockUntil-Date.now())/1000),wait=i===seenMax&&left>0,ak=st.ask&&!st._ok,lock=wait||ak;b.disabled=lock;b.textContent=i===n-1?'看完了 ✓':'下一步 →';const h=$('#lhint');if(h)h.textContent=ak?'👇 先回答下面的問題，才能往下':wait?`再看一下下（${left} 秒）`:''};
+ const gate=()=>{const b=$('#lnext');if(!b){clearInterval(giv);return}const st=L.steps[i],left=Math.ceil((lockUntil-Date.now())/1000),wait=i===seenMax&&left>0,ak=st.ask&&!st._ok,lock=wait||ak;if(b.disabled!==lock)b.disabled=lock;const bt=i===n-1?'看完了 ✓':'下一步 →';if(b.textContent!==bt)b.textContent=bt;const h=$('#lhint'),ht=ak?'👇 先回答下面的問題，才能往下':wait?`再看一下下（${left} 秒）`:'';if(h&&h.textContent!==ht)h.textContent=ht};
  const askBox=st=>{const b=$('#lask');if(!st.ask){b.innerHTML='';return}const a=st.ask;b.innerHTML=`<div class="qcard" style="margin-top:12px"><p class="qq" style="font-size:19px">🙋 ${a.q}</p><div class="opts">${a.o.map((o,k)=>`<button class="opt${st._ok&&k===a.a?' on':''}" type="button" data-ak="${k}">${o}</button>`).join('')}</div><p class="fb" id="lakfb">${st._ok?'<span class="ok">答對了！可以按下一步囉。</span>':''}</p></div>`;
   b.onclick=e=>{const x=e.target.closest('[data-ak]');if(!x||st._ok)return;const k=+x.dataset.ak;if(k===a.a){st._ok=true;x.classList.add('on');$('#lakfb').innerHTML='<span class="ok">答對了！可以按下一步囉。</span>';gate()}else{x.style.borderColor='var(--berry)';$('#lakfb').innerHTML=`<span class="no">再想想：${a.h||'回頭看看上面的說明。'}</span>`}}};const giv=setInterval(gate,400);
  const anim=()=>{cancelAnimationFrame(raf);const st=L.steps[i],rg=$('#lrange'),t0=performance.now();const fr=now=>{const t=Math.min(1,(now-t0)/(st.dur||1400));svg.innerHTML=st.draw(E(t));rg.value=Math.round(t*100);if(t<1)raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr)};

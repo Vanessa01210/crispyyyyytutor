@@ -30,8 +30,17 @@
     const s = stats(); if (t.read && t.math && t.relax && !t.allDayCounted) { t.allDayCounted = 1; set("today", t); s.allDays = (s.allDays || 0) + 1; set("stats", s); toast("🎉 今天三個任務都完成了！到護照領獎勵吧"); }
   }
   // 數學任務每天依進度出一個：常錯的單元 → 下一堂動畫課 → 下一個沒練過的單元 → 每日一題（一天固定，不會因為重新整理而換）
+  // 老師指定的複習重點：該年級的數學任務都集中在這個單元
+  const FOCUS = { g5: { id: "g5-u7", sem: "a", hu: 7, u: 6, gen: "order5", name: "整數四則計算" } };
   function mathTask(){
-    const t = todayRec(), a = acct(), G = a && /^g[2-6]$/.test(a.grade || "") ? a.grade : null;
+    const t = todayRec(), a = acct(), G = a && /^g[2-6]$/.test(a.grade || "") ? a.grade : null, F = G && FOCUS[G];
+    if (F) {
+      if (t.mt && (t.math || t.mt.focus === F.id)) return t.mt;
+      const p = classData().plan; let mt;
+      if (p && p.g === G && p.focus === F.id && p.nextLes) mt = { type: "les", id: p.nextLes.id, label: `${F.name}：看動畫課`, tip: p.nextLes.title, url: `../math-class/#lesson-${p.nextLes.id}` };
+      else mt = { type: "unit", gen: F.gen, need: 4, n: 0, label: `${F.name}：練 4 題`, tip: "四則運算一題一題練，答對 4 題就完成", url: `../math-class/#pu-${G}-${F.u}` };
+      mt.g = G; mt.focus = F.id; t.mt = mt; set("today", t); return mt;
+    }
     // 帳號年級跟任務年級對不上（例如登入前算的任務），就重新出題
     if (t.mt && (t.math || !G || t.mt.g === G)) return t.mt;
     let p = classData().plan; if (G && p && p.g !== G) p = null; let mt;
@@ -432,5 +441,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
-    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
+    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, FOCUS, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
 })();

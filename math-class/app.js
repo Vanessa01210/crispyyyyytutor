@@ -198,7 +198,7 @@ function vizGate(box,ref,keys){const H=window.HUB;if(H.seen('viz',ref)){H.track(
  ['pointerdown','input','keydown'].forEach(ev=>box.addEventListener(ev,()=>{touched=true},true));
  const paint=()=>{if(!q.isConnected){clearInterval(iv);return}if(!box.classList.contains('hide')&&document.visibilityState==='visible')t++;
   if(touched&&t>=20){clearInterval(iv);quiz1(q,keys,()=>{H.track('viz',ref);q.insertAdjacentHTML('beforeend','<p class="fb"><span class="ok">🎉 圖解完成！+10 🪙</span></p>')});return}
-  q.innerHTML=`<p class="score" style="margin:0">🎯 ${touched?'':'先動手玩一玩上面的圖解，'}${t<20?`再看 ${20-t} 秒，`:''}就會出現小問題，答對領 10 枚酥酥幣</p>`};
+  const msg=`🎯 ${touched?'':'先動手玩一玩上面的圖解，'}${t<20?`再看 ${20-t} 秒，`:''}就會出現小問題，答對領 10 枚酥酥幣`;let pe=q.querySelector('.vqmsg');if(!pe){q.innerHTML='<p class="score vqmsg" style="margin:0"></p>';pe=q.querySelector('.vqmsg')}if(pe.textContent!==msg)pe.textContent=msg};
  const iv=setInterval(paint,1000);paint()}
 /* ---------- 派卷：卷號編碼 ---------- */
 const KEYS=['pv3','addsub','mul1','div1','time3','unit3','frac3','dec3','pv4','round','mul2','div2','order4','angle4','improper','fracw','deccmp','decadd','decmulw','area4','time4','prime','gl5','reduce','add','sub','borrow','mul','fracof','decmul','decdivw','area5','vol','pct','order5','sd','fracdiv','decdiv','ratio','speed','circle','scale','solvex','trees','word','order6','n200','as2','cm2','rel2','cap2','step2','tt1','clk2','tt2','cmp2','n1000','wt2','as3b','shape2','tt0','m2','mix2','cal2','div2b','frac2'];
