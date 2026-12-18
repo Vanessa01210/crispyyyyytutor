@@ -74,7 +74,7 @@ function quiz(keys){st={keys,q:buildDiag(keys),i:0,log:[],fixed:new Set(),rech:n
   const o=t.closest('[data-o]');if(o){q.pick=+o.dataset.o;draw(2);return}
   const r=t.closest('[data-r]');if(r){q.rsn=+r.dataset.r;draw(2);return}
   const c=t.closest('[data-cf]');if(c){q.cf=c.dataset.cf;draw(2);return}
-  if(t.closest('#qnext')&&q.rsn!=null&&q.cf){const wrong=q.o[q.pick][1],rs=q.rs[q.rsn][1];st.log.push({type:'calc',q,wrong,rs,cf:q.cf,refs:TREFS[q.t.k]});
+  if(t.closest('#qnext')&&q.rsn!=null&&q.cf){const wrong=q.o[q.pick][1],rs=q.rs[q.rsn][1];st.log.push({type:'calc',q,wrong,rs,cf:q.cf,refs:TREFS[q.t.k]});if(wrong&&window.WRONG)WRONG.add(q,q.pick,{gen:q.t.gen,g:q.t.g,ref:wrong,src:'卡關診斷'});
    const sus=[...new Set([wrong,D2[rs]?rs:null].filter(Boolean))];
    if(q.re){/* 再確認題不再追問 */}else sus.forEach(ref=>{if(!st.fixed.has(ref)){st.fixed.add(ref);queue(fixQ(ref))}});
    after();return}
@@ -177,24 +177,24 @@ const ansInput=(q,pre)=>{if(q.kind==='mc')return`<div class="popts">${q.opts.map
 const readAns=(box,q)=>q.kind==='mc'?(box.dataset.pick!=null&&box.dataset.pick!==''?+box.dataset.pick:null):[...box.querySelectorAll('[data-f]')].map(x=>x.value.trim());
 const rightAns=q=>q.kind==='mc'?q.opts[q.a]:q.kind==='frac'?showM(q.ans):q.fields.map(f=>`${f.l==='答案'?'':f.l+' '}${MU.fmt(f.ans)}${f.u}`).join('、');
 function practice(box,keys){let right=0,tries=0,cur,done,cnt=0,peek=false;window.HUB.pk(keys);
- const nq=()=>{cur=GEN[keys[Math.floor(Math.random()*keys.length)]]();done=false;peek=false;cnt++;
+ const nq=()=>{const kk=keys[Math.floor(Math.random()*keys.length)];cur=GEN[kk]();cur._k=kk;done=false;peek=false;cnt++;
   box.innerHTML=`<p class="score">第 ${cnt} 題・答對 ${right} / ${tries} 題${tries>=5?'（今天的 5 題完成了！）':''}</p><p class="pq">${cur.q}</p><form class="pa" autocomplete="off">${ansInput(cur)}${cur.kind==='mc'?'':'<button class="btn s g" type="submit">檢查答案</button>'}</form><div class="pacts">${window.SUSU&&SUSU.itemN('hint')?`<button class="vb" type="button" data-p="hint">💡 提示卡（${SUSU.itemN('hint')}）</button>`:''}<button class="vb" type="button" data-p="steps">看詳解</button><button class="vb pri" type="button" data-p="next">下一題</button></div><p class="fb" aria-live="polite"></p><ol class="psteps hide">${cur.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
   box.querySelector('form').onsubmit=e=>{e.preventDefault();chk()}};
  const chk=()=>{const r=judge(cur,readAns(box,cur));if(cur.kind==='mc')box.querySelectorAll('.popt').forEach((b,i)=>{b.classList.toggle('r',i===cur.a&&r.ok!==null);b.classList.toggle('w',i===+box.dataset.pick&&!r.ok)});
-  box.querySelector('.fb').innerHTML=`<span class="${r.ok?'ok':'bad'}">${r.msg}</span>`;if(!done&&r.ok!==null){tries++;window.HUB.pk(keys);if(r.ok){right++;if(peek)box.querySelector('.fb').insertAdjacentHTML('beforeend','<br><small>先看了詳解，這題不給酥酥幣，下一題自己挑戰看看！</small>');else window.HUB.track('prac')}else window.HUB.miss(keys);done=true;box.querySelector('.score').textContent=`第 ${cnt} 題・答對 ${right} / ${tries} 題${tries>=5?'（今天的 5 題完成了！）':''}`}if(r.ok===false)box.querySelector('.psteps').classList.remove('hide')};
+  box.querySelector('.fb').innerHTML=`<span class="${r.ok?'ok':'bad'}">${r.msg}</span>`;if(!done&&r.ok!==null){tries++;window.HUB.pk(keys);if(r.ok){right++;if(peek)box.querySelector('.fb').insertAdjacentHTML('beforeend','<br><small>先看了詳解，這題不給酥酥幣，下一題自己挑戰看看！</small>');else window.HUB.track('prac')}else{window.HUB.miss(keys);if(window.WRONG)WRONG.add(cur,readAns(box,cur),{gen:cur._k,src:'練習題'})}done=true;box.querySelector('.score').textContent=`第 ${cnt} 題・答對 ${right} / ${tries} 題${tries>=5?'（今天的 5 題完成了！）':''}`}if(r.ok===false)box.querySelector('.psteps').classList.remove('hide')};
  box.addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest('[data-po]');if(o){box.dataset.pick=o.dataset.po;chk();return}const p=e.target.closest('[data-p]');if(!p)return;if(p.dataset.p==='next'){box.dataset.pick='';nq()}else if(p.dataset.p==='hint'){if(done||!SUSU.useItem('hint'))return;p.remove();box.querySelector('.fb').innerHTML=`<span class="ok">💡 提示：${cur.steps[0]}</span>`}else{if(!done)peek=true;box.querySelector('.psteps').classList.toggle('hide')}});
  nq()}
 
 
 /* 看完動畫課／圖解後的 1 題小問題：答對才給幣，答錯看詳解再換一題 */
 function quiz1(box,keys,onOk,label){let cur;
- const nq=(msg)=>{cur=GEN[keys[Math.floor(Math.random()*keys.length)]]();box.dataset.pick='';
+ const nq=(msg)=>{const kk=keys[Math.floor(Math.random()*keys.length)];cur=GEN[kk]();cur._k=kk;box.dataset.pick='';
   box.innerHTML=`<p class="score">${label||'🎯 小問題：答對就能領 10 枚酥酥幣'}</p>${msg?`<p class="fb"><span class="bad">${msg}</span></p>`:''}<p class="pq">${cur.q}</p><form class="pa" autocomplete="off">${ansInput(cur)}${cur.kind==='mc'?'':'<button class="btn s g" type="submit">檢查答案</button>'}</form><p class="fb q1fb" aria-live="polite"></p><ol class="psteps hide">${cur.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
   box.querySelector('form').onsubmit=e=>{e.preventDefault();chk()}};
  const chk=()=>{const r=judge(cur,readAns(box,cur));if(r.ok===null){box.querySelector('.q1fb').innerHTML=`<span class="bad">${r.msg}</span>`;return}
   if(cur.kind==='mc')box.querySelectorAll('.popt').forEach((b,i)=>{b.classList.toggle('r',i===cur.a);b.classList.toggle('w',i===+box.dataset.pick&&!r.ok);b.disabled=true});
   if(r.ok){box.querySelector('.q1fb').innerHTML=`<span class="ok">${r.msg}</span>`;box.querySelector('form').querySelectorAll('input,button').forEach(x=>x.disabled=true);onOk();return}
-  window.HUB.miss(keys);box.querySelector('.psteps').classList.remove('hide');
+  window.HUB.miss(keys);if(window.WRONG)WRONG.add(cur,readAns(box,cur),{gen:cur._k,src:'動畫課小問題'});box.querySelector('.psteps').classList.remove('hide');
   box.querySelector('.q1fb').innerHTML=`<span class="bad">${r.msg}</span><br><button class="btn s w" type="button" data-q1="again" style="margin-top:6px">看完詳解了，換一題再試</button>`};
  box.addEventListener('click',e=>{e.stopPropagation();const o=e.target.closest('[data-po]');if(o&&!o.disabled){box.dataset.pick=o.dataset.po;chk();return}if(e.target.closest('[data-q1]'))nq()});
  nq()}
@@ -307,8 +307,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 document.getElementById('home').onclick=()=>go('');
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
 function route(){app.onclick=null;const h=location.hash.slice(1);
- if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h.startsWith('unit-'))return H.unit(app,h.slice(5));if(h.startsWith('uquiz-'))return H.uquiz(app,h.slice(6));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);{const m=/^pu-(g[2-6])-(\d+)$/.exec(h);if(m)return H.play(app,m[1],+m[2])}if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='review'&&window.REVIEW)return window.REVIEW(app);if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
-window.APP={accHTML,accClick,openViz,practice,item,quiz1};
+ if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h.startsWith('unit-'))return H.unit(app,h.slice(5));if(h.startsWith('uquiz-'))return H.uquiz(app,h.slice(6));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);{const m=/^pu-(g[2-6])-(\d+)$/.exec(h);if(m)return H.play(app,m[1],+m[2])}if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='review'&&window.REVIEW)return window.REVIEW(app);if(h==='wrong'&&window.WRONG)return window.WRONG.view(app);if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
+window.APP={accHTML,accClick,openViz,practice,item,quiz1,ansInput,readAns,judge};
 window.addEventListener('hashchange',route);route();
 window.__app={encPaper,decPaper,buildQs,judge,b64e,b64d,KEYS};
 }

@@ -227,7 +227,8 @@
   function isSync(k){ if (!k) return false; if (k.startsWith(P) || k === "susu-class") return true; const a = acct(); return !!(a && k === "dr-scores-" + a.code); }
   function lsKeys(){ const out = []; try { for (let i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch(e){} return out; }
   function snapshot(){ const o = {}; lsKeys().filter(isSync).forEach(k => o[k] = localStorage.getItem(k)); return o; }
-  function summary(){ const S = classData(), c = S.cnt || {}, s = stats(); return { coins: coins(), reads: s.reads.length, perfect: s.perfect.length, math: (c.prac || 0) + (c.daily || 0), cards: (S.cards || []).length, streak: streak(), last: today() }; }
+  function summary(){ const S = classData(), c = S.cnt || {}, s = stats(); return { coins: coins(), reads: s.reads.length, perfect: s.perfect.length, math: (c.prac || 0) + (c.daily || 0), cards: (S.cards || []).length, streak: streak(), last: today(), wu: wrongUnits() }; }
+  function wrongUnits(){ const u = {}; (get("wrong", []) || []).filter(x => !x.done).forEach(x => { const k = String(x.u || "其他").replace(/^.*?・/, ""); u[k] = (u[k] || 0) + 1; }); return u; }
 
   let fbP = null, db = null;
   function js(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load " + src)); document.head.appendChild(s); }); }
