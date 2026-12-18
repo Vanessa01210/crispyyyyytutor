@@ -277,6 +277,10 @@
     })().catch(e => console.warn("susu sync", e)).finally(() => { pushing = null; if (dirty && ready) pushT = setTimeout(push, 1500); });
     return pushing;
   }
+  // 點心會員：第一次登入起算天數，到期後變回一般訪客（這台裝置上的紀錄保留）
+  const expired = d => d && d.type === "member" && d.exp && d.exp < Date.now();
+  function endMember(){ lsDel("susu-acct"); lsDel("susu-sync-at"); ready = false; setTimeout(() => toast("點心會員已經到期囉，紀錄還留在這台裝置上。想繼續使用請問酥酥老師 🍰"), 1200); }
+  function isMember(){ const a = acct(); return !!(a && a.type === "member"); }
   async function startSync(){
     const a = acct(); if (!a) return;
     try {
@@ -284,7 +288,8 @@
       const s = await ref(a.code).get();
       if (!s.exists) { forget(); toast("這個帳號已經不能用了，請問酥酥老師"); return; }
       const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0;
-      if ((d.grade || null) !== (a.grade || null) || d.name !== a.name) lsSet("susu-acct", JSON.stringify({ code: a.code, name: d.name || a.name, grade: d.grade || null }));
+      if (expired(d)) { endMember(); return; }
+      if ((d.grade || null) !== (a.grade || null) || d.name !== a.name || (d.type || null) !== (a.type || null) || (d.exp || null) !== (a.exp || null)) lsSet("susu-acct", JSON.stringify({ code: a.code, name: d.name || a.name, grade: d.grade || null, type: d.type || null, exp: d.exp || null }));
       if ((d.updatedAt || 0) > mine) { applyRemote(d); if (reloadOnce(d.updatedAt)) return; }
       ready = true; if (dirty) push();
     } catch(e) { console.warn("susu sync", e); }
@@ -317,17 +322,19 @@
     let s; try { s = await ref(code).get(); } catch(e) { throw new Error(e && e.code === "permission-denied" ? "老師的資料庫還沒開放登入，請告訴酥酥老師" : "連不上網路，請稍後再試"); }
     if (!s.exists || s.data().pinHash !== await hash(code, pin)) throw new Error("代號或密碼不對，再試一次");
     const d = s.data(), name = d.name || code, C = d.data || {}, used = localStorage.getItem("susu-acct-used") === "1";
+    if (expired(d)) throw new Error("這個點心會員已經到期了，想繼續使用請問酥酥老師");
+    const exp = d.type === "member" ? (d.exp || Date.now() + (d.days || 30) * 864e5) : null;
     const L = {}; lsKeys().forEach(k => { if (k.startsWith(P) || k === "susu-class") L[k] = localStorage.getItem(k); });
     const du = raw("dr-user", null); if (du && du.id) { const v = localStorage.getItem("dr-scores-" + du.id); if (v) L["dr-scores-" + code] = v; }
     const M = !Object.keys(C).length ? L : used ? C : mergeData(C, L);
     // 數學教室還沒填名字，就用老師幫你取的名字
     try { const S = JSON.parse(M["susu-class"] || "{}"); if (!S.name) S.name = name; if (/^g[2-6]$/.test(d.grade || "")) S.grade = d.grade; M["susu-class"] = JSON.stringify(S); } catch(e){}
     lsKeys().forEach(k => { if (k.startsWith(P) || k === "susu-class") lsDel(k); });
-    lsSet("susu-acct", JSON.stringify({ code, name, grade: d.grade || null })); lsSet("susu-acct-used", "1");
+    lsSet("susu-acct", JSON.stringify({ code, name, grade: d.grade || null, type: d.type || null, exp })); lsSet("susu-acct-used", "1");
     lsSet("dr-user", JSON.stringify({ id: code, name }));
     for (const k in M) lsSet(k, M[k]);
     const at = Date.now();
-    try { await ref(code).set({ data: snapshot(), summary: summary(), updatedAt: at, lastLogin: at }, { merge: true }); } catch(e) { throw new Error(e && e.code === "permission-denied" ? "老師的資料庫還沒開放存檔，請告訴酥酥老師" : "存檔失敗，請再試一次"); }
+    try { await ref(code).set({ data: snapshot(), summary: summary(), updatedAt: at, lastLogin: at, ...(exp && !d.exp ? { exp } : {}) }, { merge: true }); } catch(e) { throw new Error(e && e.code === "permission-denied" ? "老師的資料庫還沒開放存檔，請告訴酥酥老師" : "存檔失敗，請再試一次"); }
     lsSet("susu-sync-at", String(at));
     return name;
   }
@@ -347,6 +354,7 @@
   }
   async function exchange(n){
     const a = acct(); if (!a) throw new Error("要先登入才能換章喔");
+    if (a.type === "member") throw new Error("換章是家教學生專用的喔");
     n = Math.floor(n); if (!(n >= 1)) throw new Error("至少換 1 個章");
     await cloud(); const r = ref(a.code), d = (await r.get()).data() || {};
     const wk = weekKey(), used = d.stampWeek && d.stampWeek.week === wk ? d.stampWeek.n : 0;
@@ -441,5 +449,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
-    acct, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, FOCUS, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
+    acct, isMember, login, logout, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, FOCUS, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
 })();
