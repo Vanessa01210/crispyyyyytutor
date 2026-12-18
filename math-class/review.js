@@ -16,14 +16,27 @@ function units(g,sem){const I=window.ISLAND.find(x=>x.id===g),LS=(window.LESSONS
  return I.units.map((u,i)=>({name:u.name,i})).filter(o=>sem==='a'?o.i<10:o.i>=10).map(o=>({name:o.name,les:LS.filter(l=>+l.ref.split('-')[1]===o.i),pu:o.i}))}
 function makePlan(st){const us=units(st.g,st.sem).filter((u,k)=>st.sel.includes(k)),t0=today(),ex=new Date(st.date+'T00:00:00'),days=Math.round((ex-t0)/864e5);
  if(!(days>=1)||!us.length)return null;const n=st.min===20?10:5,res=days>=4?2:days>=2?1:0,D=days-res,per=Math.ceil(us.length/D),out=[];
- const uTask=(u,again)=>{const l=u.les[0],items=[];if(!again&&l)items.push({t:`看動畫課：${l.title}`,go:`lesson-${l.id}`});
-  if(st.min===20&&!again&&u.les[1])items.push({t:`再看一堂：${u.les[1].title}`,go:`lesson-${u.les[1].id}`});
-  if(u.pu!=null)items.push({t:`${again?'再':''}練 ${n} 題`,go:`pu-${st.g}-${u.pu}`});else if(again&&l)items.push({t:`重看動畫課，答對最後的小問題`,go:`lesson-${l.id}`});return{u:u.name,items}};
+ const uTask=(u,again)=>{const l=u.les[0],items=[];if(!again&&l)items.push({t:`看動畫課：${l.title}`,s:'看動畫課',go:`lesson-${l.id}`});
+  if(st.min===20&&!again&&u.les[1])items.push({t:`再看一堂：${u.les[1].title}`,s:'再看一堂',go:`lesson-${u.les[1].id}`});
+  if(u.pu!=null)items.push({t:`${again?'再':''}練 ${n} 題`,s:`${again?'再':''}練 ${n} 題`,go:`pu-${st.g}-${u.pu}`});else if(again&&l)items.push({t:`重看動畫課，答對最後的小問題`,s:'重看動畫課',go:`lesson-${l.id}`});return{u:u.name,again,items}};
  for(let d=0;d<D;d++){let blk;if(D>=us.length){const k=d%us.length;blk=[uTask(us[k],d>=us.length)]}else blk=us.slice(d*per,d*per+per).map(u=>uTask(u));if(blk.length)out.push({blk})}
- if(res===2)out.push({blk:[{u:'綜合複習',items:[{t:'月考模擬：當小老師改考卷，找出哪一步錯',go:'exam'},{t:'每日一題',go:'daily'}]}]});
- if(res>=1)out.push({blk:[{u:'考前檢查',items:[{t:'做一次卡關診斷，看看還有沒有卡住的觀念',go:`parent-${st.g}`}]}]});
- out.forEach((o,i)=>{const d=new Date(t0);d.setDate(d.getDate()+i);o.date=`${d.getMonth()+1}月${d.getDate()}日（${WK[d.getDay()]}）`});return{days,list:out}}
+ if(res===2)out.push({blk:[{u:'綜合複習',items:[{t:'月考模擬：當小老師改考卷，找出哪一步錯',s:'月考模擬',go:'exam'},{t:'每日一題',s:'每日一題',go:'daily'}]}]});
+ if(res>=1)out.push({blk:[{u:'考前檢查',items:[{t:'做一次卡關診斷，看看還有沒有卡住的觀念',s:'卡關診斷',go:`parent-${st.g}`}]}]});
+ out.forEach((o,i)=>{const d=new Date(t0);d.setDate(d.getDate()+i);o.d=d;o.date=`${d.getMonth()+1}月${d.getDate()}日（${WK[d.getDay()]}）`});return{days,list:out}}
 
+/* 列印用：A4 橫式月曆，一頁看完整個計畫 */
+function sheet(st,P){const t0=P.list[0].d,ex=new Date(st.date+'T00:00:00'),off=t0.getDay(),cells=[];for(let i=0;i<off;i++)cells.push(null);
+ P.list.forEach((o,i)=>cells.push({o,i}));cells.push({exam:ex});while(cells.length%7)cells.push(null);const rows=cells.length/7,fs=rows>5?11:rows>4?12.5:14,rh=(158/rows).toFixed(1);
+ const cell=c=>{if(!c)return'<td class="e"></td>';if(c.exam)return`<td class="x"><div class="dn">${ex.getMonth()+1}/${ex.getDate()}</div><div class="xt">🎯 考試日</div><div class="xs">加油！</div></td>`;
+  const o=c.o;return`<td><div class="dn"><span>第 ${c.i+1} 天</span><span>${o.d.getMonth()+1}/${o.d.getDate()}</span></div>${o.blk.map(b=>`<div class="un">${esc(b.u)}${b.again?'<small>（複習）</small>':''}</div>${b.items.map(x=>`<div class="tk"><i></i>${esc(x.s||x.t)}</div>`).join('')}`).join('')}</td>`};
+ let tr='';for(let r=0;r<rows;r++)tr+='<tr>'+cells.slice(r*7,r*7+7).map(cell).join('')+'</tr>';
+ return`<div id="rsheet" style="--fs:${fs}px;--rh:${rh}mm"><div class="sh"><div><b>${GNM[st.g]}${SN[st.sem]}・數學期末考複習計畫</b><span>姓名：＿＿＿＿＿＿　考試日：${ex.getMonth()+1} 月 ${ex.getDate()} 日　共 ${P.list.length} 天，每天 ${st.min} 分鐘</span></div><em>酥酥老師家教</em></div>
+ <table><thead><tr>${[...WK].map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table>
+ <div class="sf">做完一項就在 ○ 打勾。動畫課和題目都在「酥酥數學點心教室」：vanessa01210.github.io/crispyyyyytutor/math-class</div></div>`}
+function printSheet(st,P){let el=document.getElementById('rsheet');if(el)el.remove();document.body.insertAdjacentHTML('beforeend',sheet(st,P));
+ let ps=document.getElementById('rpage');if(!ps){ps=document.createElement('style');ps.id='rpage';document.head.appendChild(ps)}ps.textContent='@page{size:A4 landscape;margin:8mm}';
+ document.body.classList.add('rprint');const done=()=>{document.body.classList.remove('rprint');ps.textContent='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print()}
+window.REVIEW_SHEET=sheet;
 function view(app){const st=Object.assign({g:(window.HUB&&window.HUB.AG&&window.HUB.AG())||'g5',sem:window.semNow?semNow():'a',min:10,date:'',sel:null,done:{}},ld());
  if(!st.date){const d=today();d.setDate(d.getDate()+21);st.date=ymd(d)}
  const us=units(st.g,st.sem);if(!st.sel||st.sel.some(k=>k>=us.length))st.sel=us.map((_,k)=>k);
@@ -52,7 +65,7 @@ function view(app){const st=Object.assign({g:(window.HUB&&window.HUB.AG&&window.
   if(x=q('[data-rm]')){st.min=+x.dataset.rm;return re()}
   if(x=q('[data-ru]')){const k=+x.dataset.ru;st.sel=st.sel.includes(k)?st.sel.filter(y=>y!==k):[...st.sel,k].sort((a,b)=>a-b);return re()}
   if(t.id==='rmake'){st.made=1;re();const c=app.querySelectorAll('.card')[1];if(c)c.scrollIntoView({behavior:'smooth'});return}
-  if(t.id==='rprint'){window.print();return}};
+  if(t.id==='rprint'){printSheet(st,P);return}};
  app.onchange=e=>{const t=e.target;if(t.id==='rdate'){st.date=t.value;return re()}if(t.dataset.rd!=null){const i=+t.dataset.rd,d=st.done[pid]||[];st.done[pid]=t.checked?[...d,i]:d.filter(y=>y!==i);return re()}};
 }
 window.REVIEW=view;

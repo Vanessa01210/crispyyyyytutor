@@ -330,6 +330,15 @@ table.sd td.f{background:var(--butter)}
 .rchk{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:74px;text-align:center;font-size:16px;cursor:pointer}.rchk input{width:24px;height:24px;accent-color:var(--sage-d)}.rchk small{color:var(--muted);font-size:13px}
 .rbody{flex:1}.rbody b{font-weight:400;font-size:17px;color:var(--pink-d)}.rbody ul{margin:4px 0 8px;padding-left:20px}.rbody li{margin:3px 0;font-size:15px}
 @media print{.noprint,header,.site-head,#susuChip,.back[data-go=""]{display:none!important}.rday{break-inside:avoid}}
+#rsheet{display:none}
+@media print{body.rprint>*:not(#rsheet){display:none!important}body.rprint{background:#fff!important}body.rprint #rsheet{display:block;font-family:"ToneOZ Tsuipita","LXGW WenKai TC",sans-serif;color:#3f3129}}
+#rsheet .sh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #c9776d;padding-bottom:4px;margin-bottom:6px}#rsheet .sh b{font-size:22px;font-weight:400;display:block}#rsheet .sh span{font-size:13px}#rsheet .sh em{font-style:normal;color:#c9776d;font-size:15px}
+#rsheet table{width:100%;border-collapse:collapse;table-layout:fixed}#rsheet th{background:#f6d6d2;font-weight:400;font-size:13px;padding:2px;border:1.5px solid #8a6f5e;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rsheet td{border:1.5px solid #8a6f5e;vertical-align:top;padding:3px 5px;font-size:var(--fs);line-height:1.4;height:var(--rh)}#rsheet td.e{background:#f7f3ee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rsheet .dn{display:flex;justify-content:space-between;font-size:12px;color:#6b584c;border-bottom:1px dashed #b9a596;margin-bottom:2px}#rsheet .un{color:#b4554c;margin-top:2px}#rsheet .un small{color:#6b584c;font-size:.85em}
+#rsheet .tk{display:flex;align-items:center;gap:4px}#rsheet .tk i{flex:none;width:.95em;height:.95em;border:1.5px solid #3f3129;border-radius:50%}
+#rsheet td.x{background:#fde9c9;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rsheet .xt{font-size:18px;margin-top:6px}#rsheet .xs{font-size:12px}
+#rsheet .sf{font-size:11px;color:#6b584c;margin-top:4px;text-align:right}
 </style>
 </head>
 <body>
@@ -352,6 +361,6 @@ table.sd td.f{background:var(--butter)}
 <script src="sem.js?v=1217w"></script><script src="hu.js?v=1217w"></script><script src="lessons13.js?v=1217x"></script>
 <script src="../susu.js?v=1217y"></script>
 <script src="hub.js?v=1219b"></script>
-<script src="review.js?v=1219b"></script><script src="app.js?v=1219a"></script><script src="frac.js"></script>
+<script src="review.js?v=1219d"></script><script src="app.js?v=1219a"></script><script src="frac.js"></script>
 </body>
 </html>
