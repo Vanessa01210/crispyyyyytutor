@@ -107,7 +107,9 @@ function diagResult(){window.HUB.setG(ps.g);window.HUB.track('diag');const all=j
   ${g?`<div class="gsec"><h4>接下來一週</h4><p>${esc(g.prac)}</p><p class="done" style="margin-top:6px">學會的標準：${esc(g.done)}</p></div>`:''}
   <div class="btns">${it.v?'<button class="btn s g" type="button" data-act="viz" aria-expanded="false">看圖解</button>':''}<button class="btn s w" type="button" data-act="prac" aria-expanded="false">練 5 題</button><button class="btn s" type="button" data-sheet>免費下載補強練習卷</button></div>
   <p class="msg hide" data-smsg></p><div class="panel vbox hide"></div><div class="panel pbox hide"></div></div></div>`;
-  const sem=(DG.find(x=>x.k===tt.k)||{}).sem||'a';h+=trialCTA(tt.g,sem,it.t)}
+  const sem=(DG.find(x=>x.k===tt.k)||{}).sem||'a',rl=recLes(main.ref);
+  if(rl.length)h+=`<div class="plan" style="margin-top:14px"><h3 style="margin:0">先看這幾堂動畫課</h3><p class="small" style="margin:4px 0 0">每堂 2～3 分鐘，看完再回來練 5 題。</p><div class="btns">${rl.map(l=>`<button class="btn s g" type="button" data-go="lesson-${l.id}">▶ ${esc(l.title)}</button>`).join('')}</div></div>`;
+  h+=trialCTA(tt.g,sem,it.t,huName(main.ref,tt.g,sem))}
  let num=2;const sec=(title,note,list)=>{if(!list.length)return;h+=`<h2 style="margin-top:28px">${title}（${list.length}）</h2><p class="small" style="margin-top:-6px">${note}</p>`;list.forEach(e=>{h+=accHTML(e.ref,num++,(e.t?e.t.label+'・':'')+[...e.pos,...e.mid,...e.neg].join('；'),false)})};
  sec('確定卡住',`錯了 2 次以上，或答案和想法都指向同一個迷思。`,stuck.filter(e=>e!==main));
  sec('待觀察','只有 1 題看到這個迷思，可能是一時看錯，過幾天再測一次。',sus.filter(e=>e!==main));
@@ -122,7 +124,12 @@ function diagResult(){window.HUB.setG(ps.g);window.HUB.track('diag');const all=j
   if(accClick(e))return;if(t.id==='again'){quiz(st.keys);return}if(t.id==='back2'){parent();return}
   if(t.id==='share'){const nm=l=>l.map(x=>item(x.ref).it.t).join('、');copy(`【酥酥老師數學診斷】${GN[g0]}，做了 ${nq} 題。${stuck.length?'確定卡住：'+nm(stuck)+'。':''}${sus.length?'待觀察：'+nm(sus)+'。':''}${care.length?'可能是粗心：'+nm(care)+'。':''}${!stuck.length&&!sus.length?'沒有看到卡住的觀念！':''}`,document.getElementById('copied'),'已複製，可以貼到 LINE 傳給老師')}}}
 
-function trialCTA(g,sem,topic){if(!TRIAL[g+sem])return`<div class="cta"><h2>想有系統地補起來？</h2><p>${topic?`「${esc(topic)}」可以先照上面的方法陪孩子練，再用「練 5 題」多練幾次。`:''}${GN[g]}的《加點心》講義還在準備中，可以先到免費資源下載練習卷，或直接問酥酥老師。</p><div class="btns"><a class="btn" href="${SITE}#resources" target="_blank" rel="noopener">免費資源下載</a>${LINE_OA?`<a class="btn g" href="${LINE_OA}" target="_blank" rel="noopener">加 LINE 問老師</a>`:`<a class="btn g" href="${THREADS}" target="_blank" rel="noopener">私訊酥酥老師</a>`}</div></div>`;return`<div class="cta"><h2>《加點心》${GN[g]}${SEMN[sem]}講義</h2><p>${topic?`「${esc(topic)}」這個觀念，講義裡有完整的重點圖解和分級練習。`:'每個單元都有重點圖解、小心陷阱和分級練習。'}先免費看試閱，適合再帶回家。</p>
+/* 診斷結果：推薦對應的動畫課、講義單元名稱（只到單元，不寫小節和題號） */
+function recLes(ref){const g=ref.split('-')[0],L=(window.LESSONS||[]).filter(l=>!l.unit&&l.g===g&&semOf(l.ref,l.id)!=='x');let r=L.filter(l=>l.ref===ref);
+ if(r.length<3&&window.huOf){const s0=semOf(ref),hu=huOf(null,ref,g);if(hu)r=r.concat(L.filter(l=>!r.includes(l)&&huOf(l,l.ref,g)===hu&&(s0==='ab'||semIn(semOf(l.ref,l.id),s0))))}
+ if(!r.length){const u=ref.split('-')[1];r=L.filter(l=>l.ref.split('-')[1]===u)}return r.slice(0,3)}
+function huName(ref,g,sem){if(!window.HU||!window.HU[g]||!window.huOf)return'';const s0=semOf(ref),s=s0==='a'||s0==='b'?s0:sem,n=huOf(null,ref,g);return n&&window.HU[g][s]?`第 ${n} 單元〈${window.HU[g][s][n-1]}〉`:''}
+function trialCTA(g,sem,topic,un){if(!TRIAL[g+sem])return`<div class="cta"><h2>想有系統地補起來？</h2><p>${topic?`「${esc(topic)}」可以先照上面的方法陪孩子練，再用「練 5 題」多練幾次。`:''}${GN[g]}的《加點心》講義還在準備中，可以先到免費資源下載練習卷，或直接問酥酥老師。</p><div class="btns"><a class="btn" href="${SITE}#resources" target="_blank" rel="noopener">免費資源下載</a>${LINE_OA?`<a class="btn g" href="${LINE_OA}" target="_blank" rel="noopener">加 LINE 問老師</a>`:`<a class="btn g" href="${THREADS}" target="_blank" rel="noopener">私訊酥酥老師</a>`}</div></div>`;return`<div class="cta"><h2>《加點心》${GN[g]}${SEMN[sem]}講義</h2><p>${topic?`「${esc(topic)}」這個觀念，${un?`在《加點心》${GN[g]}${SEMN[sem]}講義${un}，`:'講義裡'}有完整的重點圖解和分級練習。`:'每個單元都有重點圖解、小心陷阱和分級練習。'}先免費看試閱，適合再帶回家。</p>
  <div class="btns"><a class="btn" href="${trialURL(g,sem)}" target="_blank" rel="noopener">免費看試閱</a><a class="btn w" href="${SITE}#shop" target="_blank" rel="noopener">購買講義</a>${LINE_OA?`<a class="btn g" href="${LINE_OA}" target="_blank" rel="noopener">加 LINE 問老師</a>`:`<a class="btn g" href="${THREADS}" target="_blank" rel="noopener">私訊酥酥老師</a>`}</div></div>`}
 function sheet(gen,g,label,btn,msgEl){const p={seed:Math.floor(Math.random()*1e9),g,n:10,keys:[gen]};makePDF(p,btn,msgEl,`${label}補強練習卷`)}
 
@@ -300,7 +307,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 document.getElementById('home').onclick=()=>go('');
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
 function route(){app.onclick=null;const h=location.hash.slice(1);
- if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h.startsWith('unit-'))return H.unit(app,h.slice(5));if(h.startsWith('uquiz-'))return H.uquiz(app,h.slice(6));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);{const m=/^pu-(g[2-6])-(\d+)$/.exec(h);if(m)return H.play(app,m[1],+m[2])}if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
+ if(!h)return home();if(h==='parent')return parent();{const H=window.HUB;if(h==='lesson'||h==='concept')return H.lessons(app);if(h.startsWith('lesson-'))return H.lessons(app,h.slice(7));if(h.startsWith('unit-'))return H.unit(app,h.slice(5));if(h.startsWith('uquiz-'))return H.uquiz(app,h.slice(6));if(h==='reading')return H.reading(app);if(h==='exam'||h==='fix')return H.exam(app);if(h==='play')return H.play(app);{const m=/^pu-(g[2-6])-(\d+)$/.exec(h);if(m)return H.play(app,m[1],+m[2])}if(h==='daily')return H.daily(app);if(h==='cards'||h==='me')return H.cards(app)}{const m=/^parent-(g2|g3|g4|g5|g6)$/.exec(h);if(m)return parent(m[1])}if(h==='review'&&window.REVIEW)return window.REVIEW(app);if(h==='teacher')return teacher();if(h.startsWith('m-'))return single(h.slice(2));if(h.startsWith('p-'))return paper(h);home()}
 window.APP={accHTML,accClick,openViz,practice,item,quiz1};
 window.addEventListener('hashchange',route);route();
 window.__app={encPaper,decPaper,buildQs,judge,b64e,b64d,KEYS};
