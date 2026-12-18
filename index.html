@@ -338,6 +338,7 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 .demo{background:var(--honey-soft);color:#8a6a1f;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:99px;font-size:15px;z-index:50;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
+.spam-tip{margin:14px auto 0;max-width:420px;text-align:left;background:#fff6e5;border:2px dashed #e0a458;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.7;color:#5a4033}.spam-tip b{display:block;margin-bottom:4px;color:#b86b2b}.spam-tip b.em{display:inline;margin:0;color:#c0392b}
 </style>
 <link rel="stylesheet" href="fonts/tsuipita-more.css">
 </head>
@@ -781,7 +782,8 @@ function renderModal(){
     m.innerHTML = head("訂單已送出") + `
       <div class="success"><svg width="56" height="56"><use href="#i-heart"/></svg>
         <p>謝謝你的購買！你的訂單編號是</p><div class="order-id">${lastOrderId}</div>
-        <p class="notice">確認入帳後，${lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br>沒收到的話請檢查垃圾郵件匣，或私訊 IG ${SITE.contact.handle}。</p>
+        <p class="notice">確認入帳後，${lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br></p>
+        <div class="spam-tip"><b>📬 請注意：電子檔可能被當成垃圾郵件</b>因為是第一次收到我們的信，信箱可能會把它歸到「垃圾郵件」或「促銷內容」。<br><b class="em">訂購超過 2 天還沒收到檔案，請務必到信箱的垃圾郵件匣找一找</b>，找到後可以按「這不是垃圾郵件」。還是找不到的話，請私訊 IG ${SITE.contact.handle}。</div>
         <button class="btn btn-primary" style="margin-top:16px" onclick="closeCheckout()">完成</button></div>`;
   }
 }
