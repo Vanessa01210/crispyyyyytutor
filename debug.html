@@ -14,13 +14,13 @@ async function step(n,fn,ms){const d=row(n);try{const r=await T(fn(),ms);d(true,
  row('瀏覽器')(true,navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
  row('登入的帳號')(!!a,a?`${a.name}（${a.code}）`:'沒有登入');
  await step('IndexedDB',()=>new Promise((o,n)=>{const r=indexedDB.open('susu-idb-probe');r.onsuccess=()=>{r.result.close();o('正常')};r.onerror=()=>n(new Error('錯誤'));r.onblocked=()=>n(new Error('被擋住'))}),5000);
- const V="https://www.gstatic.com/firebasejs/10.12.2/";
- if(!await step('載入程式',async()=>{await js(V+'firebase-app-compat.js');await js(V+'firebase-auth-compat.js');await js(V+'firebase-firestore-compat.js')},20000))return;
- const app=firebase.initializeApp(FB,'dbg'),au=app.auth();
- const u=await step('讀取登入狀態',()=>new Promise(o=>{const off=au.onAuthStateChanged(x=>{off();o(x?'已有身分':'沒有身分')})}),15000);
- if(u!=='已有身分')await step('匿名登入',async()=>{await au.signInAnonymously();return '成功'},20000);
- const db=app.firestore();
- if(a)await step('讀取帳號資料',async()=>{const s=await db.doc(`${COL}/students/${a.code}`).get();return s.exists?`有資料，問題 ${(s.data().ask||[]).length} 題`:'找不到帳號'},20000);
+ const V="https://www.gstatic.com/firebasejs/10.8.0/";let A,U,F;
+ if(!await step('載入程式',async()=>{[A,U,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')])},20000))return;
+ const app=A.initializeApp(FB,'dbg'),au=U.initializeAuth(app,{persistence:[U.browserLocalPersistence,U.inMemoryPersistence]});
+ const u=await step('讀取登入狀態',async()=>{await au.authStateReady();return au.currentUser?'已有身分':'沒有身分'},15000);
+ if(u!=='已有身分')await step('匿名登入',async()=>{await U.signInAnonymously(au);return '成功'},20000);
+ const fs=F.getFirestore(app);
+ if(a)await step('讀取帳號資料',async()=>{const s=await F.getDoc(F.doc(fs,`${COL}/students/${a.code}`));return s.exists()?`有資料，問題 ${(s.data().ask||[]).length} 題`:'找不到帳號'},20000);
  row('全部完成')(true,`共 ${((Date.now()-t0)/1000).toFixed(1)} 秒`);
 })();
 </script></body></html>

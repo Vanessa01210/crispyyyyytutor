@@ -52,22 +52,25 @@ async function pinHash(code, pin){ const b = await crypto.subtle.digest("SHA-256
 const sdoc = id => db.doc(`${COL}/students/${id}`);
 const toast = t => { const el = document.createElement("div"); el.textContent = t; el.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:99px;z-index:9;font-size:15px"; document.body.appendChild(el); setTimeout(() => el.remove(), 1800); };
 
+let F, U;
 async function boot(){
-  const V = "https://www.gstatic.com/firebasejs/10.12.2/";
-  try { if (!window.firebase) await js(V + "firebase-app-compat.js"); if (!firebase.auth) await js(V + "firebase-auth-compat.js"); if (!firebase.firestore) await js(V + "firebase-firestore-compat.js"); }
+  const V = "https://www.gstatic.com/firebasejs/10.8.0/"; let A;
+  try { [A, U, F] = await Promise.all([import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")]); }
   catch(e){ $("app").innerHTML = `<div class="card"><p>連不上網路，請重新整理。</p></div>`; return; }
-  await new Promise(ok => { let d = false; const f = v => { if (!d) { d = true; if (!v) { try { Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true }); } catch(e) {} } ok(); } };
-    try { const r = indexedDB.open("susu-idb-probe"); r.onsuccess = () => { try { r.result.close(); } catch(e) {} f(true); }; r.onerror = () => f(false); r.onblocked = () => f(false); } catch(e) { f(false); } setTimeout(() => f(false), 2500); });
-  const app = firebase.initializeApp(FB, "admin"); auth = app.auth(); db = app.firestore(); try { db.settings({ experimentalForceLongPolling: true, merge: true }); } catch(e) {}
-  auth.onAuthStateChanged(u => {
+  const app = A.initializeApp(FB, "admin"); auth = U.getAuth(app); const fs = F.getFirestore(app);
+  const wrap = r => ({ set: (v, o) => F.setDoc(r, v, o || {}), update: v => F.updateDoc(r, v), delete: () => F.deleteDoc(r) });
+  db = { fs, doc: p => wrap(F.doc(fs, p)) };
+  let unsub = null;
+  U.onAuthStateChanged(auth, u => {
+    if (unsub) { unsub(); unsub = null; }
     if (!u || u.isAnonymous || (u.email || "").toLowerCase() !== ADMIN) return signInView(u);
-    db.collection(`${COL}/students`).onSnapshot(s => { list = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => { console.error(e); $("app").innerHTML = `<div class="card"><p>讀不到資料，可能是 Firebase 規則還沒加上。</p></div>`; });
+    unsub = F.onSnapshot(F.collection(fs, `${COL}/students`), s => { list = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => { console.error(e); $("app").innerHTML = `<div class="card"><p>讀不到資料，可能是 Firebase 規則還沒加上。</p></div>`; });
   });
 }
 function signInView(u){
   $("app").innerHTML = `<div class="card" style="text-align:center"><p>${u && !u.isAnonymous ? `目前登入的是 ${esc(u.email)}，不是老師的帳號。` : "請用老師的 Google 帳號登入。"}</p><button class="btn p" id="gin">用 Google 登入</button>${u && !u.isAnonymous ? ` <button class="btn" id="gout">登出</button>` : ""}<p class="small muted">從 LINE 打開的話，請改用 Safari 或 Chrome。</p></div>`;
-  $("gin").onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => { if (!/popup-closed|cancelled-popup/.test(e.code || "")) alert("登入失敗：" + (e.message || e)); });
-  if ($("gout")) $("gout").onclick = () => auth.signOut();
+  $("gin").onclick = () => U.signInWithPopup(auth, new U.GoogleAuthProvider()).catch(e => { if (!/popup-closed|cancelled-popup/.test(e.code || "")) alert("登入失敗：" + (e.message || e)); });
+  if ($("gout")) $("gout").onclick = () => U.signOut(auth);
 }
 /* 會員狀態 */
 const isM = s => s.type === "member";
@@ -91,7 +94,7 @@ function render(){
     <button role="tab" data-t="ask" aria-selected="${tab === "ask"}">問老師${nq ? `<span class="badge">${nq}</span>` : ""}</button>
     <button role="tab" data-t="due" aria-selected="${tab === "due"}">到期提醒${ns ? `<span class="badge">${ns}</span>` : ""}</button>
     <button role="tab" data-t="out" aria-selected="false" style="margin-left:auto">登出</button></div><div id="body"></div>`;
-  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { if (b.dataset.t === "out") return auth.signOut(); tab = b.dataset.t; render(); });
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { if (b.dataset.t === "out") return U.signOut(auth); tab = b.dataset.t; render(); });
   ({ acct: acctView, ask: askView, due: dueView })[tab]();
 }
 
@@ -160,10 +163,10 @@ async function act(a, s, b){
       made = { code: s.id, pin, name: s.name, grade: s.grade, member: isM(s), days: s.days || 30, reset: true }; tab = "acct"; render(); window.scrollTo(0, 0);
     } else if (a === "ppin") {
       if (!confirm(`要重設「${s.name}」的家長密碼嗎？家長下次進家長專區時會重新設定。`)) return;
-      await sdoc(s.id).update({ [new firebase.firestore.FieldPath("data", "susu-relax-ppin")]: firebase.firestore.FieldValue.delete(), updatedAt: Date.now() }); toast("家長密碼已重設");
+      await sdoc(s.id).update({ "data.susu-relax-ppin": F.deleteField(), updatedAt: Date.now() }); toast("家長密碼已重設");
     } else if (a === "type") {
       const toM = !isM(s); if (!confirm(`要把「${s.name}」改成${toM ? "點心會員（30 天，從下次登入開始算）" : "家教學生（沒有期限，可以換章）"}嗎？`)) return;
-      await sdoc(s.id).update(toM ? { type: "member", days: 30, exp: firebase.firestore.FieldValue.delete() } : { type: "tutor", exp: firebase.firestore.FieldValue.delete() });
+      await sdoc(s.id).update(toM ? { type: "member", days: 30, exp: F.deleteField() } : { type: "tutor", exp: F.deleteField() });
     } else if (a === "del") {
       if (!confirm(`確定要刪除「${s.name}」的帳號嗎？酥酥幣和紀錄會一起刪掉，不能復原。`)) return;
       await sdoc(s.id).delete();
