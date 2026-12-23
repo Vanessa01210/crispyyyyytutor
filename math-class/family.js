@@ -52,7 +52,12 @@ function view(app){const a=window.SUSU&&SUSU.acct();
   if(t.id==='flock'){try{sessionStorage.removeItem('susu-parent-ok')}catch(x){}location.hash='';return}
   if(t.id==='fsend'){const ta=document.getElementById('fq'),fb=document.getElementById('ffb');t.disabled=true;fb.textContent='送出中…';try{await SUSU.askSend(ta.value);SUSU.toast('已送出，老師回覆後會出現在這裡');askBox()}catch(x){fb.textContent=x.message||'送出失敗，請稍後再試';t.disabled=false}}};
  askBox()}
-async function askBox(){const el=document.getElementById('fask');if(!el)return;let L;try{L=await SUSU.askList()}catch(e){el.querySelector('p').textContent='連不上網路，請稍後再試';return}
+let askSeq=0;
+async function askBox(){const my=++askSeq,box=()=>document.getElementById('fask');if(!box())return;let L;
+ const fail=msg=>{const el=box();if(!el||my!==askSeq)return;el.innerHTML=`<h3 style="margin:0">✉️ 問老師</h3><p class="small">${msg}</p><div class="btns"><button class="btn s" type="button" id="faskre">再試一次</button></div>`;document.getElementById('faskre').onclick=()=>{box().innerHTML='<h3 style="margin:0">✉️ 問老師</h3><p class="small">讀取中…</p>';askBox()}};
+ try{L=await Promise.race([SUSU.askList(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))])}
+ catch(e){console.warn('askList',e);fail(e&&e.message==='timeout'?'讀取太久了，可能網路不穩。':'連不上網路，請稍後再試。');return}
+ const el=box();if(!el||my!==askSeq)return;
  const m=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7),left=Math.max(0,SUSU.ASK_MAX-L.filter(x=>x.m===m).length);
  el.innerHTML=`<h3 style="margin:0">✉️ 問老師 <small style="font-size:14px;color:var(--muted)">這個月還能問 ${left} 題${left?'':'，下個月 1 號恢復'}</small></h3>
  ${left?`<p class="small" style="margin:6px 0">寫下題目和孩子卡住的地方，例如「五上通分：孩子不知道要用哪個數當公分母」。酥酥老師會在一週內回覆。</p><textarea id="fq" rows="4" maxlength="600" style="width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px;box-sizing:border-box"></textarea><div class="btns"><button class="btn s" type="button" id="fsend">送出問題</button></div><p class="fb" id="ffb"></p>`:''}

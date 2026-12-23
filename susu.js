@@ -109,14 +109,20 @@
   }
   // ---------- 問老師：每個月 2 題，存在帳號資料裡，老師在管理後台回覆 ----------
   const ASK_MAX = 2;
-  async function askList(){ const a = acct(); if (!a) return []; await cloud(); const d = (await ref(a.code).get()).data() || {}; return d.ask || []; }
+  let lastAsk = null;
+  const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+  async function askList(){
+    const a = acct(); if (!a) return [];
+    try { await within(cloud(), 8000); const d = (await within(ref(a.code).get(), 8000)).data() || {}; lastAsk = d.ask || []; return lastAsk; }
+    catch(e){ console.warn("askList", e); if (lastAsk) return lastAsk; throw e; }
+  }
   async function askSend(text){
     const a = acct(); if (!a) throw new Error("要先登入才能問老師"); text = String(text || "").trim();
     if (text.length < 5) throw new Error("請多寫一點，讓老師看得懂題目和卡住的地方"); if (text.length > 600) throw new Error("最多 600 個字");
-    await cloud(); const r = ref(a.code), d = (await r.get()).data() || {}, L = d.ask || [], m = today().slice(0, 7);
+    await within(cloud(), 10000); const r = ref(a.code), d = (await within(r.get(), 10000)).data() || {}, L = d.ask || [], m = today().slice(0, 7);
     if (L.filter(x => x.m === m).length >= ASK_MAX) throw new Error(`這個月的 ${ASK_MAX} 題已經問完了，下個月 1 號恢復`);
     L.push({ id: Date.now().toString(36), at: Date.now(), m, q: text, a: "", aAt: 0 });
-    await r.set({ ask: L.slice(-24), askNew: true }, { merge: true }); return L;
+    await within(r.set({ ask: L.slice(-24), askNew: true }, { merge: true }), 10000); lastAsk = L; return L;
   }
 
   // ---------- 讀報存摺：每讀一份報記一行；結存＝讀報累積賺到的幣（含定存利息） ----------
@@ -289,7 +295,7 @@
     pushing = (async () => {
       const r = ref(a.code), s = await r.get();
       if (!s.exists) { forget(); return; }
-      const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0;
+      const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0; lastAsk = d.ask || [];
       if ((d.updatedAt || 0) > mine) { applyRemote(d); reloadOnce(d.updatedAt); return; }   // 別台裝置剛更新過，以雲端為準
       dirty = false;
       const at = Date.now();
@@ -308,7 +314,7 @@
       await cloud();
       const s = await ref(a.code).get();
       if (!s.exists) { forget(); toast("這個帳號已經不能用了，請問酥酥老師"); return; }
-      const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0;
+      const d = s.data(), mine = +localStorage.getItem("susu-sync-at") || 0; lastAsk = d.ask || [];
       if (expired(d)) { endMember(); return; }
       if ((d.grade || null) !== (a.grade || null) || d.name !== a.name || (d.type || null) !== (a.type || null) || (d.exp || null) !== (a.exp || null)) lsSet("susu-acct", JSON.stringify({ code: a.code, name: d.name || a.name, grade: d.grade || null, type: d.type || null, exp: d.exp || null }));
       if ((d.updatedAt || 0) > mine) { applyRemote(d); if (reloadOnce(d.updatedAt)) return; }
