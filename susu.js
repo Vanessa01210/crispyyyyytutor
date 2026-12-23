@@ -107,6 +107,13 @@
     const ds = Object.keys(t).sort(); while (ds.length > 120) delete t[ds.shift()];
     set("act", t);
   }
+  // ---------- 各單元答對紀錄（家長週報的弱點雷達圖）：act 當天紀錄裡的 u：{單元名稱:[作答, 答對]} ----------
+  function actU(unit, ok){
+    if (!unit || unit === "其他") return; const t = get("act", {}) || {}, d = today(), o = t[d] || (t[d] = {}), U = o.u || (o.u = {}), x = U[unit] || (U[unit] = [0, 0]);
+    x[0]++; if (ok) x[1]++; set("act", t);
+  }
+  // ---------- 段考模擬卷成績（最多保留 40 次） ----------
+  function mockAdd(rec){ const L = get("mock", []) || []; L.push(rec); set("mock", L.slice(-40)); }
   // ---------- 問老師：每個月 2 題，存在帳號資料裡，老師在管理後台回覆 ----------
   const ASK_MAX = 2;
   let lastAsk = null;
@@ -481,5 +488,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
   window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
-    acct, isMember, login, logout, act, askList, askSend, ASK_MAX, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, FOCUS, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
+    acct, isMember, login, logout, act, actU, mockAdd, askList, askSend, ASK_MAX, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, FOCUS, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
 })();

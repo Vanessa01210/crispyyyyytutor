@@ -41,7 +41,7 @@ function oneQ(U,type,lv){lv=lv||'mix';const all=cands(U,type,lv);if(!all.length)
  /* 這個難度的題型都用過了：混合難度就換別的難度；指定難度時，用過 2 次以上才借相鄰難度 */
  const mn=Math.min(...pool.map(u));if(mn>=(lv==='mix'?1:2)){const wide=(lv==='mix'?all:all.filter(c=>Math.abs(c.lv-want)<=1));if(Math.min(...wide.map(u))<mn)pool=wide}
  let best=pool.filter(c=>u(c)===Math.min(...pool.map(u)));const nl=best.filter(c=>c.id!==LAST);if(nl.length)best=nl;else{const alt=pool.filter(c=>c.id!==LAST);if(alt.length)best=alt}
- for(const c of shuf(best)){const q=make(c,U);if(q){USE[c.id]=u(c)+1;LAST=c.id;return q}USE[c.id]=99}return null}
+ for(const c of shuf(best)){const q=make(c,U);if(q){if(!q._unit)q._unit=U.lab;USE[c.id]=u(c)+1;LAST=c.id;return q}USE[c.id]=99}return null}
 function fixQ(f){const n=f.s.length;return{q:`小明算「${f.q}」：<br>${f.s.map((s,i)=>`${'①②③④⑤'[i]} ${s}`).join('<br>')}<br><b style="font-weight:400">小明從第幾步開始錯？</b>`,kind:'mc',opts:f.s.map((s,i)=>`第 ${'①②③④⑤'[i]} 步`),a:f.w,steps:[f.ex,`正確答案：${f.ans}`],_ref:f.ref,_k:null,_t:'fix'}}
 /* 講義單元沒有現成的小明算法時，用診斷題做：小明寫了常見的錯誤答案，請孩子判斷並改正 */
 function fixFromDiag(us,used){for(const d of shuf(us.flatMap(u=>u.dg))){if(used.has(d.k))continue;const z=d.f(),w=z.o.filter(v=>v[1]);if(!w.length)continue;
@@ -99,12 +99,12 @@ function sheet(app,title){const qs=st.qs,secs=[['mc','一、選擇題'],['app','
   if(t.id!=='psub'||st.done)return;const items=[...app.querySelectorAll('.pq-item')],ans=items.map(it=>APP.readAns(it,qs[+it.dataset.i])),sm=document.getElementById('smsg');
   const blank=ans.filter((a,k)=>{const q=qs[+items[k].dataset.i];return q.kind==='mc'?a==null:!(a||[]).some((x,j)=>x!==''&&!(q.kind==='frac'&&j===0))}).length;
   if(blank&&!warn){warn=true;sm.textContent=`還有 ${blank} 題沒寫，確定要交卷的話再按一次「交卷」。`;sm.className='msg bad center';return}
-  let right=0;items.forEach((it,k)=>{const q=qs[+it.dataset.i],r=APP.judge(q,ans[k]);if(r.ok)right++;it.classList.toggle('r',!!r.ok);
+  let right=0;const byU={};items.forEach((it,k)=>{const q=qs[+it.dataset.i],r=APP.judge(q,ans[k]);if(r.ok)right++;it.classList.toggle('r',!!r.ok);
    it.querySelector('.res-mark').innerHTML=r.ok?'<span class="ok">✓ 答對</span>':`<span class="bad">✗ 正確答案：${APP.rightAns(q)}</span><details><summary class="small">看詳解</summary><ol class="psteps">${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>`;
    it.querySelectorAll('input,button').forEach(x=>x.disabled=true);
    if(!r.ok&&window.WRONG)WRONG.add(q,ans[k],{gen:q._k,g:st.g,ref:q._ref,unit:q._unit,bk:q._bk,src:st.mode==='mock'?'段考模擬卷':'練習卷'});
-   if(window.SUSU&&SUSU.act)SUSU.act('p');if(r.ok&&window.SUSU&&SUSU.act)SUSU.act('pc')});
-  st.done=true;t.disabled=true;sm.classList.add('hide');const sc=Math.round(right/qs.length*100);
+   if(window.SUSU&&SUSU.act)SUSU.act('p');if(r.ok&&window.SUSU&&SUSU.act)SUSU.act('pc');const un=q._unit||(q._ref&&window.WRONG?WRONG.unitOf(q._ref,st.g):'其他');if(window.SUSU&&SUSU.actU)SUSU.actU(un,!!r.ok);const uu=byU[un]||(byU[un]=[0,0]);uu[0]++;if(r.ok)uu[1]++});
+  st.done=true;t.disabled=true;sm.classList.add('hide');const sc=Math.round(right/qs.length*100);if(st.mode==='mock'&&window.SUSU&&SUSU.mockAdd)SUSU.mockAdd({at:Date.now(),g:st.g,sem:st.sem,sc,right,n:qs.length,u:byU});
   document.getElementById('after').innerHTML=`<div class="card center"><p class="score-big">${st.mode==='mock'?sc+' 分':right+' / '+qs.length}</p><p>${st.mode==='mock'?`答對 ${right} / ${qs.length} 題。`:''}${right===qs.length?'全對，太厲害了！':'錯的題目已經收進錯題本，上面也有正確答案和詳解。'}</p><div class="btns c"><button class="btn s" type="button" data-go="wrong">打開錯題本</button><button class="btn s w" type="button" id="pagain">再出一份</button></div></div>`;
   document.getElementById('pagain').onclick=()=>{st.qs=null;view(app,st.mode)};document.getElementById('after').scrollIntoView({behavior:'smooth'})}}
 
