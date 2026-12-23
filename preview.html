@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>試看版｜酥酥老師家教｜國小學習資源與教材</title>
+<meta name="description" content="酥酥老師的國小學習資源：免費各課複習簡報、練習卷、學習單下載，數學自編講義、國語閱讀講義與考前複習包線上購買。">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" rel="stylesheet">
+<style>
+/* 曉聲通秋茄體：tsuipita-site.woff 是網站目前用到的字；其他字放在 tsuipita-more.css，需要時才會自動下載 */
+@font-face{font-family:"ToneOZ Tsuipita";src:url("fonts/tsuipita-site.woff") format("woff");font-display:swap}
+:root{
+  --paper:#fbf4ea; --paper-2:#f6ead9; --card:#fffdf8;
+  --ink:#5a4033; --muted:#8a7263;
+  --pink:#e9a29a; --pink-dark:#c9776d; --pink-soft:#f8dfda;
+  --sage:#9fb38a; --sage-dark:#6f8a5c; --sage-soft:#e6eedc;
+  --honey:#e7c27d; --honey-soft:#f8ebcd;
+  --line:#e6d5c2;
+  --hand:"ToneOZ Tsuipita","Iansui","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:var(--hand);font-size:17px;line-height:1.8;letter-spacing:.02em;
+  background-color:var(--paper);
+  background-image:linear-gradient(rgba(201,170,140,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(201,170,140,.09) 1px,transparent 1px);
+  background-size:26px 26px}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+button{font-family:inherit;color:var(--ink)}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(251,244,234,.94);backdrop-filter:blur(6px);border-bottom:2px dashed var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:21px}
+.brand img{width:42px;height:42px;border-radius:50%;border:2px solid var(--pink)}
+.nav-links{display:flex;gap:6px}
+.nav-links a{text-decoration:none;padding:4px 12px;border-radius:99px;font-size:17px}
+.nav-links a:hover{background:var(--pink-soft)}
+.menu-btn{display:none;background:none;border:0;font-size:26px;color:var(--ink);cursor:pointer}
+@media(max-width:1080px){
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--paper);flex-direction:column;gap:0;border-bottom:2px dashed var(--line)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:14px 22px;border-radius:0;border-top:1px dashed var(--line)}
+  .menu-btn{display:block}
+}
+
+/* ---------- 手繪小元件 ---------- */
+.doodle{display:inline-block;vertical-align:middle}
+.sec-title{text-align:center;margin-bottom:34px}
+.sec-title h2{font-size:32px;margin:0;font-weight:400;display:inline-block;position:relative;padding:0 6px}
+.sec-title h2 svg.underline{position:absolute;left:-4%;bottom:-10px;width:108%;height:14px}
+.sec-title p{color:var(--muted);margin:16px 0 0}
+.sec-title .deco{display:flex;justify-content:center;gap:8px;margin-bottom:6px}
+.tape{position:absolute;top:-12px;left:50%;transform:translateX(-50%) rotate(-3deg);width:86px;height:24px;
+  background:repeating-linear-gradient(45deg,rgba(233,162,154,.55) 0 6px,rgba(248,223,218,.75) 6px 12px);border-radius:3px;opacity:.9}
+.tape.sage{background:repeating-linear-gradient(90deg,rgba(159,179,138,.55) 0 8px,rgba(230,238,220,.8) 8px 16px)}
+.tape.honey{background:repeating-linear-gradient(45deg,rgba(231,194,125,.55) 0 6px,rgba(248,235,205,.8) 6px 12px)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 24px;border-radius:99px;font:inherit;font-size:17px;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s;border:2px solid var(--ink)}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.btn-primary{background:var(--pink);color:#fff;border-color:var(--pink-dark);box-shadow:3px 3px 0 var(--pink-dark)}
+.btn-primary:hover{background:var(--pink-dark)}
+.btn-sage{background:var(--sage);color:#fff;border-color:var(--sage-dark);box-shadow:3px 3px 0 var(--sage-dark)}
+.btn-ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.card{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px 24px 18px 26px/24px 18px 26px 20px;padding:24px;box-shadow:4px 5px 0 rgba(201,170,140,.25)}
+.card h3{margin:0 0 8px;font-size:21px;font-weight:400}
+.card p{margin:0;color:var(--muted)}
+
+section{padding:64px 0}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:300px 1fr;gap:34px;align-items:start}
+@media(max-width:820px){.about-grid{grid-template-columns:1fr}}
+.portrait{text-align:center}
+.portrait img{width:100%;max-width:300px;margin:0 auto;border-radius:50%;border:3px dashed var(--pink);padding:6px;background:var(--card)}
+.bg-card p+p{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{background:var(--sage-soft);color:var(--sage-dark);font-size:15px;padding:2px 12px;border-radius:99px;border:1.5px dashed var(--sage)}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+@media(max-width:560px){.features{grid-template-columns:1fr}}
+.feature .icon{width:52px;height:52px;margin-bottom:6px}
+.quote{margin:44px auto 0;max-width:740px;text-align:center;font-size:22px;color:var(--pink-dark);padding:26px 20px;position:relative;background:var(--card);border:2px dashed var(--pink);border-radius:24px}
+
+/* ---------- resources ---------- */
+.res-section{background:rgba(255,253,248,.7);border-top:2px dashed var(--line);border-bottom:2px dashed var(--line)}
+.res-head{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:10px}
+.res-head img{width:110px;border-radius:50%}
+.filters{display:flex;flex-direction:column;gap:10px;margin:8px 0 28px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 16px;font-size:16px;cursor:pointer;color:var(--ink)}
+.chip.active{background:var(--sage);border-color:var(--sage-dark);color:#fff}
+.chips.grade .chip.active{background:var(--pink);border-color:var(--pink-dark)}
+.chip .n{font-size:12px;opacity:.75;margin-left:2px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-items:start}
+.res{padding:22px 20px 16px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pill{font-size:13px;padding:0 10px;border-radius:99px;background:var(--pink-soft);color:var(--pink-dark);line-height:1.9}
+.pill.s{background:var(--sage-soft);color:var(--sage-dark)}
+.pill.h{background:var(--honey-soft);color:#9b7426}
+.pill.v{background:#efe6dc;color:var(--muted)}
+.res h3{font-size:19px;margin-bottom:6px}
+.files{list-style:none;margin:0;padding:0}
+.files li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1.5px dashed var(--line);font-size:16px}
+.files li .name{flex:1}
+.files .acts{display:flex;gap:6px;flex-shrink:0}
+.files a{text-decoration:none;font-size:14px;padding:2px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper)}
+.files a.dl{background:var(--sage);border-color:var(--sage-dark);color:#fff}
+.files a:hover{transform:translateY(-1px)}
+.more{background:none;border:0;color:var(--pink-dark);cursor:pointer;font-size:15px;padding:8px 0 0;text-decoration:underline dashed}
+.empty{text-align:center;color:var(--muted);padding:36px;grid-column:1/-1}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
+
+/* ---------- shop ---------- */
+.shop-head{display:flex;align-items:center;justify-content:center;gap:16px}
+.shop-head img{width:110px;border-radius:50%}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px}
+.product{display:flex;flex-direction:column;gap:10px;padding-top:30px}
+.product .price{font-size:26px;color:var(--pink-dark)}
+.product select{width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);font:inherit;font-size:16px;background:var(--paper);color:var(--ink)}
+.product .spacer{flex:1}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+@media(max-width:760px){.how{grid-template-columns:1fr 1fr}}
+.how div{background:var(--card);border-radius:18px;padding:14px 10px;text-align:center;font-size:15px;color:var(--muted);border:2px dashed var(--line)}
+.how b{display:block;color:var(--pink-dark);font-size:24px;font-weight:400}
+
+/* ---------- contact ---------- */
+.contact-box{display:grid;grid-template-columns:220px 1fr;gap:30px;align-items:center;max-width:760px;margin:0 auto}
+@media(max-width:640px){.contact-box{grid-template-columns:1fr;text-align:center}}
+.contact-box img{border-radius:50%;width:220px;margin:0 auto;border:3px dashed var(--pink);padding:5px;background:var(--card)}
+.contact-box .btns{justify-content:flex-start;margin-top:16px}
+@media(max-width:640px){.contact-box .btns{justify-content:center}}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 0 110px;border-top:2px dashed var(--line)}
+footer a{margin:0 8px}
+
+
+/* ---------- 主視覺 ---------- */
+.hero{padding:26px 0 30px;position:relative;overflow:hidden}
+.bunting{position:absolute;top:0;right:-10px;width:420px;max-width:70%;height:auto;pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;position:relative}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:8px}}
+.hero-copy{text-align:left}
+@media(max-width:820px){.hero-copy{text-align:center;order:2}}
+.ribbon{display:inline-block;position:relative;margin:30px 0 8px}
+.ribbon svg{display:block;width:250px;height:54px}
+.ribbon span{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;color:var(--ink);padding-bottom:6px;letter-spacing:.12em}
+.hero h1{font-size:clamp(46px,9vw,76px);line-height:1.15;margin:0;font-weight:400;letter-spacing:.06em;position:relative;display:inline-block}
+.hero h1 svg.underline{position:absolute;left:0;bottom:-8px;width:100%;height:16px}
+.slogan{display:inline-flex;align-items:center;gap:6px;margin:22px 0 0;background:var(--sage-soft);border:2px dashed var(--sage);border-radius:99px;padding:4px 20px;font-size:18px;color:var(--sage-dark)}
+.lead{font-size:19px;margin:18px 0 22px;max-width:30em}
+@media(max-width:820px){.lead{margin-left:auto;margin-right:auto}.hero .btns{justify-content:center}}
+.hero .btns{justify-content:flex-start}
+.points{display:grid;grid-template-columns:repeat(4,1fr);margin-top:28px;max-width:470px}
+@media(max-width:820px){.points{margin-left:auto;margin-right:auto}}
+.points div{text-align:center;font-size:15px;border-right:2px dashed var(--line);padding:0 4px}
+.points div:last-child{border-right:0}
+.points svg{width:46px;height:46px;display:block;margin:0 auto 2px}
+.hero-art{position:relative;max-width:440px;margin:0 auto;width:100%}
+@media(max-width:820px){.hero-art{order:1;max-width:330px;margin-top:26px}}
+.arch{border-radius:48% 48% 26px 26px/38% 38% 26px 26px;overflow:hidden;border:3px solid var(--card);outline:3px dashed var(--pink);outline-offset:6px;box-shadow:10px 12px 0 var(--pink-soft)}
+.arch img{width:100%}
+.hero-art .tape{top:6px;left:auto;right:6%;transform:rotate(14deg);width:96px}
+.sticky{position:absolute;left:-26px;bottom:-22px;width:168px;background:#fffdf6;padding:12px 14px 12px 22px;font-size:15px;line-height:1.6;transform:rotate(-5deg);box-shadow:3px 4px 0 rgba(201,170,140,.35);border:1.5px solid var(--line);
+  background-image:repeating-linear-gradient(transparent 0 23px,rgba(233,162,154,.35) 23px 24px);background-position:0 8px}
+.sticky::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(3deg);width:60px;height:18px;background:rgba(233,162,154,.55);border-radius:2px}
+@media(max-width:820px){.sticky{left:-8px;bottom:-16px;width:158px;font-size:13px}}
+.float{position:absolute;pointer-events:none}
+.f1{top:8%;left:-34px;width:30px}.f2{top:-6px;left:24%;width:22px}.f3{bottom:30%;right:-30px;width:28px}.f4{bottom:-14px;right:4%;width:46px}
+@media(max-width:820px){.f1{left:-12px}.f3{right:-10px}}
+
+/* ---------- 關於我 ---------- */
+.intro{display:grid;grid-template-columns:240px 1fr;gap:34px;align-items:center;max-width:900px;margin:0 auto}
+@media(max-width:720px){.intro{grid-template-columns:1fr;text-align:center}}
+.intro img{width:240px;height:240px;object-fit:cover;object-position:35% 50%;margin:0 auto;border-radius:50%;border:3px dashed var(--pink);padding:6px;background:var(--card)}
+.intro .hi{font-size:28px;margin:0 0 6px}
+.intro .hook{font-size:19px;margin:0}
+.intro .hook em{font-style:normal;background:linear-gradient(transparent 60%,var(--honey-soft) 60%)}
+.story3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+@media(max-width:820px){.story3{grid-template-columns:1fr}}
+.story3 .card{padding-top:30px}
+.story3 .label{display:inline-block;font-size:14px;color:#fff;background:var(--sage);border-radius:99px;padding:0 12px;margin-bottom:8px}
+.story3 .card:nth-child(2) .label{background:var(--pink)}
+.story3 .card:nth-child(3) .label{background:var(--honey);color:var(--ink)}
+.subhead{text-align:center;font-size:25px;margin:56px 0 4px}
+.subnote{text-align:center;color:var(--muted);margin:0 0 6px}
+.feature h3{font-size:20px}
+.feature small{display:block;color:var(--pink-dark);font-size:15px;margin-bottom:2px}
+.quote .sign{display:block;font-size:16px;color:var(--muted);margin-top:8px}
+.sec-illu{width:150px;margin:0 auto 8px}
+.sec-illu.round img{border-radius:50%;border:3px dashed var(--sage);padding:5px;background:var(--card)}
+.sec-illu.archy img{border-radius:48% 48% 18px 18px/36% 36% 18px 18px;border:3px dashed var(--pink);padding:5px;background:var(--card)}
+
+
+/* ---------- v4：徽章主視覺、數字、課堂日常、回饋 ---------- */
+.badge-wrap{position:relative;width:min(380px,82vw);aspect-ratio:1;margin:0 auto}
+.badge-wrap .scallop{position:absolute;inset:-7%;width:114%;height:114%}
+.badge-wrap img.badge{position:absolute;inset:4%;width:92%;border-radius:50%;box-shadow:0 0 0 5px var(--card)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px auto 0;max-width:900px}
+@media(max-width:720px){.stats{grid-template-columns:1fr 1fr}}
+.stat{text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:22px;padding:12px 6px}
+.stat b{display:block;font-weight:400;font-size:32px;color:var(--pink-dark);line-height:1.3}
+.stat b small{font-size:17px}
+.stat span{font-size:15px;color:var(--muted)}
+.polaroids{display:flex;flex-wrap:wrap;justify-content:center;gap:30px;margin-top:26px}
+.polaroid{width:300px;max-width:100%}
+@media(max-width:700px){.polaroids{gap:18px 14px}.polaroid{width:calc(50% - 7px);padding:7px 7px 10px}.polaroid h4{font-size:16px}.polaroid p{font-size:13px;line-height:1.55}}
+.polaroid{background:#fff;padding:10px 10px 14px;box-shadow:3px 5px 0 rgba(201,170,140,.3);border:1.5px solid var(--line);position:relative;transition:transform .2s}
+.polaroid:nth-child(odd){transform:rotate(-1.6deg)}.polaroid:nth-child(even){transform:rotate(1.4deg)}
+.polaroid:hover{transform:rotate(0) scale(1.02)}
+.polaroid .ph{aspect-ratio:1/1;overflow:hidden;background:var(--paper-2)}
+.polaroid .ph img{width:100%;height:100%;object-fit:cover}
+.polaroid.wide .ph img{object-position:30% 50%}
+.polaroid h4{margin:10px 2px 2px;font-weight:400;font-size:19px}
+.polaroid p{margin:0 2px;font-size:15px;color:var(--muted);line-height:1.65}
+.polaroid .tape{top:-10px;width:70px}
+.ig-more{text-align:center;margin-top:28px}
+.voices{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:start}
+@media(max-width:820px){.voices{grid-template-columns:1fr}}
+.essay{background:#fffdf6;border:1.5px solid var(--line);border-radius:6px;padding:28px 24px 22px 34px;position:relative;box-shadow:4px 5px 0 rgba(201,170,140,.25);
+  background-image:radial-gradient(rgba(159,179,138,.45) 1.2px,transparent 1.3px);background-size:18px 18px;line-height:1.9}
+.essay::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid rgba(233,162,154,.5)}
+.essay .label{display:inline-block;background:var(--sage);color:#fff;border-radius:99px;padding:0 12px;font-size:14px;line-height:1.9;margin-bottom:6px}
+.essay blockquote{margin:6px 0 10px;font-size:18px;color:var(--ink)}
+.essay blockquote::before{content:"✎ ";color:var(--pink-dark)}
+.essay .reflect{color:var(--muted);font-size:16px;margin:12px 0 0}
+.bubbles{display:flex;flex-direction:column;gap:14px}
+.bubble{background:#e9f2df;border-radius:20px 20px 20px 6px;padding:12px 16px;font-size:16px;position:relative;max-width:96%}
+.bubble:nth-child(even){align-self:flex-end;background:var(--card);border:1.5px solid var(--line);border-radius:20px 20px 6px 20px}
+.bubble small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.scores{margin-top:34px;text-align:center}
+.scores h3{font-weight:400;font-size:22px;margin:0 0 4px}
+.score-list{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+.score{background:var(--card);border:2px solid var(--honey);border-radius:16px;padding:8px 16px;font-size:16px;box-shadow:3px 3px 0 var(--honey-soft)}
+.score em{font-style:normal;color:var(--pink-dark);font-size:20px}
+.privacy{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+
+
+.pop{position:relative;width:min(400px,84vw);aspect-ratio:1;margin:70px auto 0}
+.pop .scallop{position:absolute;inset:0;width:100%;height:100%}
+.pop-clip{position:absolute;left:5%;right:5%;bottom:5%;top:-24%;border-radius:0 0 50% 50%/0 0 46% 46%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.pop-clip img{width:96%;display:block}
+@media(max-width:820px){.pop{margin-top:60px}}
+.gal-chips{margin-top:6px}
+.more-wrap{text-align:center;margin-top:30px}
+.mini-story{margin-top:18px;background:var(--card);border:2px dashed var(--honey);border-radius:20px;padding:16px 18px;font-size:16px}
+.mini-story b{font-weight:400;color:var(--pink-dark)}
+
+
+.step{display:flex;flex-direction:column;align-items:center;gap:6px}
+.step-label{font-size:14px;color:var(--muted)}
+.filters{gap:16px}
+.seg{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;padding:4px 24px;border-radius:99px;font-size:17px;cursor:pointer}
+.seg button.active{background:var(--pink);color:#fff}
+.seg button .n{font-size:12px;opacity:.75;margin-left:3px}
+.crumb{text-align:center;margin:0 0 6px;font-size:18px}
+.crumb span{color:var(--muted);font-size:15px}
+.subj-sec{margin-top:30px}
+.subj-head{display:flex;align-items:center;gap:10px;font-size:23px;margin:0 0 16px;font-weight:400}
+.subj-head .dot{width:12px;height:12px;border-radius:50%;background:var(--sage)}
+.subj-head small{font-size:14px;color:var(--muted)}
+.subj-head::after{content:"";flex:1;border-top:2px dashed var(--line)}
+
+.trial{align-self:flex-start;font-size:15px;color:var(--pink-dark);text-decoration:underline dashed;text-underline-offset:4px}
+.trial-note{font-size:14px;margin:8px 0 0}
+.trials{font-size:15px;color:var(--pink-dark);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.trials a{color:var(--pink-dark);background:var(--pink-soft);border-radius:99px;padding:0 10px;text-decoration:none;font-size:14px}
+.trial-note a{color:var(--pink-dark)}
+.pill.promo{background:#fde2d8;color:var(--pink-dark)}
+.orig{display:inline-block;margin-left:8px;font-size:16px;color:var(--muted)}
+.orig-s{color:var(--muted);font-size:14px}
+.sale-note{color:var(--pink-dark)!important}
+.picker{display:flex;flex-direction:column;gap:12px}
+.pk-t{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pk-t small{color:var(--pink-dark);font-size:14px;width:100%;padding-left:32px}
+.pk-n{width:24px;height:24px;border-radius:50%;background:var(--pink);color:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.pk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pk-chips .chip{font:inherit;font-size:16px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:44px}
+.pk-chips .chip.on{background:var(--pink);border-color:var(--pink-dark);color:#fff}
+.pk-done{background:var(--sage-soft);border-radius:14px;padding:10px 14px;font-size:16px}
+.pk-trial{display:block;margin-top:6px;color:var(--pink-dark);font-size:15px}
+.pk-done b{font-weight:400;color:var(--sage-dark)}
+.paper-price{display:block;font-size:17px;color:var(--muted)}
+.ship-note{font-size:14px;margin:-4px 0 0}
+.fmt{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
+.fmt label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.fmt input{accent-color:var(--pink-dark);width:auto}
+.ship-box{background:var(--card);border:2px dashed var(--honey);border-radius:16px;padding:12px 14px 2px;margin-bottom:14px}
+.ship-box b{font-weight:400;color:var(--pink-dark);display:block;margin-bottom:6px}
+.hint-s{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.hint-s a{color:var(--pink-dark)}
+.sub-row{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);padding-top:8px}
+/* ---------- cart & modal ---------- */
+.cart-fab{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--pink);color:#fff;border:2px solid var(--pink-dark);border-radius:99px;padding:12px 20px;font-size:17px;box-shadow:3px 4px 0 var(--pink-dark);cursor:pointer;display:none}
+.cart-fab.show{display:flex;gap:8px;align-items:center}
+.cart-fab .n{background:#fff;color:var(--pink-dark);border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-size:14px}
+.overlay{position:fixed;inset:0;background:rgba(90,64,51,.4);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+@media(min-width:720px){.overlay{align-items:center}}
+.modal{background:var(--paper);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 20px 28px;border:2px solid var(--line)}
+@media(min-width:720px){.modal{border-radius:26px}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h3{margin:0;font-size:22px;font-weight:400}
+.x{background:none;border:0;font-size:28px;cursor:pointer;color:var(--muted);line-height:1}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps span{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.steps span.on{background:var(--pink)}
+.line-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1.5px dashed var(--line)}
+.line-item small{display:block;color:var(--muted)}
+.rm{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;text-decoration:underline}
+.total{display:flex;justify-content:space-between;font-size:20px;padding:14px 0}
+.bank{background:var(--card);border-radius:18px;padding:16px;border:2px dashed var(--pink)}
+.bank dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.bank dt{color:var(--muted)}
+.bank dd{margin:0}
+.copy{margin-left:8px;font-size:13px;color:var(--ink);font-weight:600;padding:0 10px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer}
+.notice{font-size:15px;color:var(--muted);margin:12px 0 0}
+form .field{margin-bottom:14px}
+form label{display:block;font-size:16px;margin-bottom:4px}
+form input,form textarea{width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+form input:focus,form textarea:focus,.product select:focus{outline:none;border-color:var(--pink)}
+.err{color:#c0392b;font-size:14px;margin-top:2px;display:none}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions .btn{flex:1;padding:11px 10px}
+.success{text-align:center;padding:12px 0}
+.order-id{display:inline-block;background:var(--card);border:2px dashed var(--pink);border-radius:12px;padding:4px 14px;letter-spacing:1px;margin:8px 0;font-family:ui-monospace,monospace}
+.demo{background:var(--honey-soft);color:#8a6a1f;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:99px;font-size:15px;z-index:50;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+.spam-tip{margin:14px auto 0;max-width:420px;text-align:left;background:#fff6e5;border:2px dashed #e0a458;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.7;color:#5a4033}.spam-tip b{display:block;margin-bottom:4px;color:#b86b2b}.spam-tip b.em{display:inline;margin:0;color:#c0392b}
+.mem-note{margin:4px 0 0;font-size:14px;color:var(--pink-dark,#c9776d)}
+
+/* ---------- 首頁入口、點心會員、收合 ---------- */
+#chipSlot{margin-left:auto}.brand{white-space:nowrap}.nav-links a{white-space:nowrap}
+@media(max-width:1080px){#chipSlot{margin-right:10px}}
+.nav.wrap{max-width:1180px}@media(min-width:1081px){.nav-links{margin-left:10px;gap:0}.nav-links a{padding:4px 8px;font-size:16px}}
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.gates a{text-decoration:none;text-align:center;border:2.5px solid var(--line);border-radius:24px 28px 22px 30px/28px 22px 30px 24px;padding:14px 8px 12px;box-shadow:3px 4px 0 rgba(201,170,140,.35)}
+.gates a:active{transform:translate(2px,3px);box-shadow:none}
+.gates i{font-style:normal;font-size:34px;line-height:1.2;display:block}.gates b{font-weight:400;font-size:22px;display:block;line-height:1.4}.gates span{font-size:15px;color:var(--muted)}
+.gates .g1{background:#fbe3de;border-color:var(--pink)}.gates .g2{background:var(--sage-soft);border-color:var(--sage)}.gates .g3{background:var(--honey-soft);border-color:var(--honey)}.gates .g4{background:var(--card)}
+.diag-bar{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--card);border:2px dashed var(--pink);border-radius:20px;padding:10px 14px;text-decoration:none;line-height:1.5}
+.diag-bar i{font-style:normal;font-size:26px}.diag-bar span{flex:1;font-size:15px;color:var(--muted)}.diag-bar b{display:block;font-weight:400;font-size:19px;color:var(--ink)}.diag-bar em{font-style:normal;background:var(--pink-dark);color:#fff;border-radius:99px;padding:5px 14px;white-space:nowrap}
+.mem-shots{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}.mem-shots figure{margin:0}.mem-shots img{width:100%;height:auto;border:2px solid var(--line);border-radius:12px;background:#fff}.mem-shots .crop{max-height:380px;overflow:hidden;border-radius:12px;border-bottom:2px solid var(--line)}.mem-shots figcaption{text-align:center;font-size:15px;color:var(--muted);margin-top:6px}
+.mem-list{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 26px}.mem-list li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1.5px dashed var(--line)}.mem-list i{font-style:normal;font-size:24px;line-height:1.5}.mem-list span{color:var(--muted);font-size:15px;line-height:1.6}.mem-list b{display:block;font-weight:400;font-size:18px;color:var(--ink)}
+.mem-join{margin-top:26px;background:var(--honey-soft);border-radius:22px;padding:18px 22px;text-align:center}.mem-join h3{margin:0;font-weight:400;font-size:22px}.mem-join ol{text-align:left;max-width:24em;margin:8px auto 14px;padding-left:24px}.mem-join .btns{justify-content:center;margin-top:14px}.mem-price{font-size:19px!important;color:var(--ink)!important;margin:4px 0 0!important}.mem-price b{font-weight:400;font-size:40px;line-height:1.2;color:var(--pink-dark)}.mem-join p{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.fold{display:none}.fold.open{display:block}.fold .points{margin:28px auto 0}.voices.one{grid-template-columns:1fr;max-width:640px;margin:0 auto}.voices.v2{margin-top:26px}
+@media(max-width:820px){section{padding:46px 0}.hero{padding:6px 0 26px}.hero-art{margin-top:0;max-width:250px}.pop{width:200px;margin-top:44px}.sticky,.hero .float{display:none}.ribbon{margin:6px 0 0}.ribbon svg{width:190px;height:41px}.ribbon span{font-size:15px}.hero h1{font-size:42px}.slogan{margin-top:14px;font-size:16px;padding:2px 14px}.lead{font-size:16px;margin:10px auto 0;line-height:1.6}.gates{grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.mem-shots,.mem-list{grid-template-columns:1fr}.sec-title{margin-bottom:22px}.sec-title .deco{display:none!important}section{padding:36px 0}.mem-shots .crop{max-height:290px}.mem-list li{padding:5px 0}.mem-list span{font-size:14px}.intro{gap:10px}.intro img{width:120px;height:120px}.contact-box{gap:12px}.contact-box img{width:120px}.stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}.stat{padding:6px 2px;border-radius:14px}.stat b{font-size:22px}.stat b[style]{font-size:13px!important;line-height:2.2!important;white-space:nowrap;letter-spacing:0}.stat span{font-size:12px}.how{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:22px}.how div{font-size:12px;padding:6px 2px;border-radius:12px}.how b{font-size:18px}.shop-grid{gap:20px}.card{padding:18px}.product{gap:7px;padding-top:24px}.more-wrap,.ig-more{margin-top:16px}#resources>.wrap>a{flex-wrap:nowrap!important;padding:12px 14px!important;gap:12px!important}#resources>.wrap>a>span:nth-child(2){min-width:0!important;line-height:1.5}#resources>.wrap>a .btn{padding:6px 12px;font-size:15px;white-space:nowrap}.scores{margin-top:22px}.bubbles{gap:9px}footer{padding-bottom:40px}}
+@media(max-width:420px){#chipSlot #susuChip{padding:2px 9px}.brand{font-size:19px}}
+</style>
+<link rel="stylesheet" href="fonts/tsuipita-more.css">
+<style>@font-face{font-family:"ToneOZ Tsuipita";src:url("fonts/tsuipita-site2.woff?v=2") format("woff");font-display:swap;unicode-range:U+4E03,U+4EA4,U+4FC3,U+500D,U+5217,U+5247,U+52FE,U+5340,U+53F3,U+54E1,U+555F,U+56E0,U+5C4F,U+5DE6,U+5EA6,U+5F31,U+5F62,U+6162,U+61F8,U+6263,U+626D,U+6298,U+634F,U+6372,U+666F,U+66B1,U+6790,U+67DA,U+6B77,U+6B78,U+6CE1,U+6D6E,U+6D88,U+6ED1,U+7368,U+7522,U+767B,U+7BB1,U+7D44,U+7D9C,U+86CB,U+8DDD,U+901F,U+9031,U+9215,U+92B7,U+96D9,U+96E2,U+96F7,U+98C4,U+9996,U+99AC}
+/* ================= 試看版：飄在天空的教室 ================= */
+:root{--ink:#4b4a55;--muted:#77788a;--card:rgba(255,255,255,.82);--line:rgba(140,160,185,.28);--paper:#fff;--pink:#ee9f98;--pink-dark:#c4645d;--pink-soft:#fde8e5;--sage:#93b08a;--sage-dark:#5f7f57;--sage-soft:#e8f2e3;--honey-soft:#fff3da;--honey:#efc98a;--fl:0 18px 40px -16px rgba(86,110,150,.38),0 3px 10px -4px rgba(86,110,150,.18)}
+html{scroll-padding-top:70px}
+body{background:linear-gradient(180deg,#c9e3f2 0,#e3f1f6 7%,#f6fafa 15%,#fffaf3 30%,#fdeee6 48%,#f8e4e4 62%,#e9e0f0 78%,#c5c9e6 92%,#9aa5d3 100%);background-size:auto;line-height:1.9;overflow-x:clip}
+header{background:rgba(255,255,255,.55);border:0;backdrop-filter:blur(10px)}
+.brand img{border-color:#fff}.nav-links.open{background:#fff;border:0;box-shadow:var(--fl)}.nav-links a{border-color:var(--line)!important}
+section,.res-section{background:none;border:0;padding:64px 0}
+.tape,.sec-title .deco,h2.ul svg.underline{display:none!important}
+.sec-title{margin-bottom:26px}.sec-title h2{font-size:31px;letter-spacing:.16em}.sec-title p{margin-top:8px;font-size:16px}
+.card,.stat,.how div,.mem-join,.essay,.mini-story,.quote,.bubble,.bubble:nth-child(even),.score,.diag-bar{background:var(--card);border:0;border-radius:26px;box-shadow:var(--fl)}
+.essay{background-image:none;padding:24px}.essay::before{display:none}
+.how div,.stat{background:rgba(255,255,255,.6)}
+.btn{border:0;box-shadow:0 10px 22px -10px rgba(86,110,150,.55);transition:transform .25s}.btn:hover{transform:translateY(-3px)}
+.btn-primary{background:#c4645d}.btn-primary:hover{background:#b0544d}.btn-sage{background:#5f7f57}.btn-ghost{background:#fff}
+.chip,.seg,.pk-chips .chip{border-color:transparent;background:rgba(255,255,255,.75)}.chip.active,.chips.grade .chip.active,.seg button.active,.pk-chips .chip.on{background:#6f8fb0;border-color:transparent;color:#fff}
+.product select,.modal{background:#fff}.portrait img,.intro img,.contact-box img{border:6px solid #fff;padding:0;box-shadow:var(--fl)}
+.mem-shots img{border:0;border-radius:16px;box-shadow:var(--fl)}.mem-shots .crop{border:0;border-radius:16px;box-shadow:var(--fl)}
+.subj-head::after{border-top:1px solid var(--line)}
+footer{border:0;color:#3d4570;padding-bottom:130px!important}
+#contact,#contact p{color:#333a63!important}
+/* 雲和漂浮 */
+.cl path,.seat path{fill:#fff}.seat .ln{fill:none;stroke:#d3e2ec;stroke-width:3;stroke-linecap:round}
+@keyframes bob{50%{transform:translateY(-14px) rotate(var(--r,0deg))}}
+@keyframes sail{from{transform:translateX(-12vw)}to{transform:translateX(12vw)}}
+.sky-hero{position:relative;height:min(860px,calc(100svh - 64px));min-height:640px}main{overflow-x:clip}
+.far{position:absolute;inset:0;pointer-events:none}.far .cl{position:absolute;opacity:.75;animation:sail 26s ease-in-out infinite alternate}
+.far .cl:nth-child(1){width:210px;top:7%;left:-40px}.far .cl:nth-child(2){width:150px;top:33%;right:-30px;opacity:.6;animation-duration:34s;animation-direction:alternate-reverse}.far .cl:nth-child(3){width:260px;bottom:3%;left:-70px;animation-duration:30s}
+.v-title,.v-sub{position:absolute;writing-mode:vertical-rl;margin:0;font-weight:400;z-index:3}
+.v-title{top:5%;right:22px;font-size:clamp(40px,11.5vw,66px);letter-spacing:.14em;line-height:1.2}
+.v-sub{top:8%;right:calc(22px + clamp(40px,11.5vw,66px)*1.45);font-size:17px;letter-spacing:.2em;color:var(--muted)}
+.rider{position:absolute;left:50%;bottom:158px;width:min(300px,72vw);margin-left:calc(min(300px,72vw)*-.58);z-index:2}
+.bob{animation:bob 6s ease-in-out infinite;position:relative}.rider img{width:84%;margin:0 auto}.seat{position:absolute;left:-12%;width:124%;bottom:-46px;filter:drop-shadow(0 20px 18px rgba(86,110,150,.25))}
+.bb{position:absolute;border:0;background:none;padding:0;cursor:pointer;z-index:1}.bb span{display:block;border-radius:50%;padding:5px;background:rgba(255,255,255,.75);box-shadow:var(--fl);animation:bob 7s ease-in-out infinite}.bb img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.bb span::after{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 28% 22%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 26%)}
+.b0{width:122px;left:5%;top:4%}.b1{width:84px;left:39%;top:13%}.b1 span{animation-delay:-2s;animation-duration:8s}.b2{width:92px;left:3%;top:25%;z-index:3}.b2 span{animation-delay:-4s;animation-duration:9s}.b3{width:86px;right:4%;bottom:33%;z-index:3}.b3 span{animation-delay:-1s}.b4{width:64px;right:9%;bottom:18%;z-index:3}.b4 span{animation-delay:-5s;animation-duration:6.500s}
+.down{position:absolute;left:42%;bottom:112px;transform:translateX(-50%);z-index:4;text-decoration:none;font-size:15px;text-align:center;letter-spacing:.1em;white-space:nowrap}.down svg{display:block;margin:2px auto 0}
+/* 課堂日常 */
+.lane-box{overflow:hidden}.lane{display:flex;gap:22px;overflow-x:auto;padding:34px 24px 52px;scrollbar-width:none;align-items:flex-start}.lane::-webkit-scrollbar{display:none}
+.leaf{flex:none;width:214px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:center}.leaf .sw{display:block;background:#fff;border-radius:22px;padding:9px 9px 12px;box-shadow:var(--fl);animation:bob 7s ease-in-out infinite}.leaf img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:15px}.leaf b{display:block;font-weight:400;font-size:18px;line-height:1.4;margin-top:9px}
+.p0{margin-top:14px}.p1{margin-top:64px;width:184px}.p1 .sw{animation-delay:-3s;--r:1.500deg}.p2{margin-top:0;width:236px}.p2 .sw{animation-delay:-5s;animation-duration:8s}.p3{margin-top:78px;width:176px}.p3 .sw{animation-delay:-1.500s;--r:-1.500deg}.p4{margin-top:34px}.p4 .sw{animation-delay:-4s;animation-duration:9s}
+.lane-hint{text-align:center;margin:-18px 0 0;font-size:15px;color:var(--muted)}
+.story{position:fixed;inset:0;z-index:70;background:rgba(196,216,232,.72);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px;overflow:auto}.story[hidden]{display:none}
+.st-card{background:#fff;border-radius:28px;box-shadow:0 30px 70px -20px rgba(60,80,120,.5);max-width:420px;width:100%;padding:12px 12px 14px;animation:rise .35s ease-out}@keyframes rise{from{transform:translateY(26px);opacity:0}}
+.st-card img{width:100%;max-height:54vh;object-fit:cover;border-radius:20px}.st-card h3{font-weight:400;font-size:23px;margin:0}.st-card small{color:#5f7f9d;font-size:15px}.st-card p{margin:4px 0 10px}.st-card>div{padding:10px 8px 0}.st-nav{display:flex;justify-content:space-between;gap:6px}.st-nav button{border:0;background:#eef4f8;border-radius:99px;padding:8px 14px;font-size:16px;min-height:44px;cursor:pointer}
+/* 飄過區塊之間的雲和花瓣 */
+section{position:relative}section>.wrap{position:relative;z-index:1}.drift{position:absolute;pointer-events:none;z-index:0;opacity:.9}.drift .cl{display:block;width:100%;animation:sail 28s ease-in-out infinite alternate}.cdl{left:-90px;top:-62px;width:250px}.cdr{right:-110px;top:-58px;width:270px}.cdr .cl{animation-direction:alternate-reverse}
+.petal{position:absolute;width:13px;height:11px;border-radius:90% 10% 70% 30%;background:#f7bcb8;opacity:.8;pointer-events:none;z-index:0;animation:fall 15s linear infinite}@keyframes fall{0%{transform:translate(0,-60px) rotate(0);opacity:0}12%{opacity:.85}85%{opacity:.8}100%{transform:translate(-130px,560px) rotate(420deg);opacity:0}}
+.stars{position:absolute;inset:0;pointer-events:none}.stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fffbe8;box-shadow:0 0 10px 3px rgba(255,250,220,.8);animation:tw 3.600s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+.card .chip,.mem-join .chip,.pk-chips .chip{background:#e9f0f6}.mem-join .chip.active,.pk-chips .chip.on{background:#6f8fb0;color:#fff}.mem-join .btn-ghost{background:#e9f0f6}
+#member .mem-list li,#shop .product,.bubbles .bubble{transition:transform .4s}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.bubble,.product,.res,.mem-shots figure,.mem-join,.stats,.score{animation:up linear both;animation-timeline:view();animation-range:entry 0 entry 60%}@keyframes up{from{translate:0 54px;scale:.965}}}}
+/* 小教室 */
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:760px;margin:0 auto}.rooms a{text-decoration:none;text-align:center;position:relative}.ob{display:block;animation:bob 6s ease-in-out infinite}.rooms svg{width:min(130px,27vw);display:block;margin:0 auto;fill:none;stroke-linecap:round;filter:drop-shadow(0 16px 12px rgba(86,110,150,.28))}.rooms b{display:block;font-weight:400;font-size:20px;margin-top:10px;line-height:1.4}.rooms small{display:block;font-size:14px;color:var(--muted);line-height:1.5}.r2{padding-top:26px}.r2 .ob{animation-delay:-2s}.r3 .ob{animation-delay:-4s}
+#rooms .diag-bar{max-width:560px;margin:34px auto 0;padding:14px 18px}
+/* 底部浮動列 */
+.dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:28;display:flex;gap:2px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-radius:28px;padding:6px 8px;box-shadow:0 16px 36px -12px rgba(60,80,120,.5)}.dock a{text-decoration:none;width:min(80px,21vw);text-align:center;font-size:14px;line-height:1.3;padding:4px 0;border-radius:20px}.dock a:hover{background:#eef4f8}.dock svg path[fill='#fff'],.rooms svg path[fill='#fff']{stroke:#9db8c6;stroke-width:1.800}.dock svg{width:34px;height:34px;display:block;margin:0 auto;fill:none;stroke-linecap:round}
+.cart-fab{bottom:calc(100px + env(safe-area-inset-bottom));border:0;background:#c4645d;box-shadow:var(--fl)}.toast{bottom:160px}
+.points{display:none}
+@media(min-width:900px){.sky-hero{max-width:1240px;margin:0 auto}.v-title{right:7%;top:8%;font-size:72px}.v-sub{right:calc(7% + 112px);top:11%;font-size:20px}.rider{left:47%;width:430px;margin-left:-215px;bottom:150px}.b0{width:210px;left:4%;top:8%}.b1{width:138px;left:27%;top:4%}.b2{width:164px;left:12%;top:47%}.b3{width:150px;right:20%;bottom:27%}.b4{width:104px;right:14%;bottom:6%}.down{left:47%;bottom:104px}.leaf{width:270px}.p1,.p3{width:230px}.p2{width:300px}.far .cl:nth-child(1){width:340px;left:16%}.far .cl:nth-child(2){width:260px;right:-60px}.far .cl:nth-child(3){width:460px;left:-160px}}
+@media(max-width:820px){section{padding:44px 0!important}.card{padding:20px!important}}
+@media(prefers-reduced-motion:reduce){.bob,.bb span,.leaf .sw,.ob,.cl,.st-card,.petal,.stars i{animation:none}.petal{display:none}}
+</style>
+</head>
+<body>
+
+<!-- 手繪圖示 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-heart" viewBox="0 0 32 32"><path d="M16 27c-6-4.5-11-8.6-11-14 0-3.4 2.5-6 5.6-6 2.3 0 4.2 1.3 5.4 3.3C17.2 8.3 19.1 7 21.4 7 24.5 7 27 9.6 27 13c0 5.4-5 9.5-11 14z" fill="#f3b8b0" stroke="#c9776d" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 32 32"><path d="M16 28V15" stroke="#6f8a5c" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M16 17c-1-5-5-7-10-6 1 5 5 7 10 6z" fill="#b9c9a3" stroke="#6f8a5c" stroke-width="1.6"/><path d="M16 15c1-5 5-8 10-7-1 5-5 8-10 7z" fill="#c9d8b2" stroke="#6f8a5c" stroke-width="1.6"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 32 32"><g stroke="#c9776d" stroke-width="1.4" fill="#f6c9c2"><circle cx="16" cy="9" r="5"/><circle cx="23" cy="14" r="5"/><circle cx="20" cy="22" r="5"/><circle cx="12" cy="22" r="5"/><circle cx="9" cy="14" r="5"/></g><circle cx="16" cy="16" r="3.6" fill="#e7c27d" stroke="#b38a3c" stroke-width="1.4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 32 32"><path d="M16 4l3.4 7.3 7.8.9-5.8 5.3 1.6 7.8L16 21.4l-7 3.9 1.6-7.8-5.8-5.3 7.8-.9z" fill="#f2d48e" stroke="#b38a3c" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-starface" viewBox="0 0 48 48"><path d="M24 5l5.2 11 12 1.4-8.9 8.2 2.4 11.9L24 31.6l-10.7 5.9 2.4-11.9-8.9-8.2 12-1.4z" fill="#f6d88f" stroke="#8a6250" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="22" r="1.6" fill="#5a4033"/><circle cx="28" cy="22" r="1.6" fill="#5a4033"/><path d="M21 26.5c1.8 1.6 4.2 1.6 6 0" stroke="#5a4033" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="17.5" cy="25.5" r="1.6" fill="#f3b8b0"/><circle cx="30.5" cy="25.5" r="1.6" fill="#f3b8b0"/></symbol>
+    <symbol id="i-book" viewBox="0 0 48 48"><path d="M6 11c6-2 12-1 18 3 6-4 12-5 18-3v26c-6-2-12-1-18 3-6-4-12-5-18-3z" fill="#fffaf2" stroke="#8a6250" stroke-width="2" stroke-linejoin="round"/><path d="M24 14v26" stroke="#8a6250" stroke-width="2"/><path d="M11 18h8M11 23h8M29 18h8M29 23h8" stroke="#e9a29a" stroke-width="2" stroke-linecap="round"/><path d="M36 4l5 5-12 12-6 1 1-6z" fill="#f2d48e" stroke="#8a6250" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 48 48"><path d="M24 7c-7 0-12 5-12 11.5 0 4.5 2.5 7.5 5 9.6V33h14v-4.9c2.5-2.1 5-5.1 5-9.6C36 12 31 7 24 7z" fill="#fbe8b9" stroke="#8a6250" stroke-width="2" stroke-linejoin="round"/><path d="M19 37h10M20 41h8" stroke="#8a6250" stroke-width="2" stroke-linecap="round"/><path d="M24 25c-3-2-5-3.5-5-5.6 0-1.5 1.1-2.6 2.5-2.6 1 0 2 .6 2.5 1.5.5-.9 1.5-1.5 2.5-1.5 1.4 0 2.5 1.1 2.5 2.6 0 2.1-2 3.6-5 5.6z" fill="#e9a29a"/><path d="M8 12l-3-2M40 12l3-2M24 2v-1M6 22H3M42 22h3" stroke="#e7c27d" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 48 48"><path d="M8 14h9a4 4 0 118 0h9v9a4 4 0 110 8v9h-9a4 4 0 10-8 0H8v-9a4 4 0 100-8z" fill="#dfe9d2" stroke="#6f8a5c" stroke-width="2" stroke-linejoin="round"/><circle cx="21" cy="27" r="2" fill="#e9a29a"/></symbol>
+    <symbol id="i-hands" viewBox="0 0 48 48"><path d="M24 40c-9-6.5-16-12.5-16-20.5C8 14.3 11.6 10 16.3 10c3.4 0 6.2 2 7.7 5 1.5-3 4.3-5 7.7-5C36.4 10 40 14.3 40 19.5 40 27.5 33 33.5 24 40z" fill="#f8dfda" stroke="#c9776d" stroke-width="2" stroke-linejoin="round"/><path d="M15 22c3 0 4 3 6 3s3-2 3-2 1 2 3 2 3-3 6-3" fill="none" stroke="#c9776d" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<template id="underline"><svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 8c20-6 34 4 52-1s30-5 48 0 32 4 50-1 30-3 44 1" fill="none" stroke="#e9a29a" stroke-width="4" stroke-linecap="round"/></svg></template>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="img/avatar.png" alt="酥酥老師">酥酥老師家教</a>
+    <span id="chipSlot"></span>
+    <button class="menu-btn" aria-label="選單" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links" onclick="this.classList.remove('open')">
+      <a href="math-class/#kid">數學教室</a>
+      <a href="daily-reading/">每日讀報</a>
+      <a href="#member">點心會員</a>
+      <a href="#resources">免費資源</a>
+      <a href="#shop">教材購買</a>
+      <a href="#about">關於我</a>
+      <a href="#contact">找老師上課</a>
+      <a href="relax/">紓壓小屋</a>
+      <a href="passport/">酥酥護照</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="sky-hero" id="hero">
+    <div class="far" data-d=".25"><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg></div>
+    <h1 class="v-title">酥酥老師家教</h1>
+    <p class="v-sub">「原來，我做得到！」</p>
+    <div class="floaters" id="floaters"></div>
+    <div class="rider" data-d="-.06"><div class="bob"><img src="img/teacher.webp" alt="酥酥老師抱著課本，坐在雲上">
+      <svg class="seat" viewBox="0 0 360 130" aria-hidden="true"><path d="M44 118c-36 0-46-40-10-50-2-32 42-44 62-22C112 8 176 4 194 40c26-24 68-8 68 24 40-14 74 22 50 46-6 6-14 8-24 8z"/></svg></div></div>
+    <a class="down" href="#daily">看看我們的課堂<svg width="11" height="20" viewBox="0 0 14 26" aria-hidden="true"><path d="M7 1v22M1 17l6 7 6-7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>
+  </div>
+  <section id="daily"><i class="petal" style="left:88%;animation-delay:-2s;animation-duration:15s"></i><i class="petal" style="left:30%;animation-delay:-9s;animation-duration:19s"></i>
+    <div class="wrap"><div class="sec-title"><h2>課堂日常</h2><p>「好難」變成「好玩」的那一刻，是當老師最魔法的時刻</p></div>
+      <div class="chips gal-chips" id="galChips"></div></div>
+    <div class="lane-box">
+      <div class="lane" id="gallery" tabindex="0" aria-label="課堂照片，左右滑動"></div></div>
+    <p class="lane-hint">左右滑動，點照片看故事</p>
+    <div class="ig-more"><a class="btn btn-ghost" id="igMore" href="#" target="_blank" rel="noopener">在 IG 看更多課堂日常</a></div>
+  </section>
+  <section id="about"><div class="drift cdr"><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg></div>
+    <div class="wrap">
+      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-flower"/></svg></div><h2 class="ul">關於酥酥老師</h2></div>
+      <div class="intro">
+        <img src="img/avatar.png" alt="酥酥老師">
+        <div>
+          <p class="hi">嗨，我是酥酥老師 <svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></p>
+          <p class="hook">孩子說「我不會」的時候，往往不是不夠努力，而是<em>還沒找到適合自己的方法</em>。<br>我想做的，就是陪孩子一起把那個方法找出來。</p>
+        </div>
+      </div>
+
+      <div class="stats">
+      <div class="stat"><b>3 <small>年</small></b><span>教學經驗</span></div>
+      <div class="stat"><b>20<small>+</small></b><span>陪伴過的孩子</span></div>
+      <div class="stat"><b>12 <small>位</small></b><span>固定班底</span></div>
+      <div class="stat"><b style="font-size:24px;line-height:1.6">小二～國二</b><span>教學年級</span></div>
+      </div>
+      <div class="fold" id="foldAbout">
+        <div class="points">
+          <div><svg><use href="#i-book"/></svg>客製化教學</div>
+          <div><svg><use href="#i-bulb"/></svg>耐心引導</div>
+          <div><svg><use href="#i-starface"/></svg>快樂學習</div>
+          <div><svg><use href="#i-sprout"/></svg>陪伴成長</div>
+        </div>
+      <div class="story3">
+        <div class="card"><span class="tape"></span><span class="label">先看見孩子</span><h3>社會福利學系畢業</h3><p>社工訓練讓我習慣先看見「孩子」，再看見「成績」。每一次卡關的背後，可能是理解方式不同、學習習慣還沒養成，或只是需要多一點被理解。</p></div>
+        <div class="card"><span class="tape sage"></span><span class="label">尊重每一種差異</span><h3>高師大性別教育研究所</h3><p>目前就讀高雄師範大學性別教育研究所，並修習國小教育學程。我不用同一把尺衡量每個孩子，而是陪他們發現自己的優勢。</p></div>
+        <div class="card"><span class="tape honey"></span><span class="label">從團體到一對一</span><h3>三年、二十多位孩子</h3><p>當過補習班教師、NGO 課後班教師、營隊隊輔，三年來一對一陪伴過二十多位孩子，從國小二年級到國中二年級。看過各種學習節奏，更懂得依每個人的步調調整教法。</p></div>
+      </div>
+
+      <p class="subhead">我怎麼陪孩子學習</p>
+      <p class="subnote">學習不該只有死背，所以除了課本，我花很多心力準備「玩中學、做中學」的素材</p>
+      <div class="features">
+        <div class="card feature"><svg class="icon"><use href="#i-book"/></svg><small>專屬客製化教材</small><h3>親手編的段考複習手冊</h3><p>針對國小孩子最常卡關的觀念整理重點與題型。段考前不再漫無目的地刷題，而是清楚知道該複習什麼、怎麼複習。</p></div>
+        <div class="card feature"><svg class="icon"><use href="#i-bulb"/></svg><small>遊戲化互動學習</small><h3>把每天的練習變成闖關</h3><p>遊戲化小測驗搭配集點獎勵卡，孩子會為了「再集一點」主動完成練習，在一次次過關中累積成就感。</p></div>
+        <div class="card feature"><svg class="icon"><use href="#i-puzzle"/></svg><small>主題式探究</small><h3>不只背答案，還會思考</h3><p>用繪本、心智圖和桌遊帶主題探究，練習把零散的知識串起來，也敢說出自己的想法。</p></div>
+        <div class="card feature"><svg class="icon"><use href="#i-hands"/></svg><small>親師合作</small><h3>讓家長安心、看得見進步</h3><p>定期和家長分享孩子學了什麼、卡在哪裡、哪裡進步了，並依孩子的狀況持續調整教學策略。</p></div>
+      </div>
+      <div class="quote"><span class="tape honey"></span>「教育不只是教會孩子知識，<br>更是陪伴孩子建立自信，讓他相信：原來，我做得到！」<span class="sign">— 酥酥老師</span></div>
+</div>
+      <div class="more-wrap"><button class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="foldAbout" onclick="unfold(this)">看更多關於我</button></div>
+    </div>
+  </section>
+  <section id="voices"><i class="petal" style="left:92%;animation-delay:-4s;animation-duration:16s"></i><i class="petal" style="left:55%;animation-delay:-11s;animation-duration:21s"></i><i class="petal" style="left:20%;animation-delay:-15s;animation-duration:18s"></i><div class="drift cdl"><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg></div>
+    <div class="wrap">
+      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></div><h2 class="ul">孩子和家長怎麼說</h2><p>比起分數，我更想守護孩子對學習的好奇和自信</p></div>
+      <div class="voices one">
+        <div class="bubbles">
+          <div class="bubble">您教學真的不錯，在孩子身上都看得到，甚至臨時惡補也有明顯進步。我也很感謝您，所以一定要推薦一下！<small>— 家長回饋</small></div>
+          <div class="bubble">覺得他有點對數學有自信了，跟興趣。<small>— 家長回饋</small></div>
+          <div class="bubble">我有問他滿意嗎，他說可以再好一點。進步很多，謝謝酥酥老師很用心地教他。<small>— 家長回饋</small></div>
+        </div>
+      </div>
+      <div class="scores">
+        <h3>每一步進步都是真的 <svg class="doodle" width="20" height="20"><use href="#i-sprout"/></svg></h3>
+        <div class="score-list">
+          <div class="score">數學第一次考 <em>100</em> 分</div>
+          <div class="score">數學、社會都 <em>98</em>，全班最高分</div>
+          <div class="score">國語 <em>98</em>・數學 <em>97</em>・社會 <em>100</em></div>
+        </div>
+        <p class="privacy">為保護孩子隱私，回饋內容已去除姓名等個人資訊。</p>
+      </div>
+      <div class="fold" id="foldVoices">
+        <div class="score-list" style="justify-content:center">
+          <div class="score">國語 <em>97</em>・數學 <em>95</em>・社會 <em>98</em></div>
+          <div class="score">識字量原本不足，國語考出 <em>91</em>、<em>95</em></div>
+        </div>
+<div class="voices v2"><div>        <div class="essay">
+          <span class="label">孩子的作文裡寫著…</span>
+          <blockquote>老師上課非常有趣，會做動作讓我們猜成語跟英文，上課總是很歡樂。</blockquote>
+          <blockquote>老師會教我們唱獵魔女團的英文歌，我的成績也提升了不少。</blockquote>
+          <p class="reflect">原來在孩子放學後的生活裡，我是這樣被惦記的。<br>陪孩子學習不必多厲害，只希望在作業和考試之外，他們還能感受到一點開心、一點支持。</p>
+        </div>
+        <div class="mini-story"><b>下課後的小插曲</b><br>吃飯時遇到運動會補假的孩子們，大家搶著說：「酥酥老師，我作業寫完了！」「我先拿給妳改！」<br>表現欲大爆發，太可愛了，但老師我還在吃火雞肉飯欸 😂</div>
+</div><div class="bubbles">
+          <div class="bubble">她對那個生字卡很感興趣！<small>— 家長回饋</small></div>
+          <div class="bubble">謝謝老師的用心，媽媽也很感動。<small>— 家長回饋</small></div>
+</div></div>
+</div>
+      <div class="more-wrap"><button class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="foldVoices" onclick="unfold(this)">看更多回饋</button></div>
+    </div>
+  </section>
+  <section id="rooms"><div class="drift cdr"><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg></div>
+    <div class="wrap"><div class="sec-title"><h2>下課後，也來這裡玩</h2><p>孩子每天 10 分鐘，自己就能打開</p></div>
+      <div class="rooms"><a class="r1" href="math-class/#kid"><span class="ob"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M22 44h36l-5 25H27z" fill="#f7d9b0"/><path d="M31 45l3 24M40 45v24M49 45l-3 24" stroke="#c98f5c" stroke-width="1.6"/><path d="M18 44c-5-11 6-15 9-15 1-11 21-14 26-3 9 0 15 10 9 18z" fill="#f6b9b4"/><path d="M27 35c8 5 19 4 27-2" stroke="#fff" stroke-width="2.4"/><circle cx="41" cy="15" r="5" fill="#d9675f"/><path d="M42 10c1-4 4-6 7-6" stroke="#7f9c6c" stroke-width="1.8"/></svg></span><b>數學教室</b><small>動畫課、練習、考試</small></a><a class="r2" href="daily-reading/"><span class="ob"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 20h46v42H18c-4 0-6-3-6-6z" fill="#fff"/><path d="M58 30h10v26c0 4-3 6-5 6s-5-2-5-6z" fill="#f3e3c4"/><path d="M20 28h30" stroke="#a98a6d" stroke-width="3"/><path d="M20 38h13v14H20z" fill="#f6b9b4"/><path d="M39 39h12M39 45h12M39 51h12" stroke="#c9b39c" stroke-width="2"/></svg></span><b>每日讀報</b><small>一天一篇時事</small></a><a class="r3" href="relax/"><span class="ob"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="33" cy="43" r="21" fill="#d8ecf4"/><circle cx="59" cy="27" r="11" fill="#f9dcd8"/><circle cx="58" cy="59" r="7" fill="#e8def3"/><path d="M21 36c2-6 7-9 12-9M53 23c1-2 3-3 5-3" stroke="#fff" stroke-width="2.600"/></svg></span><b>紓壓小屋</b><small>捏泡泡、扭蛋</small></a></div>
+      <a class="diag-bar" href="math-class/#parent"><span><b>孩子數學卡在哪？</b>免費測 3 分鐘，不用註冊</span><em>開始測</em></a>
+    </div>
+  </section>
+  <section id="member"><i class="petal" style="left:80%;animation-delay:-3s;animation-duration:18s"></i><i class="petal" style="left:98%;animation-delay:-10s;animation-duration:15s"></i><div class="drift cdl"><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg></div>
+    <div class="wrap">
+      <div class="sec-title"><h2 class="ul">點心會員</h2><p>考前不用再找考卷，孩子哪裡不會也看得到（國小三～六年級數學）</p></div>
+      <div class="mem-shots">
+        <figure><img src="img/member-exam.webp" width="1433" height="1012" loading="lazy" alt="段考模擬卷的列印畫面：雙欄考卷，有是非題和選擇題"><figcaption>段考模擬卷：五大題 100 分，線上寫或印出來</figcaption></figure>
+        <figure><div class="crop"><img src="img/member-report.webp" width="560" height="844" loading="lazy" alt="交卷後的分析報告：各大題得分和難度分析"></div><figcaption>交卷馬上看到分析報告（示範畫面）</figcaption></figure>
+      </div>
+      <ul class="mem-list">
+        <li><i>📋</i><span><b>段考模擬卷</b>自己勾範圍，每次出的題目都不一樣</span></li>
+        <li><i>📝</i><span><b>練習卷產生器</b>選單元、題數和難度，附答案</span></li>
+        <li><i>📕</i><span><b>錯題本</b>做錯的題目自動收集，訂正到會</span></li>
+        <li><i>📈</i><span><b>家長週報</b>弱點雷達圖和歷次模擬考成績</span></li>
+        <li><i>📅</i><span><b>期末考複習計畫</b>自動排好每天 10 分鐘</span></li>
+        <li><i>🙋</i><span><b>問老師</b>每個月可以問 2 題</span></li>
+        <li><i>🍰</i><span><b>講義 9 折</b>買《加點心》數學講義享會員價</span></li>
+      </ul>
+      <div class="mem-join"><h3>怎麼加入</h3>
+        <p class="mem-price">NT$ <b>99</b> ／ 1 個月</p>
+        <ol><li>選孩子的年級，按「加入會員」並匯款</li><li>填寫孩子的暱稱、Email 和匯款末五碼</li><li>老師確認入帳後，把代號和密碼寄到你的 Email</li></ol>
+        <div class="chips" id="memGrades" role="group" aria-label="孩子的年級"></div>
+        <div class="btns"><button class="btn btn-primary" type="button" onclick="joinMember()">加入會員</button><button class="btn btn-ghost" type="button" onclick="SUSU.openLogin()">我有代號，登入</button></div>
+        <p>一個孩子一組帳號。從第一次登入開始算 30 天，到期不會自動扣款。</p></div>
+    </div>
+  </section>
+  <section id="resources" class="res-section"><div class="drift cdr"><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg></div>
+    <div class="wrap">
+      <div class="sec-title">
+        <div class="deco" style="display:flex;justify-content:center;gap:8px;margin-bottom:6px"><svg class="doodle" width="26" height="26"><use href="#i-book"/></svg></div>
+        <h2 class="ul">免費資源下載</h2><p>依「年級 → 學期 → 科目」找到需要的教材，點「下載」就能存到手機或電腦</p>
+      </div>
+      <div class="filters">
+        <div class="step"><span class="step-label">① 選擇年級</span><div class="chips grade" id="gradeChips"></div></div>
+        <div class="step" id="semStep"><span class="step-label">② 選擇學期</span><div class="seg" id="semTabs"></div></div>
+        <div class="step" id="subjStep"><span class="step-label">③ 選擇科目</span><div class="chips" id="subjectChips"></div></div>
+      </div>
+      <p class="crumb" id="crumb"></p>
+      <div id="resGrid"></div>
+      <p class="hint">簡報檔案較大（約 10～25MB），建議在 Wi-Fi 環境下載。教材歡迎個人學習使用，請勿轉售。</p>
+    </div>
+  </section>
+  <section id="shop"><div class="drift cdl"><svg class="cl" viewBox="0 0 240 90" aria-hidden="true"><path d="M30 78c-22 0-28-26-6-32 0-22 30-30 42-14C78 8 122 6 130 32c18-12 44-2 42 18 26-6 44 28 14 28z"/></svg></div>
+    <div class="wrap">
+      <div class="sec-title">
+        <div class="deco" style="display:flex;justify-content:center;gap:8px;margin-bottom:6px"><svg class="doodle" width="26" height="26"><use href="#i-hands"/></svg></div>
+        <h2 class="ul">教材購買</h2><p>選好品項加入購物車，匯款後填寫資料，確認入帳就寄送檔案</p>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div class="how">
+        <div><b>1</b>選擇教材<br>加入購物車</div>
+        <div><b>2</b>依畫面上的<br>帳號匯款</div>
+        <div><b>3</b>填寫 Email<br>與匯款末五碼</div>
+        <div><b>4</b>確認入帳後<br>寄送檔案</div>
+      </div>
+    </div>
+  </section>
+  <section id="contact" class="res-section"><div class="stars"><i style="left:82%;top:34%;scale:1;animation-delay:-3.2s"></i><i style="left:86%;top:69%;scale:0.6;animation-delay:-3.4s"></i><i style="left:34%;top:85%;scale:0.6;animation-delay:-3.6s"></i><i style="left:17%;top:49%;scale:1.3;animation-delay:-3.5s"></i><i style="left:51%;top:71%;scale:0.6;animation-delay:-2.3s"></i><i style="left:4%;top:95%;scale:0.8;animation-delay:-1.6s"></i><i style="left:26%;top:51%;scale:0.8;animation-delay:-3.0s"></i><i style="left:12%;top:19%;scale:1.3;animation-delay:-0.5s"></i><i style="left:3%;top:2%;scale:0.8;animation-delay:-3.1s"></i><i style="left:24%;top:23%;scale:1;animation-delay:-1.3s"></i><i style="left:28%;top:71%;scale:0.8;animation-delay:-0.7s"></i><i style="left:91%;top:27%;scale:1.3;animation-delay:-1.2s"></i><i style="left:49%;top:55%;scale:0.8;animation-delay:-3.7s"></i><i style="left:36%;top:10%;scale:1;animation-delay:-1.2s"></i><i style="left:80%;top:77%;scale:0.6;animation-delay:-2.4s"></i><i style="left:93%;top:45%;scale:0.6;animation-delay:-1.2s"></i><i style="left:42%;top:63%;scale:1;animation-delay:-0.7s"></i><i style="left:63%;top:92%;scale:0.8;animation-delay:-0.2s"></i><i style="left:5%;top:47%;scale:1.3;animation-delay:-0.1s"></i><i style="left:56%;top:48%;scale:1.3;animation-delay:-2.3s"></i></div>
+    <div class="wrap">
+      <div class="contact-box">
+        <img src="img/avatar.png" alt="酥酥老師">
+        <div>
+          <h2 style="font-size:30px;font-weight:400;margin:0">歡迎來聊聊 <svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></h2>
+          <p style="color:var(--muted);margin:6px 0 0">課程諮詢、教材問題，都可以私訊酥酥老師。<br>平常也會在 IG 和 Threads 分享教學日常與新教材。</p>
+          <div class="btns" id="contactBtns"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © <span id="year"></span> 酥酥老師家教 <svg class="doodle" width="16" height="16"><use href="#i-sprout"/></svg> 教材僅供個人學習使用，請勿轉售或公開散布
+  </div>
+</footer>
+
+<nav class="dock" aria-label="快速前往"><a href="math-class/#kid"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M22 44h36l-5 25H27z" fill="#f7d9b0"/><path d="M31 45l3 24M40 45v24M49 45l-3 24" stroke="#c98f5c" stroke-width="1.6"/><path d="M18 44c-5-11 6-15 9-15 1-11 21-14 26-3 9 0 15 10 9 18z" fill="#f6b9b4"/><path d="M27 35c8 5 19 4 27-2" stroke="#fff" stroke-width="2.4"/><circle cx="41" cy="15" r="5" fill="#d9675f"/><path d="M42 10c1-4 4-6 7-6" stroke="#7f9c6c" stroke-width="1.8"/></svg><span>進教室</span></a><a href="#resources"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M20 12h30l12 13v42H20z" fill="#fff"/><path d="M50 12v13h12" fill="#dcebf3"/><path d="M28 34h26M28 42h26M28 50h16" stroke="#9db8c6" stroke-width="2"/><circle cx="57" cy="60" r="11" fill="#8fb4c9"/><path d="M57 54v11M52.500 61l4.500 5 4.500-5" stroke="#fff" stroke-width="2.200"/></svg><span>免費下載</span></a><a href="#shop"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 22c-8-7-20-8-29-6v44c10-2 21-1 29 6z" fill="#cfe0bf"/><path d="M40 22c8-7 20-8 29-6v44c-10-2-21-1-29 6z" fill="#e6f0da"/><path d="M40 22v44M19 28c5-.500 10 0 14 2M19 37c5-.500 10 0 14 2M61 28c-5-.500-10 0-14 2M61 37c-5-.500-10 0-14 2" stroke="#7f9c6c" stroke-width="1.600"/></svg><span>買講義</span></a><a href="#contact"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 38c0-14 12-22 27-22s27 8 27 21-12 22-27 22c-4 0-8-.500-11-1.500L16 65l3-12c-5-4-7-9-7-15z" fill="#e8def3"/><path d="M39 47c-9-6-12-10-9-14 3-3 7-1 9 2 2-3 6-5 9-2 3 4 0 8-9 14z" fill="#d9675f"/></svg><span>找老師</span></a></nav>
+<div class="story" id="story" hidden></div>
+<button class="cart-fab" id="cartFab" onclick="openCheckout()">購物車 <span class="n" id="cartCount">0</span></button>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js?v=1223w"></script>
+<script src="susu.js?v=1223h"></script>
+<script>
+/* 看更多：展開後按鈕消失 */
+function unfold(b){ document.getElementById(b.getAttribute("aria-controls")).classList.add("open"); b.parentNode.remove(); }
+/* 標題手繪底線 */
+document.querySelectorAll("h2.ul, h1.ul2").forEach(h => h.appendChild(document.getElementById("underline").content.cloneNode(true)));
+
+/* ---------- 免費資源 ---------- */
+const dlUrl = id => `https://drive.google.com/uc?export=download&id=${id}`;
+const viewUrl = id => /[\/.]/.test(id) ? id : `https://drive.google.com/file/d/${id}/view`;   // 雲端 ID，或網站內的檔案路徑（例 trials/xxx.pdf）
+const CN = ["","一","二","三","四","五","六","七"];
+const GRADES = [[2,"二年級"],[3,"三年級"],[4,"四年級"],[5,"五年級"],[6,"六年級"],[7,"國一"],["tool","不分年級"]];
+const SUBJECT_ORDER = ["國語","數學","社會","自然","英語","學習工具"];
+const SUBJ_COLOR = {"國語":"var(--pink)","數學":"var(--sage)","社會":"var(--honey)","自然":"#9cc3c9","英語":"#c7b3e0","學習工具":"var(--pink)"};
+let fGrade = 3, fSem = "上", fSubject = "", expanded = {};
+const inGrade = (r,g) => g === "tool" ? r.grade === "all" : String(r.grade) === String(g);
+const inSem = (r,sm) => !r.sem || r.sem === sm;
+function pool(){ return RESOURCES.map((r,i)=>({...r,i})).filter(r => inGrade(r,fGrade) && (fGrade === "tool" || inSem(r,fSem))); }
+function setGrade(g){ fGrade = g; fSubject = "";
+  if (g !== "tool") { const up = RESOURCES.filter(r => inGrade(r,g) && inSem(r,"上")).length, dn = RESOURCES.filter(r => inGrade(r,g) && inSem(r,"下")).length; if (fSem === "上" && !up && dn) fSem = "下"; if (fSem === "下" && !dn && up) fSem = "上"; }
+  renderRes(); }
+function renderRes(){
+  const cnt = g => RESOURCES.filter(r => inGrade(r,g)).reduce((a,r)=>a+r.files.length,0);
+  document.getElementById("gradeChips").innerHTML = GRADES.map(([v,l]) =>
+    `<button class="chip ${String(fGrade)===String(v)?'active':''}" onclick="setGrade(${typeof v==='number'?v:`'${v}'`})">${l}<span class="n">${cnt(v)}</span></button>`).join("");
+  const isTool = fGrade === "tool";
+  document.getElementById("semStep").style.display = isTool ? "none" : "";
+  if (!isTool) {
+    const sc = sm => RESOURCES.filter(r => inGrade(r,fGrade) && inSem(r,sm)).reduce((a,r)=>a+r.files.length,0);
+    document.getElementById("semTabs").innerHTML = [["上","上學期"],["下","下學期"]].map(([v,l]) =>
+      `<button class="${fSem===v?'active':''}" onclick="fSem='${v}';fSubject='';renderRes()">${l}<span class="n">${sc(v)}</span></button>`).join("");
+  }
+  const list = pool();
+  const subs = [...new Set(list.map(r => r.subject))].sort((a,b) => SUBJECT_ORDER.indexOf(a) - SUBJECT_ORDER.indexOf(b));
+  if (fSubject !== "全部科目" && !subs.includes(fSubject)) fSubject = subs[0] || "全部科目";   // 先只列第一個科目，頁面比較短
+  document.getElementById("subjStep").style.display = subs.length > 1 ? "" : "none";
+  document.getElementById("subjectChips").innerHTML = [...subs, "全部科目"].map(sb =>
+    `<button class="chip ${fSubject===sb?'active':''}" onclick="fSubject='${sb}';renderRes()">${sb}</button>`).join("");
+  const gl = isTool ? "不分年級" : `${CN[fGrade]}年級 › ${fSem}學期`;
+  const total = list.reduce((a,r)=>a+r.files.length,0);
+  document.getElementById("crumb").innerHTML = total ? `${gl}　<span>共 ${total} 個檔案</span>` : "";
+  const shownSubs = fSubject === "全部科目" ? subs : [fSubject];
+  const tapes = ["", "sage", "honey"];
+  const card = (r,k) => {
+    const many = r.files.length > 4 && !expanded[r.i];
+    const shown = many ? r.files.slice(0, 3) : r.files;
+    return `<div class="card res"><span class="tape ${tapes[k%3]}"></span>
+      <div class="meta"><span class="pill h">${r.type}</span>${r.version?`<span class="pill v">${r.version}版</span>`:""}${!isTool && !r.sem ? `<span class="pill v">不分學期</span>`:""}</div>
+      <h3>${r.title}</h3>
+      <ul class="files">${shown.map(([n,id]) => r.folder
+        ? `<li><span class="name">${n}</span><span class="acts"><a class="dl" href="${id}" target="_blank" rel="noopener">開啟資料夾</a></span></li>`
+        : r.viewOnly
+        ? `<li><span class="name">${n}</span><span class="acts"><a class="dl" href="${viewUrl(id)}" target="_blank" rel="noopener">線上試閱</a></span></li>`
+        : `<li><span class="name">${n}</span><span class="acts"><a href="${viewUrl(id)}" target="_blank" rel="noopener">預覽</a><a class="dl" href="${dlUrl(id)}" target="_blank" rel="noopener">下載</a></span></li>`).join("")}</ul>
+      ${r.viewOnly ? `<p class="trial-note">喜歡的話，完整版可到 <a href="#shop">教材購買</a> 選購</p>` : ""}
+      ${many ? `<button class="more" onclick="expanded[${r.i}]=1;renderRes()">展開全部 ${r.files.length} 個檔案</button>` : ""}
+    </div>`;
+  };
+  document.getElementById("resGrid").innerHTML = list.length ? shownSubs.map(sb => {
+    const items = list.filter(r => r.subject === sb);
+    return `<div class="subj-sec"><h3 class="subj-head"><span class="dot" style="background:${SUBJ_COLOR[sb]||'var(--sage)'}"></span>${sb}<small>${items.reduce((a,r)=>a+r.files.length,0)} 個檔案</small></h3>
+      <div class="res-grid">${items.map(card).join("")}</div></div>`;
+  }).join("") : `<div class="empty"><svg width="40" height="40"><use href="#i-sprout"/></svg><br>${gl}的資源正在準備中，敬請期待！</div>`;
+}
+
+/* ---------- 商品與購物車 ---------- */
+// 購物車代碼：電子檔 = 選項代碼（例 math-3a）；紙本 = 代碼加上 -paper（例 math-3a-paper）
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("susu-cart") || "[]"); } catch(e) {}
+const saveCart = () => { try { localStorage.setItem("susu-cart", JSON.stringify(cart)); } catch(e) {} updateFab(); };
+// 優惠活動：SITE.promo 期間內（台灣日期），電子檔有 sale 價格的品項自動用優惠價
+const todayTW = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" });
+const promoOn = () => { const pr = SITE.promo; if (!pr) return false; const t = todayTW(); return t >= pr.start && t <= pr.end; };
+const saleOf = (p, o) => promoOn() ? (o.sale ?? p.sale ?? null) : null;
+const dPrice = (p, o) => saleOf(p, o) ?? o.price;
+const promoTag = () => { const pr = SITE.promo; const md = d => d.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/"); return `${pr.name}・${md(pr.start)}～${md(pr.end)}`; };
+/* 會員價：登入的家教學生和點心會員，《加點心》講義 9 折（電子檔、紙本都適用） */
+const memberOn = () => !!(window.SUSU && SUSU.acct());
+const memOf = (p, base) => p.id === "math" && memberOn() ? Math.round(base * 0.9) : null;
+const findOption = code => {
+  const paper = /-paper$/.test(code), base = code.replace(/-paper$/, "");
+  for (const p of PRODUCTS) for (const o of p.options) if (o.code === base) {
+    const sale = paper ? null : saleOf(p, o), base = paper ? (o.paperPrice || p.paperPrice) : (sale ?? o.price), mem = memOf(p, paper ? base : o.price), price = mem != null ? Math.min(mem, base) : base;
+    return { p, o, paper, sale, mem: mem != null && mem <= base, orig: o.price, price, fmt: paper ? "紙本" : (p.paperPrice ? "電子檔" : "") };
+  }
+};
+const SHIP_FEE = (SITE.shipping && SITE.shipping.fee) || 0;
+const hasPaper = () => cart.some(c => /-paper$/.test(c));
+function priceText(p){
+  const vis = p.options.filter(o => !o.hidden), ps = vis.map(o => dPrice(p, o)), lo = Math.min(...ps), hi = Math.max(...ps);
+  const allSale = vis.every(o => saleOf(p, o) != null), orig = Math.max(...vis.map(o => o.price));
+  return (lo === hi ? `NT$ ${lo}` : `NT$ ${lo}～${hi}`) + (allSale && lo === hi ? `<s class="orig">原價 ${orig}</s>` : "");
+}
+function renderShop(){ renderShopCards(); PRODUCTS.filter(p => p.steps && !p.hidden).forEach(p => renderPicker(p.id)); }
+function renderShopCards(){
+  const tapes = ["", "sage", "honey"];
+  document.getElementById("shopGrid").innerHTML = PRODUCTS.filter(p => !p.hidden).map((p,k) => `
+    <div class="card product"><span class="tape ${tapes[k%3]}"></span>
+      <div class="meta"><span class="pill s">${p.tag}</span>${p.options.some(o => !o.hidden && saleOf(p, o) != null) ? `<span class="pill promo">🎉 ${promoTag()}</span>` : ""}</div>
+      <h3 style="margin:0">${p.name}</h3>${p.id === "math" ? (memberOn() ? `<p class="mem-note">🍰 你是會員，這本講義 9 折</p>` : `<p class="mem-note">🍰 點心會員購買享 9 折</p>`) : ""}
+      <p>${p.desc}</p>
+      <div class="price" id="price-${p.id}">${p.paperPrice ? `電子檔 NT$ ${p.options[0].price}${p.options.some(o => !o.hidden && saleOf(p, o) != null) ? `<span class="paper-price sale-note">下學期電子檔早鳥價 NT$ ${Math.min(...p.options.filter(o => !o.hidden && saleOf(p, o) != null).map(o => saleOf(p, o)))}</span>` : ""}<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : priceText(p)}</div>
+      ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
+      ${p.preview ? `<a class="trial" target="_blank" rel="noopener" href="${viewUrl(p.preview)}">📖 免費試閱</a>` : ""}
+      ${p.previews ? `<div class="trials">📖 免費試閱：${p.previews.map(([t,id]) => `<a target="_blank" rel="noopener" href="${viewUrl(id)}">${t}</a>`).join("")}</div>` : ""}
+      ${!p.steps && p.options.some(o => o.preview && !o.hidden) ? `<div class="trials">📖 免費試閱：${p.options.filter(o => o.preview && !o.hidden).map(o => `<a target="_blank" rel="noopener" href="${viewUrl(o.preview)}">${o.short || o.label}</a>`).join("")}</div>` : ""}
+      <div class="spacer"></div>
+      ${p.steps ? `<div class="picker" id="pk-${p.id}"></div>` : ""}
+      <select id="sel-${p.id}" onchange="showPrice('${p.id}')"${p.steps ? ' hidden' : ''}>
+        <option value="">請選擇${p.options.length > 2 ? "年級／版本" : "適用年級"}</option>
+        ${p.options.filter(o => !o.hidden).map(o => `<option value="${o.code}">${o.label}${saleOf(p, o) != null ? `（早鳥 $${saleOf(p, o)}）` : (p.paperPrice ? "" : `（$${o.price}）`)}</option>`).join("")}
+      </select>
+      ${p.paperPrice ? `<div class="fmt" id="fmt-${p.id}">
+        <label><input type="radio" name="fmt-${p.id}" value="digital" checked onchange="showPrice('${p.id}')"> 電子檔 PDF</label>
+        <label><input type="radio" name="fmt-${p.id}" value="paper" onchange="showPrice('${p.id}')"> 紙本（7-11 店到店）</label>
+      </div>` : ""}
+      <button class="btn btn-primary" onclick="addToCart('${p.id}')">加入購物車</button>
+    </div>`).join("");
+}
+/* ---------- 分步驟選擇（商品有 steps 時）：選項名稱用「｜」或空白分段，一段一步 ---------- */
+const pick = {};
+const tokens = o => o.label.split(/｜|\s+/).filter(Boolean);
+function renderPicker(id){
+  const p = PRODUCTS.find(x => x.id === id), box = document.getElementById("pk-"+id); if (!box) return;
+  const opts = p.options.filter(o => !o.hidden), sel = pick[id] || (pick[id] = []);
+  let html = "", pool = opts;
+  p.steps.forEach((title, i) => {
+    if (i > sel.length) return;
+    const vals = [...new Set(pool.map(o => tokens(o)[i]))];
+    html += `<div class="pk-step"><div class="pk-t"><span class="pk-n">${i+1}</span>${title}${i === p.steps.length-1 && p.stepNote ? `<small>${p.stepNote}</small>` : ""}</div><div class="pk-chips">${vals.map(v =>
+      `<button type="button" class="chip${sel[i] === v ? " on" : ""}" onclick="choosePick('${id}',${i},'${v}')">${v}</button>`).join("")}</div></div>`;
+    if (sel[i] != null) pool = pool.filter(o => tokens(o)[i] === sel[i]);
+  });
+  const done = sel.length === p.steps.length && pool.length === 1 ? pool[0] : null;
+  document.getElementById("sel-"+id).value = done ? done.code : "";
+  if (done) html += `<div class="pk-done">✅ 你選的是：<b>${done.label}</b>${done.preview ? `<a class="pk-trial" target="_blank" rel="noopener" href="${viewUrl(done.preview)}">📖 先試閱這一份</a>` : ""}</div>`;
+  box.innerHTML = html; showPrice(id);
+}
+function choosePick(id, i, v){ const sel = pick[id]; sel.length = i; sel[i] = v; renderPicker(id); }
+const isPaperSel = id => { const r = document.querySelector(`input[name="fmt-${id}"]:checked`); return !!r && r.value === "paper"; };
+function showPrice(id){
+  const p = PRODUCTS.find(x => x.id === id), o = p.options.find(x => x.code === document.getElementById("sel-"+id).value);
+  if (p.paperPrice) {
+    if (!o) return;
+    const it = findOption(o.code + (isPaperSel(id) ? "-paper" : ""));
+    if (it && it.mem) { document.getElementById("price-"+id).innerHTML = `${it.fmt} 會員價 NT$ ${it.price}<s class="orig">原價 ${it.paper ? (o.paperPrice || p.paperPrice) : o.price}</s>${it.paper ? `<span class="paper-price">＋運費 ${SHIP_FEE}</span>` : ""}`; return; }
+    document.getElementById("price-"+id).innerHTML = isPaperSel(id) ? `紙本 NT$ ${o.paperPrice || p.paperPrice}<span class="paper-price">＋運費 ${SHIP_FEE}${saleOf(p, o) != null ? "（紙本無早鳥優惠）" : ""}</span>` : (saleOf(p, o) != null ? `電子檔 NT$ ${saleOf(p, o)}<s class="orig">原價 ${o.price}</s>` : `電子檔 NT$ ${o.price}`);
+    return;
+  }
+  document.getElementById("price-"+id).innerHTML = o ? (saleOf(p, o) != null ? `NT$ ${saleOf(p, o)}<s class="orig">原價 ${o.price}</s>` : `NT$ ${o.price}`) : priceText(p);
+}
+function addToCart(id){
+  const sel = document.getElementById("sel-"+id);
+  if (!sel.value) { toast(PRODUCTS.find(x => x.id === id).steps ? "請依序點選，選到最後一步" : "請先選擇品項"); sel.focus(); return; }
+  const code = sel.value + (isPaperSel(id) ? "-paper" : "");
+  if (cart.includes(code)) { toast("這個品項已在購物車裡"); return; }
+  cart.push(code); saveCart(); toast("已加入購物車");
+}
+function updateFab(){
+  document.getElementById("cartCount").textContent = cart.length;
+  document.getElementById("cartFab").classList.toggle("show", cart.length > 0);
+}
+const subtotal = () => cart.reduce((s,c) => s + (findOption(c)?.price || 0), 0);
+const shipFee = () => hasPaper() ? SHIP_FEE : 0;
+const total = () => subtotal() + shipFee();
+const sumRows = () => `${hasPaper() ? `<div class="sub-row"><span>商品小計</span><span>NT$ ${subtotal()}</span></div><div class="sub-row"><span>7-11 店到店運費</span><span>NT$ ${shipFee()}</span></div>` : ""}<div class="total"><span>合計</span><span>NT$ ${total()}</span></div>`;
+
+/* ---------- 點心會員：單獨結帳，不影響購物車裡的教材 ---------- */
+let memGrade = "", keptCart = null;
+const MEM = PRODUCTS.find(p => p.id === "member");
+const memOrder = () => cart.some(c => findOption(c)?.p.id === "member");
+function renderMemGrades(){ document.getElementById("memGrades").innerHTML = MEM.options.map(o => `<button type="button" class="chip ${memGrade===o.code?"active":""}" aria-pressed="${memGrade===o.code}" onclick="memGrade='${o.code}';renderMemGrades()">${o.label}</button>`).join(""); }
+function joinMember(){ if (!memGrade) { toast("請先選孩子的年級"); return; } keptCart = cart; cart = [memGrade]; openCheckout(); }
+function restoreCart(){ if (keptCart) { cart = keptCart; keptCart = null; updateFab(); } }
+
+/* ---------- 結帳流程 ---------- */
+let step = 1, form = {name:"", email:"", last5:"", paidDate:"", note:"", shipName:"", shipPhone:"", shipStore:"", kid:"", acc:""}, lastMem = false, lastOrderId = "", lastHadPaper = false;
+function openCheckout(){ document.getElementById("toast").classList.remove("show"); step = 1; renderModal(); document.getElementById("overlay").classList.add("open"); document.body.style.overflow="hidden"; }
+function closeCheckout(){ restoreCart(); document.getElementById("overlay").classList.remove("open"); document.body.style.overflow=""; }
+const stepsBar = () => `<div class="steps">${[1,2,3].map(i => `<span class="${i<=step?'on':''}"></span>`).join("")}</div>`;
+const head = t => `<div class="modal-head"><h3>${t}</h3><button class="x" onclick="closeCheckout()" aria-label="關閉">×</button></div>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderModal(){
+  const m = document.getElementById("modal"), b = SITE.bank;
+  if (step === 1) {
+    m.innerHTML = head("確認品項") + stepsBar() + (cart.length ? cart.map(c => {
+      const it = findOption(c);
+      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.mem ? `<span class="pill s">會員 9 折</span> <s class="orig-s">$${it.paper ? (it.o.paperPrice || it.p.paperPrice) : it.orig}</s> ` : it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price} ${it.p.single ? "" : `<button class="rm" onclick="removeItem('${c}')">移除</button>`}</div></div>` : "";
+    }).join("") + (cart.some(c => findOption(c)?.p.steps) ? `<p class="notice" style="margin:10px 0 0">📌 請再確認<b>年級、考試範圍和版本</b>，跟孩子的課本一樣喔！</p>` : "") + sumRows() + `
+      <div class="modal-actions"><button class="btn btn-ghost" onclick="closeCheckout()">繼續選購</button><button class="btn btn-primary" onclick="step=2;renderModal()">下一步：匯款</button></div>`
+      : `<div class="empty">購物車是空的</div>`);
+  }
+  if (step === 2) {
+    m.innerHTML = head("匯款資訊") + stepsBar() + `
+      <p style="margin:0 0 10px">請匯款 <span style="color:var(--pink-dark);font-size:24px">NT$ ${total()}</span> 至以下帳戶：${hasPaper() ? `<br><small style="color:var(--muted)">（含 7-11 店到店運費 NT$ ${shipFee()}）</small>` : ""}</p>
+      <div class="bank"><dl>
+        <dt>銀行</dt><dd>${b.bankName}</dd><dt>銀行代碼</dt><dd>${b.bankCode}<button class="copy" onclick="copyText('${b.bankCode}','已複製銀行代碼')">複製</button></dd><dt>分行</dt><dd>${b.branch}</dd>
+        <dt>帳號</dt><dd>${b.account}<button class="copy" onclick="copyText('${b.account.replace(/\D/g,"")}')">複製</button></dd>
+        ${b.holder ? `<dt>戶名</dt><dd>${b.holder}</dd>` : ""}
+      </dl></div>
+      <p class="notice">${b.note}</p>
+      <div class="modal-actions"><button class="btn btn-ghost" onclick="step=1;renderModal()">上一步</button><button class="btn btn-primary" onclick="step=3;renderModal()">已匯款，填資料</button></div>`;
+  }
+  if (step === 3) {
+    const demo = !SITE.ORDER_API_URL ? `<div class="demo">示範模式：尚未連接 Google 試算表，訂單不會真的送出。</div>` : "";
+    const paper = hasPaper();
+    m.innerHTML = head("填寫購買資料") + stepsBar() + demo + `
+      <form id="orderForm" novalidate>
+        <div class="field"><label>訂購人姓名</label><input name="name" value="${esc(form.name)}" autocomplete="name"><div class="err">請填寫姓名</div></div>
+        <div class="field"><label>Email（${memOrder() ? "代號和密碼" : paper ? "訂單通知" : "檔案"}會寄到這裡）</label><input name="email" type="email" value="${esc(form.email)}" autocomplete="email" inputmode="email"><div class="err">請填寫正確的 Email</div></div>
+        <div class="field"><label>匯款帳號末五碼</label><input name="last5" value="${esc(form.last5)}" inputmode="numeric" maxlength="5"><div class="err">請填寫 5 位數字</div></div>
+        <div class="field"><label>匯款日期</label><input name="paidDate" type="date" value="${esc(form.paidDate)}"><div class="err">請選擇匯款日期</div></div>
+        ${memOrder() ? `<div class="ship-box"><b>孩子的帳號資料</b>
+          <div class="field"><label>孩子的暱稱（請不要寫全名）</label><input name="kid" value="${esc(form.kid)}" maxlength="12" placeholder="例：小柚"><div class="err">請填寫孩子的暱稱</div></div>
+          <div class="field"><label>續約才要填：原本的代號</label><input name="acc" value="${esc(form.acc)}" maxlength="8" placeholder="例：m123" autocapitalize="off"><div class="err"></div></div>
+        </div>` : ""}
+        ${paper ? `<div class="ship-box"><b>紙本寄送資料（7-11 店到店）</b>
+          <div class="field"><label>取件人姓名（空白＝同訂購人）</label><input name="shipName" value="${esc(form.shipName)}" autocomplete="name"><div class="err">請填寫取件人姓名</div></div>
+          <div class="field"><label>取件人手機</label><input name="shipPhone" value="${esc(form.shipPhone)}" inputmode="tel" maxlength="10" placeholder="09xxxxxxxx" autocomplete="tel"><div class="err">請填寫 09 開頭的 10 碼手機號碼</div></div>
+          <div class="field"><label>7-11 門市名稱</label><input name="shipStore" value="${esc(form.shipStore)}" placeholder="例：高師大門市"><div class="err">請填寫取件門市</div>
+            <small class="hint-s">不確定門市名稱？可到 <a href="https://emap.pcsc.com.tw/" target="_blank" rel="noopener">7-11 門市查詢</a></small></div>
+        </div>` : ""}
+        <div class="field"><label>備註（選填）</label><textarea name="note" rows="2">${esc(form.note)}</textarea></div>
+        ${sumRows()}
+        <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="step=2;renderModal()">上一步</button><button class="btn btn-primary" id="submitBtn">送出訂單</button></div>
+      </form>`;
+    document.getElementById("orderForm").addEventListener("submit", submitOrder);
+  }
+  if (step === 4) {
+    m.innerHTML = head("訂單已送出") + `
+      <div class="success"><svg width="56" height="56"><use href="#i-heart"/></svg>
+        <p>謝謝你的購買！你的訂單編號是</p><div class="order-id">${lastOrderId}</div>
+        <p class="notice">確認入帳後，${lastMem ? "代號和密碼會在 1～2 天內" : lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br></p>
+        <div class="spam-tip"><b>📬 請注意：${lastMem ? "信件" : "電子檔"}可能被當成垃圾郵件</b>因為是第一次收到我們的信，信箱可能會把它歸到「垃圾郵件」或「促銷內容」。<br><b class="em">訂購超過 2 天還沒收到${lastMem ? "開通信" : "檔案"}，請務必到信箱的垃圾郵件匣找一找</b>，找到後可以按「這不是垃圾郵件」。還是找不到的話，請私訊 IG ${SITE.contact.handle}。</div>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="closeCheckout()">完成</button></div>`;
+  }
+}
+function removeItem(c){ cart = cart.filter(x => x !== c); saveCart(); renderModal(); if(!cart.length) closeCheckout(); }
+async function submitOrder(e){
+  e.preventDefault();
+  const f = e.target, fd = Object.fromEntries(new FormData(f));
+  Object.assign(form, fd);
+  const paper = hasPaper();
+  const checks = { name: fd.name.trim().length > 0, email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fd.email.trim()), last5: /^\d{5}$/.test(fd.last5.trim()), paidDate: !!fd.paidDate };
+  const mem = memOrder(); if (mem) checks.kid = fd.kid.trim().length > 0;
+  if (paper) { fd.shipName = fd.shipName.trim() || fd.name.trim(); }
+  if (paper) Object.assign(checks, { shipName: fd.shipName.length > 0, shipPhone: /^09\d{8}$/.test(fd.shipPhone.trim()), shipStore: fd.shipStore.trim().length > 0 });
+  let ok = true;
+  for (const k in checks) { const err = f[k].parentElement.querySelector(".err"); err.style.display = checks[k] ? "none" : "block"; if (!checks[k]) ok = false; }
+  if (!ok) return;
+  const d = new Date(), pad = n => String(n).padStart(2,"0");
+  lastOrderId = `SU${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+  const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: (mem ? `【點心會員】暱稱：${fd.kid.trim()}｜${findOption(cart[0]).o.label}｜${fd.acc.trim() ? `續約 ${fd.acc.trim()}` : "新開通"}　` : "") + (memberOn() && cart.some(c => findOption(c)?.mem) ? `【會員 ${SUSU.acct().code}】` : "") + fd.note.trim(),
+    items: cart.map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}${it.mem ? "（會員價）" : it.sale != null ? "（早鳥價）" : ""}`, price:it.price, paper: it.paper}; }),
+    shippingFee: shipFee(), total: total(),
+    shipping: paper ? { method: "7-11 店到店", name: fd.shipName.trim(), phone: fd.shipPhone.trim(), store: fd.shipStore.trim() } : null };
+  const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = "送出中…";
+  try {
+    if (SITE.ORDER_API_URL) await fetch(SITE.ORDER_API_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) });
+    lastHadPaper = paper; lastMem = mem; if (mem) { cart = keptCart || []; keptCart = null; updateFab(); } else { cart = []; saveCart(); } step = 4; renderModal();
+  } catch(err) { btn.disabled = false; btn.textContent = "送出訂單"; toast("送出失敗，請稍後再試或私訊 IG"); }
+}
+
+/* ---------- 小工具 ---------- */
+function toast(t){ const el = document.getElementById("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800); }
+async function copyText(t, msg){ try { await navigator.clipboard.writeText(t); toast(msg || "已複製帳號"); } catch(e) { toast("請長按帳號手動複製"); } }
+document.getElementById("contactBtns").innerHTML = `
+  <a class="btn btn-primary" href="${SITE.contact.instagram}" target="_blank" rel="noopener">Instagram</a>
+  <a class="btn btn-sage" href="${SITE.contact.threads}" target="_blank" rel="noopener">Threads</a>`;
+document.getElementById("year").textContent = new Date().getFullYear();
+(function(){ let d="", n=22, R=88, r=10; for(let i=0;i<n;i++){ const a0=i/n*2*Math.PI, a1=(i+1)/n*2*Math.PI, am=(a0+a1)/2;
+  const p=a=>[100+R*Math.cos(a),100+R*Math.sin(a)], [x0,y0]=p(a0), [x1,y1]=p(a1), cx=100+(R+r*2)*Math.cos(am), cy=100+(R+r*2)*Math.sin(am);
+  d += (i?"":`M${x0.toFixed(1)} ${y0.toFixed(1)}`) + `Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; } (document.getElementById("sc")||{setAttribute(){}}).setAttribute("d", d+"Z"); })();
+document.getElementById("igMore").href = SITE.contact.instagram;
+const GALLERY = [
+  ["burger-spelling","英文","漢堡拼字遊戲","每拼對一個單字就能畫一樣配菜。為了集滿自己的漢堡，聽音、找字母、拼字都自己來。"],
+  ["kpop-english","英文","用獵魔女團學英文","孩子迷上獵魔女團的英文歌，我就把歌詞變成教材，從喜歡的東西出發最有動力。"],
+  ["plant-farm","英文","植物的秘密","跟著繪本認識 root、stem、fruit，再設計自己的農場，用「I eat its root!」說出來。"],
+  ["animal-report","英文","我的動物研究報告","孩子自己查資料、做動物小書。有人指定保育類穿山甲，老師也跟著一起學！"],
+  ["char-cards","國語","狹、峽、俠分不清？","依孩子的想像力，隨手畫出專屬的「圖像記憶卡」。畫工有限，但記得住就是最棒的教材。"],
+  ["math-tools","數學","摸得到的數學","拋開課本，用錢幣和積木拆解應用題，孩子不放空，只有滿滿的起勁與專注。"],
+  ["camp","營隊活動","草地上的課堂","戶外營隊時光，孩子們搶著舉手回答，在大自然裡學習最有活力。"],
+  ["speaking","英文","敢說比說對更重要","讓孩子用英文分享自己的生活，偶爾冒出可愛的「台式語法」，正是進步的起點。"],
+  ["rainbow-strokes","國語","彩虹生字","照彩虹顏色寫每一筆，筆順不再迷路。原本怕寫字的孩子說：「我想再做一張粉紅色的！」"],
+  ["season-journal","英文","My Season Journal","一張紙摺成八頁小書，寫下四季的英文句型，也畫滿自己的季節日常。"],
+  ["star-sand","英文","英文課做星砂瓶","照著英文步驟動手做，funnel、layer、glitter 這些單字就這樣記住了。"],
+  ["role-play","英文","角色扮演唸課文","孩子問：「老師聲音為什麼那麼誇張？」結果他們也被影響，唸課文變得活潑有力。"],
+  ["bananagram","英文","香蕉字母桌遊","能增加單字量的新玩具（其實是老師忍不住買來玩了），邊玩邊拼出一個個單字。"],
+  ["division-game","數學","除法丟球挑戰","找出正確答案才能丟球，丟準了答案，也丟進了學習的成就感。"],
+  ["fathers-day","國語","寫給爸爸的短文","整理線索寫成一篇短文，再摺一件襯衫卡片，把平常說不出口的話送給爸爸。"],
+  ["mothers-day","英文","母親節英文卡片","不只學單字和句型，也練習把心意說出口。"],
+  ["christmas","孩子的作品","提前報到的聖誕樹","聖誕節還沒到，孩子已經躍躍欲試，畫了超可愛的聖誕樹卡片。"],
+  ["poopoo","孩子的作品","怪獸 Poo-poo","孩子設計、老師執筆的怪獸，創意滿分，名字也是孩子取的。"],
+  ["cool-monster","孩子的作品","送給老師的怪獸","「Teacher, this is for you!」我收過最酷的怪獸。"],
+  ["winter-board","孩子的作品","孩子眼中的冬天","問他想到冬天會想到什麼？他說：寒假要結束的痛苦。"],
+  ["hk-student","孩子的作品","小小創作家","白板上的大作，越畫越有自信。"],
+];
+const GCATS = ["全部","英文","國語","數學","孩子的作品","營隊活動"];
+let gCat = "全部";
+function renderGallery(){
+  document.getElementById("galChips").innerHTML = GCATS.map(c => `<button class="chip ${gCat===c?'active':''}" aria-pressed="${gCat===c}" onclick="gCat='${c}';renderGallery()">${c}</button>`).join("");
+  const lane = document.getElementById("gallery"), ORD = [2,15,3,6,4,10,19,14], list = ORD.concat(GALLERY.map((g,i)=>i).filter(i => !ORD.includes(i))).map(i => [GALLERY[i],i]).filter(([g]) => gCat === "全部" || g[1] === gCat);
+  lane.innerHTML = list.map(([[f,c,t],i],k) => `<button type="button" class="leaf p${k%5}" onclick="openStory(${i})"><span class="sw"><img src="img/class/${f}.jpg" alt="" loading="${k<4?'eager':'lazy'}"><b>${t}</b></span></button>`).join("");
+  lane.scrollLeft = 0;
+}
+function openStory(i){
+  const [f,c,t,d] = GALLERY[i], n = GALLERY.length, el = document.getElementById("story");
+  el.hidden = false; document.body.style.overflow = "hidden";
+  el.innerHTML = `<div class="st-card" role="dialog" aria-modal="true" aria-label="${t}"><img src="img/class/${f}.jpg" alt="${t}"><div><small>${c}</small><h3>${t}</h3><p>${d}</p></div>
+    <div class="st-nav"><button type="button" onclick="openStory(${(i+n-1)%n})">← 上一張</button><button type="button" id="stX" onclick="closeStory()">關閉</button><button type="button" onclick="openStory(${(i+1)%n})">下一張 →</button></div></div>`;
+  document.getElementById("stX").focus({preventScroll:true});
+}
+function closeStory(){ document.getElementById("story").hidden = true; document.body.style.overflow = ""; }
+document.getElementById("story").addEventListener("click", e => { if (e.target.id === "story") closeStory(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("story").hidden) closeStory(); });
+/* 首屏：四張課堂照片像泡泡一樣飄著 */
+document.getElementById("floaters").innerHTML = [["mothers-day",15],["plant-farm",2],["star-sand",10],["char-cards",4],["winter-board",19]].map(([f,i],k) => `<button type="button" class="bb b${k}" data-d="${[.12,-.1,.2,-.16,.08][k]}" onclick="openStory(${i})" aria-label="${GALLERY[i][2]}"><span><img src="img/class/${f}.jpg" alt=""></span></button>`).join("");
+/* 捲動時前後景速度不同，做出懸浮的距離感；照片列慢慢往前飄 */
+(function(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const els = [...document.querySelectorAll("[data-d]")]; let tick = false;
+  const run = () => { tick = false; const y = scrollY; if (y < innerHeight * 1.3) els.forEach(e => e.style.translate = `0 ${(y * e.dataset.d).toFixed(1)}px`); };
+  addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true });
+  const lane = document.getElementById("gallery"); let hold = 0, on = false, x = 0;
+  ["pointerdown","touchstart","wheel","focusin"].forEach(v => lane.addEventListener(v, () => hold = Date.now() + 6000, { passive: true }));
+  new IntersectionObserver(es => { on = es[0].isIntersecting; if (on) { x = lane.scrollLeft; requestAnimationFrame(drift); } }).observe(lane);
+  function drift(){ if (!on) return; if (Date.now() > hold) { if (Math.abs(lane.scrollLeft - x) > 3) x = lane.scrollLeft; x += .35; if (x < lane.scrollWidth - lane.clientWidth) lane.scrollLeft = x; } else x = lane.scrollLeft; requestAnimationFrame(drift); }
+})();
+renderGallery();
+
+renderRes(); renderShop(); renderMemGrades(); updateFab();
+</script>
+</body>
+</html>
