@@ -269,8 +269,9 @@
       stage = "登入";
       await au.authStateReady();
       if (!au.currentUser) await U.signInAnonymously(au);
-      const fs = F.getFirestore(app); stage = "讀取";
-      const wrap = d => ({ get: async () => { const x = await F.getDoc(d); return { exists: x.exists(), data: () => x.data() }; }, set: (v, o) => F.setDoc(d, v, o || {}) });
+      let fs; try { fs = F.initializeFirestore(app, { experimentalForceLongPolling: true }); } catch(e) { fs = F.getFirestore(app); } stage = "讀取";
+      const getR = async (d, n = 0) => { try { return await F.getDoc(d); } catch(e) { if (n < 2 && e && e.code === "unavailable") { await new Promise(r => setTimeout(r, 1500)); return getR(d, n + 1); } throw e; } };
+      const wrap = d => ({ get: async () => { const x = await getR(d); return { exists: x.exists(), data: () => x.data() }; }, set: (v, o) => F.setDoc(d, v, o || {}) });
       db = { doc: p => wrap(F.doc(fs, p)), collection: p => ({ add: v => F.addDoc(F.collection(fs, p), v) }) };
       return db;
     })().catch(e => { fbP = null; throw e; });

@@ -57,7 +57,7 @@ async function boot(){
   const V = "https://www.gstatic.com/firebasejs/10.8.0/"; let A;
   try { [A, U, F] = await Promise.all([import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")]); }
   catch(e){ $("app").innerHTML = `<div class="card"><p>連不上網路，請重新整理。</p></div>`; return; }
-  const app = A.initializeApp(FB, "admin"); auth = U.getAuth(app); const fs = F.getFirestore(app);
+  const app = A.initializeApp(FB, "admin"); auth = U.getAuth(app); let fs; try { fs = F.initializeFirestore(app, { experimentalForceLongPolling: true }); } catch(e) { fs = F.getFirestore(app); }
   const wrap = r => ({ set: (v, o) => F.setDoc(r, v, o || {}), update: v => F.updateDoc(r, v), delete: () => F.deleteDoc(r) });
   db = { fs, doc: p => wrap(F.doc(fs, p)) };
   let unsub = null;

@@ -19,7 +19,7 @@ async function step(n,fn,ms){const d=row(n);try{const r=await T(fn(),ms);d(true,
  const app=A.initializeApp(FB,'dbg'),au=U.initializeAuth(app,{persistence:[U.browserLocalPersistence,U.inMemoryPersistence]});
  const u=await step('讀取登入狀態',async()=>{await au.authStateReady();return au.currentUser?'已有身分':'沒有身分'},15000);
  if(u!=='已有身分')await step('匿名登入',async()=>{await U.signInAnonymously(au);return '成功'},20000);
- const fs=F.getFirestore(app);
+ const fs=F.initializeFirestore(app,{experimentalForceLongPolling:true});
  if(a)await step('讀取帳號資料',async()=>{const s=await F.getDoc(F.doc(fs,`${COL}/students/${a.code}`));return s.exists()?`有資料，問題 ${(s.data().ask||[]).length} 題`:'找不到帳號'},20000);
  row('全部完成')(true,`共 ${((Date.now()-t0)/1000).toFixed(1)} 秒`);
 })();
