@@ -339,6 +339,7 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:99px;font-size:15px;z-index:50;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
 .spam-tip{margin:14px auto 0;max-width:420px;text-align:left;background:#fff6e5;border:2px dashed #e0a458;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.7;color:#5a4033}.spam-tip b{display:block;margin-bottom:4px;color:#b86b2b}.spam-tip b.em{display:inline;margin:0;color:#c0392b}
+.mem-note{margin:4px 0 0;font-size:14px;color:var(--pink-dark,#c9776d)}
 </style>
 <link rel="stylesheet" href="fonts/tsuipita-more.css">
 </head>
@@ -575,7 +576,7 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
-<script src="susu.js?v=1219w"></script>
+<script src="susu.js?v=1223a"></script>
 <script>
 /* 標題手繪底線 */
 document.querySelectorAll("h2.ul, h1.ul2").forEach(h => h.appendChild(document.getElementById("underline").content.cloneNode(true)));
@@ -649,11 +650,14 @@ const promoOn = () => { const pr = SITE.promo; if (!pr) return false; const t = 
 const saleOf = (p, o) => promoOn() ? (o.sale ?? p.sale ?? null) : null;
 const dPrice = (p, o) => saleOf(p, o) ?? o.price;
 const promoTag = () => { const pr = SITE.promo; const md = d => d.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/"); return `${pr.name}・${md(pr.start)}～${md(pr.end)}`; };
+/* 會員價：登入的家教學生和點心會員，《加點心》講義 9 折（電子檔、紙本都適用） */
+const memberOn = () => !!(window.SUSU && SUSU.acct());
+const memOf = (p, base) => p.id === "math" && memberOn() ? Math.round(base * 0.9) : null;
 const findOption = code => {
   const paper = /-paper$/.test(code), base = code.replace(/-paper$/, "");
   for (const p of PRODUCTS) for (const o of p.options) if (o.code === base) {
-    const sale = paper ? null : saleOf(p, o);
-    return { p, o, paper, sale, orig: o.price, price: paper ? (o.paperPrice || p.paperPrice) : (sale ?? o.price), fmt: paper ? "紙本" : (p.paperPrice ? "電子檔" : "") };
+    const sale = paper ? null : saleOf(p, o), base = paper ? (o.paperPrice || p.paperPrice) : (sale ?? o.price), mem = memOf(p, paper ? base : o.price), price = mem != null ? Math.min(mem, base) : base;
+    return { p, o, paper, sale, mem: mem != null && mem <= base, orig: o.price, price, fmt: paper ? "紙本" : (p.paperPrice ? "電子檔" : "") };
   }
 };
 const SHIP_FEE = (SITE.shipping && SITE.shipping.fee) || 0;
@@ -669,7 +673,7 @@ function renderShopCards(){
   document.getElementById("shopGrid").innerHTML = PRODUCTS.filter(p => !p.hidden).map((p,k) => `
     <div class="card product"><span class="tape ${tapes[k%3]}"></span>
       <div class="meta"><span class="pill s">${p.tag}</span>${p.options.some(o => !o.hidden && saleOf(p, o) != null) ? `<span class="pill promo">🎉 ${promoTag()}</span>` : ""}</div>
-      <h3 style="margin:0">${p.name}</h3>
+      <h3 style="margin:0">${p.name}</h3>${p.id === "math" ? (memberOn() ? `<p class="mem-note">🍰 你是會員，這本講義 9 折</p>` : `<p class="mem-note">🍰 點心會員購買享 9 折</p>`) : ""}
       <p>${p.desc}</p>
       <div class="price" id="price-${p.id}">${p.paperPrice ? `電子檔 NT$ ${p.options[0].price}${p.options.some(o => !o.hidden && saleOf(p, o) != null) ? `<span class="paper-price sale-note">下學期電子檔早鳥價 NT$ ${Math.min(...p.options.filter(o => !o.hidden && saleOf(p, o) != null).map(o => saleOf(p, o)))}</span>` : ""}<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : priceText(p)}</div>
       ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
@@ -714,6 +718,8 @@ function showPrice(id){
   const p = PRODUCTS.find(x => x.id === id), o = p.options.find(x => x.code === document.getElementById("sel-"+id).value);
   if (p.paperPrice) {
     if (!o) return;
+    const it = findOption(o.code + (isPaperSel(id) ? "-paper" : ""));
+    if (it && it.mem) { document.getElementById("price-"+id).innerHTML = `${it.fmt} 會員價 NT$ ${it.price}<s class="orig">原價 ${it.paper ? (o.paperPrice || p.paperPrice) : o.price}</s>${it.paper ? `<span class="paper-price">＋運費 ${SHIP_FEE}</span>` : ""}`; return; }
     document.getElementById("price-"+id).innerHTML = isPaperSel(id) ? `紙本 NT$ ${o.paperPrice || p.paperPrice}<span class="paper-price">＋運費 ${SHIP_FEE}${saleOf(p, o) != null ? "（紙本無早鳥優惠）" : ""}</span>` : (saleOf(p, o) != null ? `電子檔 NT$ ${saleOf(p, o)}<s class="orig">原價 ${o.price}</s>` : `電子檔 NT$ ${o.price}`);
     return;
   }
@@ -747,7 +753,7 @@ function renderModal(){
   if (step === 1) {
     m.innerHTML = head("確認品項") + stepsBar() + (cart.length ? cart.map(c => {
       const it = findOption(c);
-      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
+      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.mem ? `<span class="pill s">會員 9 折</span> <s class="orig-s">$${it.paper ? (it.o.paperPrice || it.p.paperPrice) : it.orig}</s> ` : it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
     }).join("") + (cart.some(c => findOption(c)?.p.steps) ? `<p class="notice" style="margin:10px 0 0">📌 請再確認<b>年級、考試範圍和版本</b>，跟孩子的課本一樣喔！</p>` : "") + sumRows() + `
       <div class="modal-actions"><button class="btn btn-ghost" onclick="closeCheckout()">繼續選購</button><button class="btn btn-primary" onclick="step=2;renderModal()">下一步：匯款</button></div>`
       : `<div class="empty">購物車是空的</div>`);
@@ -807,8 +813,8 @@ async function submitOrder(e){
   if (!ok) return;
   const d = new Date(), pad = n => String(n).padStart(2,"0");
   lastOrderId = `SU${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-  const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: fd.note.trim(),
-    items: cart.map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}${it.sale != null ? "（早鳥價）" : ""}`, price:it.price, paper: it.paper}; }),
+  const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: (memberOn() && cart.some(c => findOption(c)?.mem) ? `【會員 ${SUSU.acct().code}】` : "") + fd.note.trim(),
+    items: cart.map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}${it.mem ? "（會員價）" : it.sale != null ? "（早鳥價）" : ""}`, price:it.price, paper: it.paper}; }),
     shippingFee: shipFee(), total: total(),
     shipping: paper ? { method: "7-11 店到店", name: fd.shipName.trim(), phone: fd.shipPhone.trim(), store: fd.shipStore.trim() } : null };
   const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = "送出中…";

@@ -188,7 +188,7 @@ td:last-child{text-align:right;color:#b8862a;white-space:nowrap}
   <p class="note" id="saveNote">紀錄存在這台裝置的瀏覽器裡，換手機或清除瀏覽資料會重新開始。</p>
 </div>
 
-<script src="../susu.js?v=1219w"></script>
+<script src="../susu.js?v=1223a"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CARD_EMOJI = { b1:"🧁", b2:"🥮", b3:"🍡", b4:"🎂", b5:"🍮", b6:"🍬", b7:"🥧", b8:"🥐", b9:"🥞", b10:"🍩", b11:"🧇", b12:"🍞", x1:"🍍", x2:"☀️", x3:"🍬", x4:"🥭", x5:"🥚" };
@@ -286,7 +286,7 @@ function renderWrong(){
     ? `<p style="margin:0;font-size:15px">🔒 登入老師給的代號後，答錯的數學題會自動收進錯題本，照單元分類、可以重做和列印訂正單。</p>`
     : `<p style="margin:0 0 6px;font-size:15px">${todo.length ? `還有 <b style="font-weight:400;color:var(--pink-dark)">${todo.length}</b> 題待訂正，已學會 ${l.length - todo.length} 題。` : l.length ? "全部都訂正完了，太棒了！🎉" : "還沒有錯題，去數學教室挑戰看看吧！"}</p>
        ${top.length ? `<p style="margin:0 0 8px;font-size:14px;color:var(--muted)">最常錯：${top.map(([k, n]) => `${esc(k)}（${n}）`).join("、")}</p>` : ""}
-       <div class="go-row"><a href="../math-class/#wrong">📕 打開錯題本</a></div>`;
+       <div class="go-row"><a href="../math-class/#wrong">📕 打開錯題本</a><a href="../math-class/#family">👨‍👩‍👧 家長專區（週報、問老師）</a></div>`;
 }
 function renderItems(){
   const I = SUSU.ITEMS, it = SUSU.items();
