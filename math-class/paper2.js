@@ -58,17 +58,17 @@ function view(app,mode){const a=window.SUSU&&SUSU.acct();const title=mode==='moc
  if(!st||st.mode!==mode){const g=GN[a.grade]?a.grade:'g5';st={mode,g,sem:window.semNow?semNow():'a',sel:null,n:10,ty:['mc','app'],lv:'mix',src:'all',qs:null,done:false}}
  const U=unitsOf(st.g,st.sem);if(!st.sel)st.sel=U.filter(u=>u.ok).map(u=>u.hu);
  const anySy=U.some(u=>u.sy.length);const fxN=U.filter(u=>st.sel&&st.sel.includes(u.hu)).reduce((a,u)=>a+u.bk.filter(i=>window.BANK[i].fixed).length,0),anyFx=U.some(u=>u.bk.some(i=>window.BANK[i].fixed));
- if(st.qs)return sheet(app,title);
+ if(st.qs)return mode==='mock'&&window.MOCK3?MOCK3.sheet(app,st):sheet(app,title);
  const chip=(attr,v,on,txt,dis)=>`<button class="chip" type="button" ${attr}="${v}" aria-pressed="${on}" ${dis?'disabled style="opacity:.45"':''}>${txt}</button>`;
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">${title}</h2>
- <div class="card"><p class="small" style="margin-top:0">${mode==='mock'?'選段考範圍，出一份 25 題（選擇＋應用'+(anySy?'＋素養':'')+'）再加 3 題找錯題的模擬卷，像真的考試一樣一次寫完再改。':'選單元、題數和題型，每次出的數字都不一樣。'}</p>
+ <div class="card"><p class="small" style="margin-top:0">${mode==='mock'?'勾選段考範圍，出一份和學校段考一樣格式的模擬卷：是非、選擇、填充、計算、應用五大題，滿分 100 分。題目依「基礎 6 成、進階 3 成、挑戰 1 成」配題，交卷後會有各大題、各難度、各單元的分析報告。':'選單元、題數和題型，每次出的數字都不一樣。'}</p>
   <div class="step"><span class="num">1</span><b>年級和學期</b></div><div class="chips">${Object.keys(GN).map(g=>chip('data-pg',g,g===st.g,GN[g])).join('')}</div><div class="chips" style="margin-top:6px">${['a','b'].map(s=>chip('data-ps',s,s===st.sem,SN[s])).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">2</span><b>${mode==='mock'?'段考範圍（講義單元）':'講義單元'}</b><button class="back" type="button" id="pall" style="padding:0">全選／全不選</button></div>
   <div class="chips">${U.map(u=>chip('data-pu',u.hu,st.sel.includes(u.hu),`${u.hu}. ${esc(u.name)}${u.ok?'':'（題目製作中）'}`,!u.ok)).join('')}</div>
   ${mode==='mock'?'':`<div class="step" style="margin-top:16px"><span class="num">3</span><b>題數</b></div><div class="chips">${[10,20].map(n=>chip('data-pn',n,n===st.n,n+' 題')).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">4</span><b>題型（可複選）</b></div><div class="chips">${TY.map(([k,t])=>chip('data-pt',k,st.ty.includes(k),t+(k==='sy'&&!anySy?'（製作中）':''),k==='sy'&&!anySy)).join('')}</div>`}
-  ${anyFx?`<div class="step" style="margin-top:16px"><span class="num">＋</span><b>題目來源</b></div><div class="chips">${[['all','題庫＋講義原題'],['fixed','只出講義原題']].map(([k,t])=>chip('data-psrc',k,st.src===k,t)).join('')}</div><p class="small" style="margin:6px 0 0">${st.src==='fixed'?`講義原題共 ${fxN} 題（數字固定，題目不夠時會少出幾題）。`:'題庫每次換數字，講義原題會隨機混在裡面。'}</p>`:''}
-  <div class="step" style="margin-top:16px"><span class="num">${mode==='mock'?3:5}</span><b>難度</b></div><div class="chips">${[['mix','綜合'],[1,'基礎'],[2,'進階'],[3,'困難']].map(([k,t])=>chip('data-pl',k,String(st.lv)===String(k),t)).join('')}</div><p class="small" style="margin:6px 0 0">${st.lv==='mix'?'基礎、進階、困難都有，困難題約 2 成。':st.lv===3?'困難卷以挑戰型應用題為主。':''}</p>
+  ${anyFx&&mode!=='mock'?`<div class="step" style="margin-top:16px"><span class="num">＋</span><b>題目來源</b></div><div class="chips">${[['all','題庫＋講義原題'],['fixed','只出講義原題']].map(([k,t])=>chip('data-psrc',k,st.src===k,t)).join('')}</div><p class="small" style="margin:6px 0 0">${st.src==='fixed'?`講義原題共 ${fxN} 題（數字固定，題目不夠時會少出幾題）。`:'題庫每次換數字，講義原題會隨機混在裡面。'}</p>`:''}
+  ${mode==='mock'?'':`<div class="step" style="margin-top:16px"><span class="num">5</span><b>難度</b></div><div class="chips">${[['mix','綜合'],[1,'基礎'],[2,'進階'],[3,'困難']].map(([k,t])=>chip('data-pl',k,String(st.lv)===String(k),t)).join('')}</div><p class="small" style="margin:6px 0 0">${st.lv==='mix'?'基礎、進階、困難都有，困難題約 2 成。':st.lv===3?'困難卷以挑戰型應用題為主。':''}</p>`}
   <div class="btns c" style="margin-top:20px"><button class="btn" type="button" id="pgo">出卷</button></div><p class="fb center" id="pfb"></p></div></div>`;
  window.scrollTo(0,0);
  app.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
@@ -78,6 +78,7 @@ function view(app,mode){const a=window.SUSU&&SUSU.acct();const title=mode==='moc
   if(d.pn){st.n=+d.pn;return view(app,mode)}if(d.pl){st.lv=d.pl==='mix'?'mix':+d.pl;return view(app,mode)}if(d.psrc){st.src=d.psrc;return view(app,mode)}
   if(d.pt){st.ty=st.ty.includes(d.pt)?st.ty.filter(x=>x!==d.pt):[...st.ty,d.pt];return view(app,mode)}
   if(t.id==='pgo'){const fb=document.getElementById('pfb'),us=U.filter(u=>u.ok&&st.sel.includes(u.hu));if(!us.length){fb.textContent='至少選一個單元';return}
+   if(mode==='mock'&&window.MOCK3){st.src='all';st.qs=MOCK3.build(us);st.units=us.map(u=>u.name);st.done=false;st.seed=Math.floor(Math.random()*1e9);return MOCK3.sheet(app,st)}
    let plan;if(mode==='mock'){const sy=us.some(u=>u.sy.length)?4:0;plan=[['mc',10],['app',15-sy],['sy',sy]]}
    else{const ty=st.ty.filter(k=>k!=='sy'||anySy);if(!ty.length){fb.textContent='至少選一種題型';return}const per=Math.floor(st.n/ty.length);plan=ty.map((k,i)=>[k,per+(i<st.n-per*ty.length?1:0)])}
    let qs=build(us,plan,st.lv);
@@ -108,5 +109,5 @@ function sheet(app,title){const qs=st.qs,secs=[['mc','一、選擇題'],['app','
   document.getElementById('after').innerHTML=`<div class="card center"><p class="score-big">${st.mode==='mock'?sc+' 分':right+' / '+qs.length}</p><p>${st.mode==='mock'?`答對 ${right} / ${qs.length} 題。`:''}${right===qs.length?'全對，太厲害了！':'錯的題目已經收進錯題本，上面也有正確答案和詳解。'}</p><div class="btns c"><button class="btn s" type="button" data-go="wrong">打開錯題本</button><button class="btn s w" type="button" id="pagain">再出一份</button></div></div>`;
   document.getElementById('pagain').onclick=()=>{st.qs=null;view(app,st.mode)};document.getElementById('after').scrollIntoView({behavior:'smooth'})}}
 
-window.PAPER2={view,unitsOf,build,fixQ};
+window.PAPER2={view,unitsOf,build,fixQ,oneQ,resetUse:()=>{USE={};LAST=null}};
 })();

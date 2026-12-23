@@ -15,7 +15,7 @@ const add=(hu,type,f)=>{const k=hu+type;cnt[k]=(cnt[k]||0)+1;B.push({g:'g4',sem:
 const addH=(hu,type,f)=>B.push({g:'g4',sem:'b',hu,type,f:W(f),lv:3});
 const SY='【生活情境】';
 const cmp=(a,b)=>Math.abs(a-b)<1e-9?'＝':a>b?'＞':'＜',ALL=['＞','＜','＝'];
-const CMP=(q,ss,steps)=>{const r=ss.map((s,i)=>`(${i+1}) ${s}`).join('　');const alt=[];for(let k=0;k<ss.length;k++)for(const x of ALL)if(x!==ss[k])alt.push(ss.map((s,i)=>`(${i+1}) ${i===k?x:s}`).join('　'));return MC(q,r,shuf(alt),steps)};
+const CMP=(q,ss,steps)=>{const lb=i=>ss.length>1?`(${i+1}) `:'';const r=ss.map((s,i)=>`${lb(i)}${s}`).join('　');const alt=[];for(let k=0;k<ss.length;k++)for(const x of ALL)if(x!==ss[k])alt.push(ss.map((s,i)=>`${lb(i)}${i===k?x:s}`).join('　'));return MC(q,r,shuf(alt),steps)};
 const d2=x=>n(x/100);
 const hm=m=>`${Math.floor(m/60)} 時 ${String(m%60).padStart(2,'0')} 分`,dur=m=>m<60?`${m} 分鐘`:`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分鐘`:''}`;
 const T12=m=>{const h=Math.floor(m/60)%24,mm=m%60;return `${h<12?'上午':'下午'} ${h%12===0?12:h%12} 時${mm?` ${mm} 分`:''}`};

@@ -15,7 +15,7 @@ const add=(hu,type,f)=>{const k=hu+type;cnt[k]=(cnt[k]||0)+1;B.push({g:'g4',sem:
 const addH=(hu,type,f)=>B.push({g:'g4',sem:'a',hu,type,f:W(f),lv:3});
 const SY='【生活情境】';
 const cmp=(a,b)=>a>b?'＞':a<b?'＜':'＝',ALL=['＞','＜','＝'];
-const CMP=(q,ss,steps)=>{const r=ss.map((s,i)=>`(${i+1}) ${s}`).join('　');const alt=[];for(let k=0;k<ss.length;k++)for(const x of ALL)if(x!==ss[k])alt.push(ss.map((s,i)=>`(${i+1}) ${i===k?x:s}`).join('　'));return MC(q,r,shuf(alt),steps)};
+const CMP=(q,ss,steps)=>{const lb=i=>ss.length>1?`(${i+1}) `:'';const r=ss.map((s,i)=>`${lb(i)}${s}`).join('　');const alt=[];for(let k=0;k<ss.length;k++)for(const x of ALL)if(x!==ss[k])alt.push(ss.map((s,i)=>`${lb(i)}${i===k?x:s}`).join('　'));return MC(q,r,shuf(alt),steps)};
 const CN='零一二三四五六七八九';
 const rd4=x=>{const s=String(x).padStart(4,'0'),U=['千','百','十',''];let o='',z=false;for(let i=0;i<4;i++){const d=+s[i];if(d===0){if(o)z=true;continue}if(z){o+='零';z=false}o+=CN[d]+U[i]}return o};
 const rd=x=>{const w=Math.floor(x/10000),r=x%10000;if(!w)return rd4(r);let o=rd4(w)+'萬';if(r){if(r<1000)o+='零';o+=rd4(r)}return o};
