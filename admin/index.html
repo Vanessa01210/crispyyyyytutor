@@ -105,7 +105,7 @@ function render(){
 function acctView(){
   const rows = list.filter(s => filter === "all" || (filter === "m" ? isM(s) : !isM(s))).sort((a, b) => (a.name || "").localeCompare(b.name || "", "zh-Hant"));
   const msg = made ? (made.member
-    ? `【酥酥老師網站・點心會員】\n${made.name}（${gname(made.grade)}）\n代號：${made.code}\n密碼：${made.pin}\n第一次登入後可以使用 ${made.days} 天：換手機、換平板都看得到紀錄，還有錯題本、複習計畫、家長週報和問老師。\n請到網站右下角「酥酥護照」登入：${SITE}`
+    ? `【酥酥老師網站・點心會員】\n${made.name}（${gname(made.grade)}）\n代號：${made.code}\n密碼：${made.pin}\n第一次登入後可以使用 ${made.days} 天：段考模擬卷、練習卷、錯題本、複習計畫、家長週報和問老師，換手機、換平板都看得到紀錄。\n請打開網站，在「點心會員」區按「我有代號，登入」：${SITE}`
     : `【酥酥老師網站帳號】\n${made.name}（${gname(made.grade)}）\n代號：${made.code}\n密碼：${made.pin}\n登入後換手機也看得到酥酥幣，還可以換章！\n${SITE}`) : "";
   $("body").innerHTML = `<div class="card"><h2>新增帳號</h2>
     <div class="row"><select id="nk"><option value="tutor">家教學生</option><option value="member">點心會員</option></select>
@@ -113,7 +113,7 @@ function acctView(){
     <select id="nd" title="會員天數"><option value="30">30 天</option><option value="150">一學期（150 天）</option><option value="365">一年</option></select>
     <input class="inp" id="nn" maxlength="12" placeholder="孩子的暱稱" style="flex:1;min-width:140px"><button class="btn p" id="nadd">新增</button></div>
     <p class="small muted" style="margin:6px 0 0">只寫暱稱就好，不要寫全名。會員的天數從孩子第一次登入開始算。</p>
-    ${made ? `<div class="made"><p class="small muted" style="margin:0">${made.reset ? "密碼已重設" : "帳號建好了"}：${esc(made.name)}</p><p style="margin:4px 0">代號 <b>${made.code}</b>　密碼 <b>${made.pin}</b></p><p class="small" style="color:var(--seal);margin:0">密碼只會顯示這一次</p><div class="row" style="justify-content:center;margin-top:8px"><button class="btn p" id="mcopy">複製訊息（貼到 LINE）</button><button class="btn" id="mclose">關閉</button></div></div>` : ""}
+    ${made ? `<div class="made"><p class="small muted" style="margin:0">${made.reset ? "密碼已重設" : "帳號建好了"}：${esc(made.name)}</p><p style="margin:4px 0">代號 <b>${made.code}</b>　密碼 <b>${made.pin}</b></p><p class="small" style="color:var(--seal);margin:0">密碼只會顯示這一次</p><div class="row" style="justify-content:center;margin-top:8px"><input class="inp" id="mto" type="email" inputmode="email" placeholder="家長的 Email" style="flex:1;min-width:180px"><button class="btn p" id="mmail">寄開通信</button><button class="btn" id="mcopy">複製訊息（貼到 LINE）</button><button class="btn" id="mclose">關閉</button></div></div>` : ""}
   </div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">帳號列表</h2>
     <select id="flt"><option value="all">全部</option><option value="t">家教學生</option><option value="m">點心會員</option></select></div>
@@ -121,7 +121,9 @@ function acctView(){
   $("nk").onchange = () => { $("nd").style.display = $("nk").value === "member" ? "" : "none"; }; $("nk").onchange();
   $("flt").value = filter; $("flt").onchange = e => { filter = e.target.value; render(); };
   $("nadd").onclick = create;
-  if (made) { $("mcopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); toast("已複製"); } catch(e){ prompt("複製這段文字", msg); } }; $("mclose").onclick = () => { made = null; render(); }; }
+  if (made) { $("mcopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); toast("已複製"); } catch(e){ prompt("複製這段文字", msg); } }; $("mmail").onclick = () => { const to = $("mto").value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return alert("請先貼上家長的 Email（訂單試算表裡有）");
+    const body = made.member ? `您好：\n\n已收到您的款項，謝謝您的支持！以下是孩子的會員帳號，一個孩子使用一組。\n\n${msg}\n\n到期不會自動扣款，想續約再到網站加入就可以，紀錄都會留著。\n有問題歡迎私訊 IG／Threads @crispyyyyy0121。\n\n酥酥老師` : `您好：\n\n${msg}\n\n酥酥老師`;
+    location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(made.member ? "【酥酥老師】點心會員開通通知" : "【酥酥老師】網站帳號")}&body=${encodeURIComponent(body)}`; }; $("mclose").onclick = () => { made = null; render(); }; }
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b.dataset.a, list.find(s => s.id === b.dataset.id), b));
   document.querySelectorAll("[data-gr]").forEach(sel => sel.onchange = () => sdoc(sel.dataset.gr).update({ grade: sel.value }).catch(e => alert("改年級失敗")));
 }

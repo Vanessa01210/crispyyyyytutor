@@ -348,7 +348,7 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 .diag-bar i{font-style:normal;font-size:26px}.diag-bar span{flex:1;font-size:15px;color:var(--muted)}.diag-bar b{display:block;font-weight:400;font-size:19px;color:var(--ink)}.diag-bar em{font-style:normal;background:var(--pink-dark);color:#fff;border-radius:99px;padding:5px 14px;white-space:nowrap}
 .mem-shots{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}.mem-shots figure{margin:0}.mem-shots img{width:100%;height:auto;border:2px solid var(--line);border-radius:12px;background:#fff}.mem-shots .crop{max-height:380px;overflow:hidden;border-radius:12px;border-bottom:2px solid var(--line)}.mem-shots figcaption{text-align:center;font-size:15px;color:var(--muted);margin-top:6px}
 .mem-list{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 26px}.mem-list li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1.5px dashed var(--line)}.mem-list i{font-style:normal;font-size:24px;line-height:1.5}.mem-list span{color:var(--muted);font-size:15px;line-height:1.6}.mem-list b{display:block;font-weight:400;font-size:18px;color:var(--ink)}
-.mem-join{margin-top:26px;background:var(--honey-soft);border-radius:22px;padding:18px 22px;text-align:center}.mem-join h3{margin:0;font-weight:400;font-size:22px}.mem-join ol{text-align:left;max-width:24em;margin:8px auto 14px;padding-left:24px}.mem-join .btns{justify-content:center}.mem-join p{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.mem-join{margin-top:26px;background:var(--honey-soft);border-radius:22px;padding:18px 22px;text-align:center}.mem-join h3{margin:0;font-weight:400;font-size:22px}.mem-join ol{text-align:left;max-width:24em;margin:8px auto 14px;padding-left:24px}.mem-join .btns{justify-content:center;margin-top:14px}.mem-price{font-size:19px!important;color:var(--ink)!important;margin:4px 0 0!important}.mem-price b{font-weight:400;font-size:40px;line-height:1.2;color:var(--pink-dark)}.mem-join p{margin:10px 0 0;font-size:15px;color:var(--muted)}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .fold{display:none}.fold.open{display:block}.fold .points{margin:28px auto 0}.voices.one{grid-template-columns:1fr;max-width:640px;margin:0 auto}.voices.v2{margin-top:26px}
 @media(max-width:820px){section{padding:46px 0}.hero{padding:6px 0 26px}.hero-art{margin-top:0;max-width:250px}.pop{width:200px;margin-top:44px}.sticky,.hero .float{display:none}.ribbon{margin:6px 0 0}.ribbon svg{width:190px;height:41px}.ribbon span{font-size:15px}.hero h1{font-size:42px}.slogan{margin-top:14px;font-size:16px;padding:2px 14px}.lead{font-size:16px;margin:10px auto 0;line-height:1.6}.gates{grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.mem-shots,.mem-list{grid-template-columns:1fr}.sec-title{margin-bottom:22px}.sec-title .deco{display:none!important}section{padding:36px 0}.mem-shots .crop{max-height:290px}.mem-list li{padding:5px 0}.mem-list span{font-size:14px}.intro{gap:10px}.intro img{width:120px;height:120px}.contact-box{gap:12px}.contact-box img{width:120px}.stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}.stat{padding:6px 2px;border-radius:14px}.stat b{font-size:22px}.stat b[style]{font-size:13px!important;line-height:2.2!important;white-space:nowrap;letter-spacing:0}.stat span{font-size:12px}.how{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:22px}.how div{font-size:12px;padding:6px 2px;border-radius:12px}.how b{font-size:18px}.shop-grid{gap:20px}.card{padding:18px}.product{gap:7px;padding-top:24px}.more-wrap,.ig-more{margin-top:16px}#resources>.wrap>a{flex-wrap:nowrap!important;padding:12px 14px!important;gap:12px!important}#resources>.wrap>a>span:nth-child(2){min-width:0!important;line-height:1.5}#resources>.wrap>a .btn{padding:6px 12px;font-size:15px;white-space:nowrap}.scores{margin-top:22px}.bubbles{gap:9px}footer{padding-bottom:40px}}
@@ -446,8 +446,11 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
         <li><i>🍰</i><span><b>講義 9 折</b>買《加點心》數學講義享會員價</span></li>
       </ul>
       <div class="mem-join"><h3>怎麼加入</h3>
-        <ol><li>私訊酥酥老師，告訴我孩子的年級和暱稱</li><li>老師會給你一組代號和密碼</li><li>登入就能使用，從第一次登入開始算 30 天</li></ol>
-        <div class="btns" id="memBtns"></div><p>價格和活動請私訊詢問。</p></div>
+        <p class="mem-price">NT$ <b>99</b> ／ 1 個月</p>
+        <ol><li>選孩子的年級，按「加入會員」並匯款</li><li>填寫孩子的暱稱、Email 和匯款末五碼</li><li>老師確認入帳後，把代號和密碼寄到你的 Email</li></ol>
+        <div class="chips" id="memGrades" role="group" aria-label="孩子的年級"></div>
+        <div class="btns"><button class="btn btn-primary" type="button" onclick="joinMember()">加入會員</button><button class="btn btn-ghost" type="button" onclick="SUSU.openLogin()">我有代號，登入</button></div>
+        <p>一個孩子一組帳號。從第一次登入開始算 30 天，到期不會自動扣款。</p></div>
     </div>
   </section>
 
@@ -613,7 +616,7 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=1223w"></script>
 <script src="susu.js?v=1223h"></script>
 <script>
 /* 看更多：展開後按鈕消失 */
@@ -781,10 +784,18 @@ const shipFee = () => hasPaper() ? SHIP_FEE : 0;
 const total = () => subtotal() + shipFee();
 const sumRows = () => `${hasPaper() ? `<div class="sub-row"><span>商品小計</span><span>NT$ ${subtotal()}</span></div><div class="sub-row"><span>7-11 店到店運費</span><span>NT$ ${shipFee()}</span></div>` : ""}<div class="total"><span>合計</span><span>NT$ ${total()}</span></div>`;
 
+/* ---------- 點心會員：單獨結帳，不影響購物車裡的教材 ---------- */
+let memGrade = "", keptCart = null;
+const MEM = PRODUCTS.find(p => p.id === "member");
+const memOrder = () => cart.some(c => findOption(c)?.p.id === "member");
+function renderMemGrades(){ document.getElementById("memGrades").innerHTML = MEM.options.map(o => `<button type="button" class="chip ${memGrade===o.code?"active":""}" aria-pressed="${memGrade===o.code}" onclick="memGrade='${o.code}';renderMemGrades()">${o.label}</button>`).join(""); }
+function joinMember(){ if (!memGrade) { toast("請先選孩子的年級"); return; } keptCart = cart; cart = [memGrade]; openCheckout(); }
+function restoreCart(){ if (keptCart) { cart = keptCart; keptCart = null; updateFab(); } }
+
 /* ---------- 結帳流程 ---------- */
-let step = 1, form = {name:"", email:"", last5:"", paidDate:"", note:"", shipName:"", shipPhone:"", shipStore:""}, lastOrderId = "", lastHadPaper = false;
+let step = 1, form = {name:"", email:"", last5:"", paidDate:"", note:"", shipName:"", shipPhone:"", shipStore:"", kid:"", acc:""}, lastMem = false, lastOrderId = "", lastHadPaper = false;
 function openCheckout(){ document.getElementById("toast").classList.remove("show"); step = 1; renderModal(); document.getElementById("overlay").classList.add("open"); document.body.style.overflow="hidden"; }
-function closeCheckout(){ document.getElementById("overlay").classList.remove("open"); document.body.style.overflow=""; }
+function closeCheckout(){ restoreCart(); document.getElementById("overlay").classList.remove("open"); document.body.style.overflow=""; }
 const stepsBar = () => `<div class="steps">${[1,2,3].map(i => `<span class="${i<=step?'on':''}"></span>`).join("")}</div>`;
 const head = t => `<div class="modal-head"><h3>${t}</h3><button class="x" onclick="closeCheckout()" aria-label="關閉">×</button></div>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -793,7 +804,7 @@ function renderModal(){
   if (step === 1) {
     m.innerHTML = head("確認品項") + stepsBar() + (cart.length ? cart.map(c => {
       const it = findOption(c);
-      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.mem ? `<span class="pill s">會員 9 折</span> <s class="orig-s">$${it.paper ? (it.o.paperPrice || it.p.paperPrice) : it.orig}</s> ` : it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price} <button class="rm" onclick="removeItem('${c}')">移除</button></div></div>` : "";
+      return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.mem ? `<span class="pill s">會員 9 折</span> <s class="orig-s">$${it.paper ? (it.o.paperPrice || it.p.paperPrice) : it.orig}</s> ` : it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price} ${it.p.single ? "" : `<button class="rm" onclick="removeItem('${c}')">移除</button>`}</div></div>` : "";
     }).join("") + (cart.some(c => findOption(c)?.p.steps) ? `<p class="notice" style="margin:10px 0 0">📌 請再確認<b>年級、考試範圍和版本</b>，跟孩子的課本一樣喔！</p>` : "") + sumRows() + `
       <div class="modal-actions"><button class="btn btn-ghost" onclick="closeCheckout()">繼續選購</button><button class="btn btn-primary" onclick="step=2;renderModal()">下一步：匯款</button></div>`
       : `<div class="empty">購物車是空的</div>`);
@@ -815,9 +826,13 @@ function renderModal(){
     m.innerHTML = head("填寫購買資料") + stepsBar() + demo + `
       <form id="orderForm" novalidate>
         <div class="field"><label>訂購人姓名</label><input name="name" value="${esc(form.name)}" autocomplete="name"><div class="err">請填寫姓名</div></div>
-        <div class="field"><label>Email（${paper ? "訂單通知" : "檔案"}會寄到這裡）</label><input name="email" type="email" value="${esc(form.email)}" autocomplete="email" inputmode="email"><div class="err">請填寫正確的 Email</div></div>
+        <div class="field"><label>Email（${memOrder() ? "代號和密碼" : paper ? "訂單通知" : "檔案"}會寄到這裡）</label><input name="email" type="email" value="${esc(form.email)}" autocomplete="email" inputmode="email"><div class="err">請填寫正確的 Email</div></div>
         <div class="field"><label>匯款帳號末五碼</label><input name="last5" value="${esc(form.last5)}" inputmode="numeric" maxlength="5"><div class="err">請填寫 5 位數字</div></div>
         <div class="field"><label>匯款日期</label><input name="paidDate" type="date" value="${esc(form.paidDate)}"><div class="err">請選擇匯款日期</div></div>
+        ${memOrder() ? `<div class="ship-box"><b>孩子的帳號資料</b>
+          <div class="field"><label>孩子的暱稱（請不要寫全名）</label><input name="kid" value="${esc(form.kid)}" maxlength="12" placeholder="例：小柚"><div class="err">請填寫孩子的暱稱</div></div>
+          <div class="field"><label>續約才要填：原本的代號</label><input name="acc" value="${esc(form.acc)}" maxlength="8" placeholder="例：m123" autocapitalize="off"><div class="err"></div></div>
+        </div>` : ""}
         ${paper ? `<div class="ship-box"><b>紙本寄送資料（7-11 店到店）</b>
           <div class="field"><label>取件人姓名（空白＝同訂購人）</label><input name="shipName" value="${esc(form.shipName)}" autocomplete="name"><div class="err">請填寫取件人姓名</div></div>
           <div class="field"><label>取件人手機</label><input name="shipPhone" value="${esc(form.shipPhone)}" inputmode="tel" maxlength="10" placeholder="09xxxxxxxx" autocomplete="tel"><div class="err">請填寫 09 開頭的 10 碼手機號碼</div></div>
@@ -834,8 +849,8 @@ function renderModal(){
     m.innerHTML = head("訂單已送出") + `
       <div class="success"><svg width="56" height="56"><use href="#i-heart"/></svg>
         <p>謝謝你的購買！你的訂單編號是</p><div class="order-id">${lastOrderId}</div>
-        <p class="notice">確認入帳後，${lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br></p>
-        <div class="spam-tip"><b>📬 請注意：電子檔可能被當成垃圾郵件</b>因為是第一次收到我們的信，信箱可能會把它歸到「垃圾郵件」或「促銷內容」。<br><b class="em">訂購超過 2 天還沒收到檔案，請務必到信箱的垃圾郵件匣找一找</b>，找到後可以按「這不是垃圾郵件」。還是找不到的話，請私訊 IG ${SITE.contact.handle}。</div>
+        <p class="notice">確認入帳後，${lastMem ? "代號和密碼會在 1～2 天內" : lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br></p>
+        <div class="spam-tip"><b>📬 請注意：${lastMem ? "信件" : "電子檔"}可能被當成垃圾郵件</b>因為是第一次收到我們的信，信箱可能會把它歸到「垃圾郵件」或「促銷內容」。<br><b class="em">訂購超過 2 天還沒收到${lastMem ? "開通信" : "檔案"}，請務必到信箱的垃圾郵件匣找一找</b>，找到後可以按「這不是垃圾郵件」。還是找不到的話，請私訊 IG ${SITE.contact.handle}。</div>
         <button class="btn btn-primary" style="margin-top:16px" onclick="closeCheckout()">完成</button></div>`;
   }
 }
@@ -846,6 +861,7 @@ async function submitOrder(e){
   Object.assign(form, fd);
   const paper = hasPaper();
   const checks = { name: fd.name.trim().length > 0, email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fd.email.trim()), last5: /^\d{5}$/.test(fd.last5.trim()), paidDate: !!fd.paidDate };
+  const mem = memOrder(); if (mem) checks.kid = fd.kid.trim().length > 0;
   if (paper) { fd.shipName = fd.shipName.trim() || fd.name.trim(); }
   if (paper) Object.assign(checks, { shipName: fd.shipName.length > 0, shipPhone: /^09\d{8}$/.test(fd.shipPhone.trim()), shipStore: fd.shipStore.trim().length > 0 });
   let ok = true;
@@ -853,14 +869,14 @@ async function submitOrder(e){
   if (!ok) return;
   const d = new Date(), pad = n => String(n).padStart(2,"0");
   lastOrderId = `SU${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-  const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: (memberOn() && cart.some(c => findOption(c)?.mem) ? `【會員 ${SUSU.acct().code}】` : "") + fd.note.trim(),
+  const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: (mem ? `【點心會員】暱稱：${fd.kid.trim()}｜${findOption(cart[0]).o.label}｜${fd.acc.trim() ? `續約 ${fd.acc.trim()}` : "新開通"}　` : "") + (memberOn() && cart.some(c => findOption(c)?.mem) ? `【會員 ${SUSU.acct().code}】` : "") + fd.note.trim(),
     items: cart.map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}${it.mem ? "（會員價）" : it.sale != null ? "（早鳥價）" : ""}`, price:it.price, paper: it.paper}; }),
     shippingFee: shipFee(), total: total(),
     shipping: paper ? { method: "7-11 店到店", name: fd.shipName.trim(), phone: fd.shipPhone.trim(), store: fd.shipStore.trim() } : null };
   const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = "送出中…";
   try {
     if (SITE.ORDER_API_URL) await fetch(SITE.ORDER_API_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) });
-    lastHadPaper = paper; cart = []; saveCart(); step = 4; renderModal();
+    lastHadPaper = paper; lastMem = mem; if (mem) { cart = keptCart || []; keptCart = null; updateFab(); } else { cart = []; saveCart(); } step = 4; renderModal();
   } catch(err) { btn.disabled = false; btn.textContent = "送出訂單"; toast("送出失敗，請稍後再試或私訊 IG"); }
 }
 
@@ -874,7 +890,6 @@ document.getElementById("year").textContent = new Date().getFullYear();
 (function(){ let d="", n=22, R=88, r=10; for(let i=0;i<n;i++){ const a0=i/n*2*Math.PI, a1=(i+1)/n*2*Math.PI, am=(a0+a1)/2;
   const p=a=>[100+R*Math.cos(a),100+R*Math.sin(a)], [x0,y0]=p(a0), [x1,y1]=p(a1), cx=100+(R+r*2)*Math.cos(am), cy=100+(R+r*2)*Math.sin(am);
   d += (i?"":`M${x0.toFixed(1)} ${y0.toFixed(1)}`) + `Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; } document.getElementById("sc").setAttribute("d", d+"Z"); })();
-document.getElementById("memBtns").innerHTML = document.getElementById("contactBtns").innerHTML;
 document.getElementById("igMore").href = SITE.contact.instagram;
 const GALLERY = [
   ["burger-spelling","英文","漢堡拼字遊戲","每拼對一個單字就能畫一樣配菜。為了集滿自己的漢堡，聽音、找字母、拼字都自己來。"],
@@ -910,7 +925,7 @@ function renderGallery(){
 }
 renderGallery();
 
-renderRes(); renderShop(); updateFab();
+renderRes(); renderShop(); renderMemGrades(); updateFab();
 </script>
 </body>
 </html>

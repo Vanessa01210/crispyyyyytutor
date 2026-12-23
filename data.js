@@ -271,6 +271,19 @@ const RESOURCES = [
    --------------------------------------------------------- */
 const PRODUCTS = [
   {
+    id: "member",
+    name: "點心會員 1 個月",
+    hidden: true,      // 不放進教材購買清單，從「點心會員」區加入
+    single: true,      // 會員單獨結帳，不和教材放同一張訂單
+    tag: "", desc: "",
+    options: [
+      { label: "三年級", code: "member-g3", price: 99 },
+      { label: "四年級", code: "member-g4", price: 99 },
+      { label: "五年級", code: "member-g5", price: 99 },
+      { label: "六年級", code: "member-g6", price: 99 },
+    ],
+  },
+  {
     id: "math",
     name: "《加點心　酥學點心鋪》",
     tag: "數學自編講義・三～六年級・第二版",
