@@ -1,7 +1,7 @@
 /* 會員：練習卷產生器（#mypaper）＋段考模擬卷（#mock）
    題目只從《加點心》講義 v2 各單元已有的題型出：動畫課的小問題題型＋該單元迷思的練習題型。
    選擇題：卡關診斷題（錯誤選項就是常見迷思）＋選擇型練習題；應用題：填答型練習題；
-   素養題：window.SUYANG[key]() 有的單元才出（第三批補上）；找錯題：月考模擬的小明算法。 */
+   新題庫 window.BANK（依講義各單元概念設計，選擇／應用／素養）優先出題；找錯題：月考模擬的小明算法。 */
 (function(){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GN={g3:'三年級',g4:'四年級',g5:'五年級',g6:'六年級'},SN={a:'上學期',b:'下學期'};
@@ -15,12 +15,14 @@ function unitsOf(g,sem){const GR=window.GENREF||{},GEN=window.GEN,SY=window.SUYA
   const LS=(window.LESSONS||[]).filter(l=>!l.unit&&l.g===g&&huOf(l,l.ref,g)===hu&&semIn(semOf(l.ref,l.id),sem));
   const keys=[...new Set([...LS.map(l=>l.qk).filter(Boolean).flat(),...Object.keys(GR).filter(x=>{const r=GR[x];return r&&r.startsWith(g+'-')&&huOf(null,r,g)===hu&&semIn(semOf(r),sem)})])].filter(x=>GEN[x]);
   const dg=(window.DIAG||[]).filter(d=>d.g===g&&(!d.sem||d.sem===sem)&&keys.includes(d.gen));
-  const sy=Object.keys(SY).filter(x=>SY[x].g===g&&SY[x].sem===sem&&SY[x].hu===hu);
+  const bk=(window.BANK||[]).map((b,i)=>[b,i]).filter(([b])=>b.g===g&&b.sem===sem&&b.hu===hu).map(([,i])=>i);const sy=bk.filter(i=>window.BANK[i].type==='sy');const lab=`${GN[g]}${sem==='a'?'上':'下'}・第 ${hu} 單元 ${name}`;
   const fix=((window.HUB&&HUB.FIX)||[]).filter(f=>f.g===g&&f.ref&&huOf(null,f.ref,g)===hu&&semIn(semOf(f.ref),sem));
-  return{name,hu,keys,dg,sy,fix,ok:keys.length>0}})}
+  return{name,hu,keys,dg,sy,bk,lab,fix,ok:keys.length>0||bk.length>0}})}
 /* 出一題：選擇／應用／素養，統一成練習題格式 {q,kind,opts,a,fields,steps,_k,_ref} */
 function oneQ(U,type){const GEN=window.GEN,GR=window.GENREF||{};
- if(type==='sy'){if(!U.sy.length)return null;const k=U.sy[R(U.sy.length)],q=window.SUYANG[k].f();return{...q,_k:q.gen||null,_ref:window.SUYANG[k].ref||null,_t:'sy'}}
+ const bk=U.bk.filter(i=>window.BANK[i].type===type),other=type==='mc'?U.dg.length+U.keys.length:type==='app'?U.keys.length:0;
+ if(bk.length&&(!other||Math.random()<.75)){const i=bk[R(bk.length)];return{...window.BANK[i].f(),_bk:i,_unit:U.lab,_k:null,_ref:null,_t:type}}
+ if(type==='sy')return null;
  if(type==='mc'){const tries=shuf([...U.dg.map(d=>['d',d]),...U.keys.map(k=>['k',k])]);
   for(const[t,x]of tries){if(t==='d'){const z=x.f();const o=shuf(z.o),a=o.findIndex(v=>!v[1]);return{q:z.q,kind:'mc',opts:o.map(v=>v[0]),a,steps:[`正確答案：${o[a][0]}`,...(x.label?[`這題在考：${x.label}`]:[])],_k:x.gen,_ref:GR[x.gen]||null,_t:'mc'}}
    for(let i=0;i<6;i++){const q=GEN[x]();if(q.kind==='mc')return{...q,_k:x,_ref:GR[x]||null,_t:'mc'}}}return null}
@@ -31,7 +33,7 @@ function fixFromDiag(us,used){for(const d of shuf(us.flatMap(u=>u.dg))){if(used.
   const[wa,wr]=w[R(w.length)],right=z.o.find(v=>!v[1])[0],opts=shuf(z.o.filter(v=>v[0]!==wa).map(v=>v[0]));used.add(d.k);
   return{q:`小明做「${z.q}」，寫的答案是 ${wa}，老師打了 ✗。<br><b style="font-weight:400">請你幫他改正，正確答案是哪一個？</b>`,kind:'mc',opts,a:opts.indexOf(right),steps:[`小明寫 ${wa} 是常見的錯誤`,`正確答案：${right}`],_ref:wr,_k:d.gen,_t:'fix'}}return null}
 /* 依題型分配題數，單元輪流出，盡量不重複 */
-function build(U,plan){const out=[];for(const[type,n]of plan){const us=shuf(U.filter(u=>type==='sy'?u.sy.length:type==='mc'?(u.dg.length||u.keys.length):u.keys.length));if(!us.length)continue;
+function build(U,plan){const out=[];for(const[type,n]of plan){const us=shuf(U.filter(u=>type==='sy'?u.sy.length:(u.bk.some(i=>window.BANK[i].type===type)||(type==='mc'?(u.dg.length||u.keys.length):u.keys.length))));if(!us.length)continue;
   let got=0,guard=0;const seen=new Set(out.map(q=>q.q));while(got<n&&guard<n*12){guard++;const q=oneQ(us[(got+guard)%us.length],type);if(!q)continue;if(seen.has(q.q)&&guard<n*8)continue;seen.add(q.q);out.push(q);got++}}
  return out}
 
@@ -83,7 +85,7 @@ function sheet(app,title){const qs=st.qs,secs=[['mc','一、選擇題'],['app','
   let right=0;items.forEach((it,k)=>{const q=qs[+it.dataset.i],r=APP.judge(q,ans[k]);if(r.ok)right++;it.classList.toggle('r',!!r.ok);
    it.querySelector('.res-mark').innerHTML=r.ok?'<span class="ok">✓ 答對</span>':`<span class="bad">✗ 正確答案：${APP.rightAns(q)}</span><details><summary class="small">看詳解</summary><ol class="psteps">${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>`;
    it.querySelectorAll('input,button').forEach(x=>x.disabled=true);
-   if(!r.ok&&window.WRONG)WRONG.add(q,ans[k],{gen:q._k,g:st.g,ref:q._ref,src:st.mode==='mock'?'段考模擬卷':'練習卷'});
+   if(!r.ok&&window.WRONG)WRONG.add(q,ans[k],{gen:q._k,g:st.g,ref:q._ref,unit:q._unit,bk:q._bk,src:st.mode==='mock'?'段考模擬卷':'練習卷'});
    if(window.SUSU&&SUSU.act)SUSU.act('p');if(r.ok&&window.SUSU&&SUSU.act)SUSU.act('pc')});
   st.done=true;t.disabled=true;sm.classList.add('hide');const sc=Math.round(right/qs.length*100);
   document.getElementById('after').innerHTML=`<div class="card center"><p class="score-big">${st.mode==='mock'?sc+' 分':right+' / '+qs.length}</p><p>${st.mode==='mock'?`答對 ${right} / ${qs.length} 題。`:''}${right===qs.length?'全對，太厲害了！':'錯的題目已經收進錯題本，上面也有正確答案和詳解。'}</p><div class="btns c"><button class="btn s" type="button" data-go="wrong">打開錯題本</button><button class="btn s w" type="button" id="pagain">再出一份</button></div></div>`;

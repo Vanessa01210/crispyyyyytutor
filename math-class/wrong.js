@@ -17,7 +17,7 @@ function myText(q,pick){if(q.kind==='mc')return pl(q.opts[pick]);if(Array.isArra
 function add(q,pick,o){if(!on()||!q)return;try{const n=norm(q),l=all(),key=pl(n.q);
   const ex=l.find(x=>pl(x.q.q)===key);if(ex){ex.at=Date.now();ex.st=0;ex.done=0;ex.n=(ex.n||1)+1;ex.my=myText(n,pick);put(l);return}
   let ref=o.ref||(o.gen&&window.GENREF?window.GENREF[o.gen]:null);if(ref&&String(ref).split('-').length<3)ref=null;
-  l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),g:o.g||(ref?ref.split('-')[0]:null),gen:o.gen||null,ref,u:unitOf(ref,o.g),src:o.src,q:n,my:myText(n,pick),st:0,done:0,n:1});
+  l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),g:o.g||(ref?ref.split('-')[0]:null),gen:o.gen||null,ref,u:o.unit||unitOf(ref,o.g),bk:o.bk!=null?o.bk:null,src:o.src,q:n,my:myText(n,pick),st:0,done:0,n:1});
   while(l.length>MAX){const i=l.findIndex(x=>x.done);l.splice(i>=0?i:0,1)}put(l)}catch(e){console.warn('wrong',e)}}
 function counts(){const u={};all().filter(x=>!x.done).forEach(x=>u[x.u]=(u[x.u]||0)+1);return u}
 
@@ -37,14 +37,14 @@ function view(app){if(!on())return locked(app);const l=all(),todo=l.filter(x=>!x
  Object.entries(grp).map(([u,xs])=>`<h3 style="margin:20px 0 6px">${esc(u)}（${xs.length}）</h3>`+xs.map(x=>`<div class="card wq" data-wid="${x.id}" style="margin-top:8px">
   <p class="small" style="margin:0">${new Date(x.at).getMonth()+1} 月 ${new Date(x.at).getDate()} 日・${esc(x.src||'')}${x.n>1?`・錯過 ${x.n} 次`:''}${x.st?`・已答對 ${x.st} 次`:''}</p>
   <p class="pq" style="margin:6px 0">${x.q.q}</p><p style="margin:0;color:var(--berry)">你的答案：${esc(x.my)} ✗</p>
-  ${x.done?'':`<div class="btns" style="margin-top:8px"><button class="btn s g" type="button" data-w="redo">再做一次</button>${x.gen&&window.GEN&&GEN[x.gen]?'<button class="btn s w" type="button" data-w="sim">做類似題</button>':''}<button class="btn s w" type="button" data-w="sol">看詳解</button></div>`}
+  ${x.done?'':`<div class="btns" style="margin-top:8px"><button class="btn s g" type="button" data-w="redo">再做一次</button>${(x.gen&&window.GEN&&GEN[x.gen])||(x.bk!=null&&window.BANK&&BANK[x.bk])?'<button class="btn s w" type="button" data-w="sim">做類似題</button>':''}<button class="btn s w" type="button" data-w="sol">看詳解</button></div>`}
   <ol class="psteps hide">${(x.q.steps||[]).map(s=>`<li>${s}</li>`).join('')}</ol><div class="panel pbox hide"></div></div>`).join('')).join('')}
  ${todo.length&&tab==='todo'?'<div class="btns c"><button class="btn s w" type="button" id="wprint">列印訂正單</button></div>':''}</div>`;
  window.scrollTo(0,0);
  app.onclick=e=>{const t=e.target,wt=t.closest('[data-wt]');if(wt){tab=wt.dataset.wt;view(app);return}if(t.id==='wprint'){printSheet();return}
   const b=t.closest('[data-w]');if(!b)return;const c=b.closest('.wq'),x=all().find(y=>y.id===c.dataset.wid);if(!x)return;
   if(b.dataset.w==='sol'){c.querySelector('.psteps').classList.toggle('hide');return}
-  const box=c.querySelector('.pbox');box.classList.remove('hide');try1(box,b.dataset.w==='sim'?norm(GEN[x.gen]()):x.q,x.id,app)}}
+  const box=c.querySelector('.pbox');box.classList.remove('hide');try1(box,b.dataset.w==='sim'?norm(x.bk!=null&&window.BANK&&BANK[x.bk]?BANK[x.bk].f():GEN[x.gen]()):x.q,x.id,app)}}
 /* 在錯題卡裡作答一次 */
 function try1(box,q,id,app){box.dataset.pick='';box.innerHTML=`${q!==undefined?`<p class="pq">${q.q}</p>`:''}<form class="pa" autocomplete="off">${APP.ansInput(q)}${q.kind==='mc'?'':'<button class="btn s g" type="submit">檢查答案</button>'}</form><p class="fb"></p>`;
  let done=false;const chk=()=>{if(done)return;const r=APP.judge(q,APP.readAns(box,q));if(r.ok===null){box.querySelector('.fb').innerHTML=`<span class="bad">${r.msg}</span>`;return}done=true;
