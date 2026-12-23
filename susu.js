@@ -258,16 +258,22 @@
 
   let fbP = null, db = null;
   function js(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load " + src)); document.head.appendChild(s); }); }
+  // iOS 有時 IndexedDB 會卡住不回應，Firebase 登入就跟著卡住；先測一下，卡住就改用 localStorage
+  function idbOK(){ return new Promise(ok => { let done = false; const fin = v => { if (!done) { done = true; ok(v); } };
+    try { const r = indexedDB.open("susu-idb-probe"); r.onsuccess = () => { try { r.result.close(); } catch(e) {} fin(true); }; r.onerror = () => fin(false); r.onblocked = () => fin(false); } catch(e) { fin(false); }
+    setTimeout(() => fin(false), 2500); }); }
+  async function fixIdb(){ if (window.indexedDB && !(await idbOK())) { try { Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true }); } catch(e) {} console.warn("IndexedDB 卡住，改用 localStorage"); } }
   let stage = "";
   function cloud(){
     if (!fbP) fbP = (async () => {
       const V = "https://www.gstatic.com/firebasejs/10.12.2/"; stage = "載入";
       if (!window.firebase) await js(V + "firebase-app-compat.js");
       if (!firebase.auth) await js(V + "firebase-auth-compat.js");
+      stage = "檢查"; await fixIdb();
       if (!firebase.firestore) await js(V + "firebase-firestore-compat.js");
       let app; try { app = firebase.app("susu"); } catch(e) { app = firebase.initializeApp(FB, "susu"); }
       const au = app.auth(); stage = "登入";
-      const u = await new Promise(r => { const off = au.onAuthStateChanged(x => { off(); r(x); }); });
+      const u = await Promise.race([new Promise(r => { const off = au.onAuthStateChanged(x => { off(); r(x); }); }), new Promise(r => setTimeout(() => r(null), 8000))]);
       if (!u) await au.signInAnonymously();
       db = app.firestore(); try { db.settings({ experimentalForceLongPolling: true, merge: true }); } catch(e) {} stage = "讀取"; return db;
     })().catch(e => { fbP = null; throw e; });

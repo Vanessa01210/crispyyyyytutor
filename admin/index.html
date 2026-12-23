@@ -56,6 +56,8 @@ async function boot(){
   const V = "https://www.gstatic.com/firebasejs/10.12.2/";
   try { if (!window.firebase) await js(V + "firebase-app-compat.js"); if (!firebase.auth) await js(V + "firebase-auth-compat.js"); if (!firebase.firestore) await js(V + "firebase-firestore-compat.js"); }
   catch(e){ $("app").innerHTML = `<div class="card"><p>連不上網路，請重新整理。</p></div>`; return; }
+  await new Promise(ok => { let d = false; const f = v => { if (!d) { d = true; if (!v) { try { Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true }); } catch(e) {} } ok(); } };
+    try { const r = indexedDB.open("susu-idb-probe"); r.onsuccess = () => { try { r.result.close(); } catch(e) {} f(true); }; r.onerror = () => f(false); r.onblocked = () => f(false); } catch(e) { f(false); } setTimeout(() => f(false), 2500); });
   const app = firebase.initializeApp(FB, "admin"); auth = app.auth(); db = app.firestore(); try { db.settings({ experimentalForceLongPolling: true, merge: true }); } catch(e) {}
   auth.onAuthStateChanged(u => {
     if (!u || u.isAnonymous || (u.email || "").toLowerCase() !== ADMIN) return signInView(u);
