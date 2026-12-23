@@ -173,7 +173,7 @@ const AREAS=[['lesson','黑板','動畫式概念講解','一步一步看動畫�
 function scene(app){const ck=day(dkey()).ck;
  app.innerHTML=`<div class="col cls"><div class="talk" style="margin-top:14px"><img src="avatar.jpg" alt=""><div class="bubble"><b style="font-size:20px">${S.name?esc(S.name)+'，':''}歡迎來到教室！</b>點教室裡的黑板、書櫃、沙發、座位或牆上的畫，就能進去。${ck?`今天已打卡，連續 ${streak()} 天。`:'記得到牆上的「集小卡」打卡喔。'}</div></div>
  <div class="hero2"><div class="hcard"><b>🔍 3 分鐘找出孩子卡在哪</b><span>選年級就開始，免費、不用註冊。做完會告訴你最需要先補的觀念，和今天 10 分鐘可以怎麼陪孩子練。</span><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-go="parent-${g}">${GN[g]}</button>`).join('')}</div></div><div class="hcard pk"><b>📅 期末考複習計畫<small style="font-size:13px;color:var(--pink-d)">　會員專屬</small></b><span>選考試日期，自動排好每天 10 分鐘：看動畫課、練題目，最後做一次診斷。</span><div class="btns" style="margin-top:6px"><button class="btn s" type="button" data-go="review">開始排計畫</button></div></div></div>
- <div class="btns c" style="margin:4px 0 8px"><button class="btn s w" type="button" data-go="family">👨‍👩‍👧 家長專區</button><button class="btn s w" type="button" data-go="wrong">📕 我的錯題本${window.WRONG&&window.SUSU&&SUSU.acct()?(()=>{const n=Object.values(WRONG.counts()).reduce((a,b)=>a+b,0);return n?`（${n} 題待訂正）`:''})():'（會員）'}</button></div>
+ <div class="btns c" style="margin:4px 0 8px"><button class="btn s w" type="button" data-go="mypaper">📝 練習卷</button><button class="btn s w" type="button" data-go="mock">📋 段考模擬卷</button><button class="btn s w" type="button" data-go="family">👨‍👩‍👧 家長專區</button><button class="btn s w" type="button" data-go="wrong">📕 我的錯題本${window.WRONG&&window.SUSU&&SUSU.acct()?(()=>{const n=Object.values(WRONG.counts()).reduce((a,b)=>a+b,0);return n?`（${n} 題待訂正）`:''})():'（會員）'}</button></div>
  <div class="stage2">${SCENE()}${SPOTS.map(([h,t,[l,tp,w,ht]])=>`<button class="hot" type="button" data-go="${h}" aria-label="${t}" style="left:${l}%;top:${tp}%;width:${w}%;height:${ht}%"></button>`).join('')}${SPOTS.map(([h,t,,[x,y]])=>`<button class="sign" type="button" data-go="${h}" style="left:${x}%;top:${y}%">${t}</button>`).join('')}</div>
  <h2 style="margin:26px 0 4px">教室裡有什麼</h2><div class="areas">${AREAS.map(([h,w,t,d],i)=>`<button class="area" type="button" data-go="${h}"><span class="num">${i+1}</span><span><small>${w}</small><b>${t}</b><span>${d}</span></span></button>`).join('')}</div>
  <p class="small center" style="margin-top:18px">老師要出卷：<button class="back" type="button" data-go="teacher" style="padding:0">老師派卷</button></p></div>`;
@@ -369,6 +369,6 @@ function uquiz(app,id){const Un=(window.UNITS||[]).find(u=>u.id===id);if(!Un)ret
   $('#uqfb').innerHTML=ok?'<span class="ok">答對了！</span>':'<span class="no">答錯了，綠色的是正確答案。</span>';setTimeout(()=>{if(!$('#uqfb'))return;i++;i<qs.length?draw():end()},ok?800:1800)};
  draw()}
 
-window.HUB={unit,uquiz,scene,lessons,reading,play,exam,daily,cards,track,seen,pk,miss,weakRefs,setG:g=>{curG=g},AG,offNote,plan};setTimeout(plan,0);
+window.HUB={FIX,unit,uquiz,scene,lessons,reading,play,exam,daily,cards,track,seen,pk,miss,weakRefs,setG:g=>{curG=g},AG,offNote,plan};setTimeout(plan,0);
 
 }
