@@ -161,12 +161,13 @@ function single(ref){try{item(ref)}catch(e){home();return}const x=item(ref),pg=x
  top0();openViz(app.querySelector('.acc'));app.onclick=accClick}
 
 /* ---------- 練習（單題輪播） ---------- */
+const IMP=q=>/化成假分數|用假分數/.test(q.q);
 function judge(q,a){if(q.kind==='mc'){if(a==null)return{ok:null,msg:'還沒選'};return{ok:a===q.a,msg:a===q.a?'答對了！':'再看看詳解'}}
  if(q.kind==='frac'){const[ws,ns,ds]=a||['','',''];const w=parseInt(ws||'0',10),n=parseInt(ns,10),d=parseInt(ds,10),A=q.ans;
   if(isNaN(n)||isNaN(d)||d<=0||isNaN(w))return{ok:null,msg:'分子和分母都要填喔'};
   if((w*d+n)*A.d!==(A.w*A.d+A.n)*d)return{ok:false,msg:'再想想看，詳解在下面'};
   if(q.form==='mixed'&&(n>=d||!w))return{ok:false,msg:'數值對了，但題目要寫成帶分數'};
-  if(q.form==='improper'&&w)return{ok:false,msg:'數值對了，但題目要寫成假分數'};
+  if((q.form==='improper'||IMP(q))&&w)return{ok:false,msg:'數值對了，但題目要寫成假分數'};
   if(!q.nosimp&&n&&MU.gcd(n,d)!==1)return{ok:false,msg:'數值對了，但還可以再約分'};
   return{ok:true,msg:'答對了！'}}
  const v=(a||[]).map(x=>parseFloat(x));if(v.length<q.fields.length||v.some(isNaN))return{ok:null,msg:'先填入答案喔'};
@@ -175,7 +176,8 @@ const ansInput=(q,pre)=>{if(q.kind==='mc')return`<div class="popts">${q.opts.map
  if(q.kind==='frac')return`<input data-f="0" inputmode="numeric" placeholder="整數" aria-label="整數（沒有就空白）"><span class="stk"><input data-f="1" inputmode="numeric" aria-label="分子"><hr><input data-f="2" inputmode="numeric" aria-label="分母"></span>`;
  return q.fields.map((f,i)=>`<label class="vl">${f.l==='答案'?'':f.l}<input data-f="${i}" inputmode="decimal">${f.u}</label>`).join('')};
 const readAns=(box,q)=>q.kind==='mc'?(box.dataset.pick!=null&&box.dataset.pick!==''?+box.dataset.pick:null):[...box.querySelectorAll('[data-f]')].map(x=>x.value.trim());
-const rightAns=q=>q.kind==='mc'?q.opts[q.a]:q.kind==='frac'?showM(q.ans):q.fields.map(f=>`${f.l==='答案'?'':f.l+' '}${MU.fmt(f.ans)}${f.u}`).join('、');
+/* 題目要求化成假分數：答案一定要寫假分數 */
+const rightAns=q=>q.kind==='mc'?q.opts[q.a]:q.kind==='frac'?(IMP(q)&&q.ans.w?MU.F(q.ans.w*q.ans.d+q.ans.n,q.ans.d):showM(q.ans)):q.fields.map(f=>`${f.l==='答案'?'':f.l+' '}${MU.fmt(f.ans)}${f.u}`).join('、');
 function practice(box,keys){let right=0,tries=0,cur,done,cnt=0,peek=false;window.HUB.pk(keys);
  const nq=()=>{const kk=keys[Math.floor(Math.random()*keys.length)];cur=GEN[kk]();cur._k=kk;done=false;peek=false;cnt++;
   box.innerHTML=`<p class="score">第 ${cnt} 題・答對 ${right} / ${tries} 題${tries>=5?'（今天的 5 題完成了！）':''}</p><p class="pq">${cur.q}</p><form class="pa" autocomplete="off">${ansInput(cur)}${cur.kind==='mc'?'':'<button class="btn s g" type="submit">檢查答案</button>'}</form><div class="pacts">${window.SUSU&&SUSU.itemN('hint')?`<button class="vb" type="button" data-p="hint">💡 提示卡（${SUSU.itemN('hint')}）</button>`:''}<button class="vb" type="button" data-p="steps">看詳解</button><button class="vb pri" type="button" data-p="next">下一題</button></div><p class="fb" aria-live="polite"></p><ol class="psteps hide">${cur.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
@@ -287,13 +289,16 @@ async function makePDF(p,btn,msgEl,ttl){const m=msgEl||document.getElementById('
  try{await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')}catch(e){btn.disabled=false;say('PDF 工具載入失敗，請確認網路後再試一次。','bad');return}
  const qs=p.qs||buildQs(p),root=document.getElementById('printroot'),title=ttl||`${GN[p.g]}數學練習卷`,units=p.units||unitsOf(p).join('、');root.innerHTML='';const pages=[];
  const head=p.head||(k=>`<div class="ph"><img src="avatar.jpg" alt=""><div><b>酥酥老師家教・${title}${k?'（答案）':''}</b><small>${units}・共 ${p.n} 題・卷號 ${p.seed.toString(36)}</small></div></div>${k?'':'<div class="fields">姓名 <span></span> 日期 <span></span> 得分 <span></span></div>'}`);
- const newPage=k=>{const d=document.createElement('div');d.className='a4';d.innerHTML=head(k)+'<div class="body"></div><div class="foot">酥酥老師家教・更多重點與分級練習：《加點心　酥學點心鋪》數學講義・Threads @crispyyyyy0121</div>';root.appendChild(d);pages.push(d);return d.querySelector('.body')};
- const add=(k,html)=>{let b=pages.length&&pages[pages.length-1].dataset.k===String(k)?pages[pages.length-1].querySelector('.body'):null;if(!b){b=newPage(k);pages[pages.length-1].dataset.k=k}
-  const it=document.createElement('div');it.className='it';it.innerHTML=html;b.appendChild(it);if(b.parentNode.scrollHeight>1123){it.remove();b=newPage(k);pages[pages.length-1].dataset.k=k;b.appendChild(it)}};
- if(p.items)p.items.forEach(([k,h])=>add(k,h));else{qs.forEach((q,i)=>add(0,`<div class="q">${i+1}. ${q.q}</div>${q.kind==='mc'?`<div class="ab">${q.opts.map((o,j)=>`(${'ABCD'[j]}) ${o}`).join('')}</div>`:`<div class="sp"></div><div class="ab">答：${q.kind==='frac'?'＿＿＿＿':q.fields.map(f=>`${f.l==='答案'?'':f.l}＿＿＿${f.u}`).join('　')}</div>`}`));
+ const W=p.b4?1376:794,PH=p.b4?971:1123,cnt={};
+ /* 一頁一欄（A4）或兩欄（B4 橫式）；放不下就換欄、換頁。大題標題不會單獨留在最下面 */
+ const newPage=k=>{const d=document.createElement('div');d.className='a4'+(p.b4?' b4':'');d.style.width=W+'px';const first=!cnt[k];cnt[k]=1;d.innerHTML=head(k,first)+`<div class="cols">${'<div class="body"></div>'.repeat(p.b4?2:1)}</div><div class="foot">酥酥老師家教・更多重點與分級練習：《加點心　酥學點心鋪》數學講義・Threads @crispyyyyy0121</div>`;const CL=d.querySelector('.cols');root.appendChild(d);if(p.b4)CL.style.height=(PH-46-CL.offsetTop)+'px';d.dataset.k=k;d._c=0;pages.push(d);return d};
+ const add=(k,html,ttl)=>{let d=pages[pages.length-1];if(!d||d.dataset.k!==String(k))d=newPage(k);const it=document.createElement('div');it.className='it'+(ttl?' ttl':'');it.innerHTML=p.items?html.replace(/[①②③④⑤]/g,m=>`<span class="cn">${m}</span>`):html;if(p.items){window.FRACFIX&&FRACFIX(it);it.querySelectorAll('.qfig svg').forEach(v=>{if(+v.getAttribute('height')>200)v.style.maxHeight=p.b4?'215px':'240px'})}
+  const put=()=>{const b=d.querySelectorAll('.body')[d._c];b.appendChild(it);return b.getBoundingClientRect().bottom-d.getBoundingClientRect().top<=PH-(p.b4?48:70)||b.children.length===1};
+  if(!put()){const b=it.parentNode,pv=it.previousElementSibling;it.remove();const mv=pv&&pv.classList.contains('ttl')?pv:null;if(d._c<d.querySelectorAll('.body').length-1)d._c++;else d=newPage(k);if(mv)d.querySelectorAll('.body')[d._c].appendChild(mv);put();if(b&&!b.children.length)b.remove()}};
+ if(p.items)p.items.forEach(([k,h,t])=>add(k,h,t));else{qs.forEach((q,i)=>add(0,`<div class="q">${i+1}. ${q.q}</div>${q.kind==='mc'?`<div class="ab">${q.opts.map((o,j)=>`(${'ABCD'[j]}) ${o}`).join('')}</div>`:`<div class="sp"></div><div class="ab">答：${q.kind==='frac'?'＿＿＿＿':q.fields.map(f=>`${f.l==='答案'?'':f.l}＿＿＿${f.u}`).join('　')}</div>`}`));
  qs.forEach((q,i)=>add(1,`<div class="q">${i+1}. ${q.q}</div><div class="key">答案：${q.kind==='mc'?`(${'ABCD'[q.a]}) `:''}${rightAns(q)}</div><div class="key" style="color:#8f7a68">${q.steps.slice(0,3).join('；')}</div>`));}
- try{await (document.fonts?document.fonts.ready:Promise.resolve());const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'pt',format:'a4'});
-  for(let i=0;i<pages.length;i++){const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,595.28,841.89)}
+ try{await (document.fonts?document.fonts.ready:Promise.resolve());const{jsPDF}=window.jspdf;const PW=p.b4?1031.81:595.28,PT=p.b4?728.5:841.89,pdf=new jsPDF(p.b4?{unit:'pt',format:[728.5,1031.81],orientation:'landscape'}:{unit:'pt',format:'a4'});
+  for(let i=0;i<pages.length;i++){const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true});if(i)p.b4?pdf.addPage([728.5,1031.81],'landscape'):pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,PW,PT)}
   const blob=pdf.output('blob'),fn=`${title}_${units.slice(0,12)}_${p.seed.toString(36)}.pdf`;root.innerHTML='';
   const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
   if(dl){try{await dl.save({filename:fn,data:blob});say('PDF 已下載。','ok')}catch(e){say(e&&e.code==='declined'?'已取消下載。':'這裡無法下載，請稍後再試。','bad')}}

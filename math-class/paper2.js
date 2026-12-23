@@ -61,7 +61,7 @@ function view(app,mode){const a=window.SUSU&&SUSU.acct();const title=mode==='moc
  if(st.qs)return mode==='mock'&&window.MOCK3?MOCK3.sheet(app,st):sheet(app,title);
  const chip=(attr,v,on,txt,dis)=>`<button class="chip" type="button" ${attr}="${v}" aria-pressed="${on}" ${dis?'disabled style="opacity:.45"':''}>${txt}</button>`;
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">${title}</h2>
- <div class="card"><p class="small" style="margin-top:0">${mode==='mock'?'勾選段考範圍，出一份和學校段考一樣格式的模擬卷：是非、選擇、填充、計算、應用五大題，滿分 100 分。題目依「基礎 6 成、進階 3 成、挑戰 1 成」配題，交卷後會有各大題、各難度、各單元的分析報告。':'選單元、題數和題型，每次出的數字都不一樣。'}</p>
+ <div class="card"><p class="small" style="margin-top:0">${mode==='mock'?'勾選段考範圍，出一份和學校段考一樣格式的模擬卷：是非、選擇、填充、計算、應用五大題，滿分 100 分。100 分裡基礎題約 40 分、進階題約 38 分、挑戰題約 22 分，每一大題由簡單排到難。交卷後會有各大題、各難度、各單元的分析報告，也可以印成 B4 雙欄或 A4 考卷。':'選單元、題數和題型，每次出的數字都不一樣。'}</p>
   <div class="step"><span class="num">1</span><b>年級和學期</b></div><div class="chips">${Object.keys(GN).map(g=>chip('data-pg',g,g===st.g,GN[g])).join('')}</div><div class="chips" style="margin-top:6px">${['a','b'].map(s=>chip('data-ps',s,s===st.sem,SN[s])).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">2</span><b>${mode==='mock'?'段考範圍（講義單元）':'講義單元'}</b><button class="back" type="button" id="pall" style="padding:0">全選／全不選</button></div>
   <div class="chips">${U.map(u=>chip('data-pu',u.hu,st.sel.includes(u.hu),`${u.hu}. ${esc(u.name)}${u.ok?'':'（題目製作中）'}`,!u.ok)).join('')}</div>
