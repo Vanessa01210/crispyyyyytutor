@@ -154,7 +154,7 @@ function scene(app){const k=dkey(),ck=day(k).ck,U=window.SUSU,ac=U&&U.acct&&U.ac
    ['📕','錯題本','孩子做錯的題目自動收集，訂正到會為止','會員','wrong']];
   body=`<div class="card" style="margin-top:12px"><h3 style="margin:0">🔍 3 分鐘找出孩子卡在哪</h3><p class="small" style="margin:4px 0 8px">選年級就開始，免費、不用註冊。</p><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-go="parent-${g}">${GN[g]}</button>`).join('')}</div></div>
   <div class="pgrid">${P.slice(1).map(([ic,t,d,m,go])=>`<button class="pcard" type="button" data-go="${go}"><span class="pi">${ic}</span><b>${t}${m?`<small>${m}</small>`:''}</b><span>${d}</span></button>`).join('')}</div>
-  ${ac?'':`<div class="card center" style="margin-top:14px"><p style="margin:0">想用會員功能？<a href="../">了解點心會員</a>，或用老師給的代號登入。</p><div class="btns c"><button class="btn s" type="button" id="plg">我有代號，登入</button></div></div>`}
+  ${ac?'':`<div class="card center" style="margin-top:14px"><p style="margin:0">想用會員功能？<a href="../#member">了解點心會員</a>，或用老師給的代號登入。</p><div class="btns c"><button class="btn s" type="button" id="plg">我有代號，登入</button></div></div>`}
   <p class="small center" style="margin-top:18px">老師要出卷：<button class="back" type="button" data-go="teacher" style="padding:0">老師派卷</button></p>`}
  app.innerHTML=`<div class="col cls">${tabs}${body}</div>`;window.scrollTo(0,0);
  app.onclick=e=>{const m=e.target.closest('[data-md]');if(m){S.mode=m.dataset.md;save();scene(app);return}if(e.target.closest('#kgo')&&U){U.flowSet(U.kidPlan().at)}if(e.target.closest('#kclaim')&&U){U.claimAll();scene(app);return}if(e.target.id==='plg'&&U)U.openLogin()}}
@@ -367,6 +367,6 @@ function uquiz(app,id){const Un=(window.UNITS||[]).find(u=>u.id===id);if(!Un)ret
   $('#uqfb').innerHTML=ok?'<span class="ok">答對了！</span>':'<span class="no">答錯了，綠色的是正確答案。</span>';setTimeout(()=>{if(!$('#uqfb'))return;i++;i<qs.length?draw():end()},ok?800:1800)};
  draw()}
 
-window.HUB={prac,pracGo,test,FIX,unit,uquiz,scene,lessons,reading,play,exam,daily,cards,track,seen,pk,miss,weakRefs,setG:g=>{curG=g},AG,offNote,plan};setTimeout(plan,0);
+window.HUB={kid:()=>{S.mode='kid';save()},prac,pracGo,test,FIX,unit,uquiz,scene,lessons,reading,play,exam,daily,cards,track,seen,pk,miss,weakRefs,setG:g=>{curG=g},AG,offNote,plan};setTimeout(plan,0);
 
 }

@@ -40,7 +40,7 @@ window.REVIEW_SHEET=sheet;
 function locked(app){app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">📅 期末考複習計畫</h2>
  <div class="card" style="margin-top:6px;text-align:center"><p style="font-size:40px;margin:6px 0">🔒</p><h3 style="margin:0">點心會員專屬功能</h3>
  <ul style="text-align:left;max-width:420px;margin:12px auto;line-height:1.9"><li>選年級和考試日期，自動排好每天 10 或 20 分鐘的複習</li><li>每天看哪堂動畫課、練哪組題目，點了就開始</li><li>最後兩天排綜合複習和卡關診斷</li><li>一鍵印成 A4 橫式月曆，貼在書桌前打勾</li></ul>
- <div class="btns c"><button class="btn" type="button" id="rlogin">我有代號，登入</button><a class="btn w" href="https://www.threads.com/@crispyyyyy0121" target="_blank" rel="noopener">想成為會員，私訊酥酥老師</a></div>
+ <div class="btns c"><button class="btn" type="button" id="rlogin">我有代號，登入</button><a class="btn s w" href="../#member">了解點心會員</a><a class="btn w" href="https://www.threads.com/@crispyyyyy0121" target="_blank" rel="noopener">想成為會員，私訊酥酥老師</a></div>
  <p class="small" style="margin-top:12px">還沒有代號？先試試免費的 <button class="back" type="button" data-go="parent" style="padding:0">卡關診斷</button>。</p></div></div>`;
  window.scrollTo(0,0);app.onclick=e=>{if(e.target.id==='rlogin')SUSU.openLogin()};app.onchange=null}
 function view(app){if(!(window.SUSU&&SUSU.acct()))return locked(app);const st=Object.assign({g:(window.HUB&&window.HUB.AG&&window.HUB.AG())||'g5',sem:window.semNow?semNow():'a',min:10,date:'',sel:null,done:{}},ld());

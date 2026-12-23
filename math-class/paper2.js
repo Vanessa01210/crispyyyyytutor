@@ -52,7 +52,7 @@ function build(U,plan,lv){const out=[];USE={};LAST=null;for(const[type,n]of plan
   let got=0,guard=0;const seen=new Set(out.map(q=>q.q));while(got<n&&guard<n*12){guard++;const q=oneQ(us[(got+guard)%us.length],type,lv);if(q&&st&&st.src==='fixed'&&!q._fx)continue;if(!q)continue;if(seen.has(q.q)&&(guard<n*8||(st&&st.src==='fixed')))continue;seen.add(q.q);out.push(q);got++}}
  return out}
 
-function locked(app,what){app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">${what}</h2><div class="card" style="text-align:center"><p style="font-size:40px;margin:6px 0">🔒</p><h3 style="margin:0">點心會員專屬功能</h3><p>選年級、學期和講義單元，馬上出一份新卷子，線上寫完自動改，錯的題目收進錯題本；也可以印成 A4 卷子（附答案）。</p><div class="btns c"><button class="btn" type="button" id="plogin">我有代號，登入</button></div></div></div>`;app.onclick=e=>{if(e.target.id==='plogin')SUSU.openLogin()}}
+function locked(app,what){app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">${what}</h2><div class="card" style="text-align:center"><p style="font-size:40px;margin:6px 0">🔒</p><h3 style="margin:0">點心會員專屬功能</h3><p>選年級、學期和講義單元，馬上出一份新卷子，線上寫完自動改，錯的題目收進錯題本；也可以印成 A4 卷子（附答案）。</p><div class="btns c"><button class="btn" type="button" id="plogin">我有代號，登入</button><a class="btn s w" href="../#member">了解點心會員</a></div></div></div>`;app.onclick=e=>{if(e.target.id==='plogin')SUSU.openLogin()}}
 
 function view(app,mode){const a=window.SUSU&&SUSU.acct();const title=mode==='mock'?'📋 段考模擬卷':'📝 練習卷產生器';if(!a)return locked(app,title);
  if(!st||st.mode!==mode){const g=GN[a.grade]?a.grade:'g5';st={mode,g,sem:window.semNow?semNow():'a',sel:null,n:10,ty:['mc','app'],lv:'mix',src:'all',qs:null,done:false}}

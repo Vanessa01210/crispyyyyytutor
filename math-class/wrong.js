@@ -25,7 +25,7 @@ let tab='todo';
 function locked(app){app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">📕 錯題本</h2>
  <div class="card" style="margin-top:6px;text-align:center"><p style="font-size:40px;margin:6px 0">🔒</p><h3 style="margin:0">點心會員專屬功能</h3>
  <ul style="text-align:left;max-width:420px;margin:12px auto;line-height:1.9"><li>答錯的題目自動收進錯題本，不用自己抄</li><li>照講義單元分類，一眼看出哪裡最弱</li><li>「再做一次」「做類似題」，連續答對 2 次就學會了</li><li>一鍵印成訂正單，換手機、換平板都看得到</li></ul>
- <div class="btns c"><button class="btn" type="button" id="wlogin">我有代號，登入</button><a class="btn w" href="https://www.threads.com/@crispyyyyy0121" target="_blank" rel="noopener">想成為會員，私訊酥酥老師</a></div></div></div>`;
+ <div class="btns c"><button class="btn" type="button" id="wlogin">我有代號，登入</button><a class="btn s w" href="../#member">了解點心會員</a><a class="btn w" href="https://www.threads.com/@crispyyyyy0121" target="_blank" rel="noopener">想成為會員，私訊酥酥老師</a></div></div></div>`;
  window.scrollTo(0,0);app.onclick=e=>{if(e.target.id==='wlogin')SUSU.openLogin()}}
 function view(app){if(!on())return locked(app);const l=all(),todo=l.filter(x=>!x.done),ok=l.filter(x=>x.done),show=(tab==='todo'?todo:ok).slice().sort((a,b)=>a.u.localeCompare(b.u,'zh-Hant')||b.at-a.at);
  const grp={};show.forEach(x=>(grp[x.u]=grp[x.u]||[]).push(x));const cu=counts();

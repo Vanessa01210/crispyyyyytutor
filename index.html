@@ -41,7 +41,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(251,244,234,.94);backdro
 .nav-links a{text-decoration:none;padding:4px 12px;border-radius:99px;font-size:17px}
 .nav-links a:hover{background:var(--pink-soft)}
 .menu-btn{display:none;background:none;border:0;font-size:26px;color:var(--ink);cursor:pointer}
-@media(max-width:760px){
+@media(max-width:1080px){
   .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--paper);flex-direction:column;gap:0;border-bottom:2px dashed var(--line)}
   .nav-links.open{display:flex}
   .nav-links a{padding:14px 22px;border-radius:0;border-top:1px dashed var(--line)}
@@ -296,12 +296,6 @@ footer a{margin:0 8px}
 .hint-s a{color:var(--pink-dark)}
 .sub-row{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);padding-top:8px}
 /* ---------- cart & modal ---------- */
-.relax-fab{position:fixed;right:14px;bottom:18px;z-index:29;display:flex;flex-direction:column;align-items:center;text-decoration:none;animation:bob 2.6s ease-in-out infinite}
-.relax-fab img{width:50px;height:50px;border-radius:50%;border:3px solid var(--pink);background:#fff;box-shadow:2px 3px 0 var(--pink-dark)}
-.relax-fab span{margin-top:-6px;background:var(--card);border:1.5px solid var(--pink);border-radius:99px;padding:0 8px;font-size:12px;color:var(--pink-dark);white-space:nowrap}
-body:has(.cart-fab.show) .relax-fab{bottom:84px}
-@keyframes bob{50%{transform:translateY(-5px)}}
-@media (prefers-reduced-motion:reduce){.relax-fab{animation:none}}
 .cart-fab{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--pink);color:#fff;border:2px solid var(--pink-dark);border-radius:99px;padding:12px 20px;font-size:17px;box-shadow:3px 4px 0 var(--pink-dark);cursor:pointer;display:none}
 .cart-fab.show{display:flex;gap:8px;align-items:center}
 .cart-fab .n{background:#fff;color:var(--pink-dark);border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-size:14px}
@@ -340,8 +334,28 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 .toast.show{opacity:1}
 .spam-tip{margin:14px auto 0;max-width:420px;text-align:left;background:#fff6e5;border:2px dashed #e0a458;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.7;color:#5a4033}.spam-tip b{display:block;margin-bottom:4px;color:#b86b2b}.spam-tip b.em{display:inline;margin:0;color:#c0392b}
 .mem-note{margin:4px 0 0;font-size:14px;color:var(--pink-dark,#c9776d)}
+
+/* ---------- 首頁入口、點心會員、收合 ---------- */
+#chipSlot{margin-left:auto}.brand{white-space:nowrap}.nav-links a{white-space:nowrap}
+@media(max-width:1080px){#chipSlot{margin-right:10px}}
+.nav.wrap{max-width:1180px}@media(min-width:1081px){.nav-links{margin-left:10px;gap:0}.nav-links a{padding:4px 8px;font-size:16px}}
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.gates a{text-decoration:none;text-align:center;border:2.5px solid var(--line);border-radius:24px 28px 22px 30px/28px 22px 30px 24px;padding:14px 8px 12px;box-shadow:3px 4px 0 rgba(201,170,140,.35)}
+.gates a:active{transform:translate(2px,3px);box-shadow:none}
+.gates i{font-style:normal;font-size:34px;line-height:1.2;display:block}.gates b{font-weight:400;font-size:22px;display:block;line-height:1.4}.gates span{font-size:15px;color:var(--muted)}
+.gates .g1{background:#fbe3de;border-color:var(--pink)}.gates .g2{background:var(--sage-soft);border-color:var(--sage)}.gates .g3{background:var(--honey-soft);border-color:var(--honey)}.gates .g4{background:var(--card)}
+.diag-bar{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--card);border:2px dashed var(--pink);border-radius:20px;padding:10px 14px;text-decoration:none;line-height:1.5}
+.diag-bar i{font-style:normal;font-size:26px}.diag-bar span{flex:1;font-size:15px;color:var(--muted)}.diag-bar b{display:block;font-weight:400;font-size:19px;color:var(--ink)}.diag-bar em{font-style:normal;background:var(--pink-dark);color:#fff;border-radius:99px;padding:5px 14px;white-space:nowrap}
+.mem-shots{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}.mem-shots figure{margin:0}.mem-shots img{width:100%;height:auto;border:2px solid var(--line);border-radius:12px;background:#fff}.mem-shots .crop{max-height:380px;overflow:hidden;border-radius:12px;border-bottom:2px solid var(--line)}.mem-shots figcaption{text-align:center;font-size:15px;color:var(--muted);margin-top:6px}
+.mem-list{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 26px}.mem-list li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1.5px dashed var(--line)}.mem-list i{font-style:normal;font-size:24px;line-height:1.5}.mem-list span{color:var(--muted);font-size:15px;line-height:1.6}.mem-list b{display:block;font-weight:400;font-size:18px;color:var(--ink)}
+.mem-join{margin-top:26px;background:var(--honey-soft);border-radius:22px;padding:18px 22px;text-align:center}.mem-join h3{margin:0;font-weight:400;font-size:22px}.mem-join ol{text-align:left;max-width:24em;margin:8px auto 14px;padding-left:24px}.mem-join .btns{justify-content:center}.mem-join p{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.fold{display:none}.fold.open{display:block}.fold .points{margin:28px auto 0}.voices.one{grid-template-columns:1fr;max-width:640px;margin:0 auto}.voices.v2{margin-top:26px}
+@media(max-width:820px){section{padding:46px 0}.hero{padding:6px 0 26px}.hero-art{margin-top:0;max-width:250px}.pop{width:200px;margin-top:44px}.sticky,.hero .float{display:none}.ribbon{margin:6px 0 0}.ribbon svg{width:190px;height:41px}.ribbon span{font-size:15px}.hero h1{font-size:42px}.slogan{margin-top:14px;font-size:16px;padding:2px 14px}.lead{font-size:16px;margin:10px auto 0;line-height:1.6}.gates{grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.mem-shots,.mem-list{grid-template-columns:1fr}.sec-title{margin-bottom:22px}.sec-title .deco{display:none!important}section{padding:36px 0}.mem-shots .crop{max-height:290px}.mem-list li{padding:5px 0}.mem-list span{font-size:14px}.intro{gap:10px}.intro img{width:120px;height:120px}.contact-box{gap:12px}.contact-box img{width:120px}.stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}.stat{padding:6px 2px;border-radius:14px}.stat b{font-size:22px}.stat b[style]{font-size:13px!important;line-height:2.2!important;white-space:nowrap;letter-spacing:0}.stat span{font-size:12px}.how{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:22px}.how div{font-size:12px;padding:6px 2px;border-radius:12px}.how b{font-size:18px}.shop-grid{gap:20px}.card{padding:18px}.product{gap:7px;padding-top:24px}.more-wrap,.ig-more{margin-top:16px}#resources>.wrap>a{flex-wrap:nowrap!important;padding:12px 14px!important;gap:12px!important}#resources>.wrap>a>span:nth-child(2){min-width:0!important;line-height:1.5}#resources>.wrap>a .btn{padding:6px 12px;font-size:15px;white-space:nowrap}.scores{margin-top:22px}.bubbles{gap:9px}footer{padding-bottom:40px}}
+@media(max-width:420px){#chipSlot #susuChip{padding:2px 9px}.brand{font-size:19px}}
 </style>
 <link rel="stylesheet" href="fonts/tsuipita-more.css">
+<style>@font-face{font-family:"ToneOZ Tsuipita";src:url("fonts/tsuipita-site2.woff") format("woff");font-display:swap;unicode-range:U+4E03,U+4EA4,U+4FC3,U+500D,U+5217,U+5247,U+52FE,U+54E1,U+555F,U+56E0,U+5EA6,U+5F31,U+5F62,U+6298,U+66B1,U+6790,U+6B77,U+6B78,U+6D88,U+7522,U+767B,U+7BB1,U+7D44,U+7D9C,U+8A34,U+9031,U+9215,U+92B7,U+96D9,U+96F7,U+99AC}</style>
 </head>
 <body>
 
@@ -364,17 +378,18 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 <header>
   <div class="wrap nav">
     <a class="brand" href="#top"><img src="img/avatar.png" alt="酥酥老師">酥酥老師家教</a>
+    <span id="chipSlot"></span>
     <button class="menu-btn" aria-label="選單" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
     <nav class="nav-links" onclick="this.classList.remove('open')">
-      <a href="#about">關於我</a>
-      <a href="#daily">課堂日常</a>
-      <a href="#resources">免費資源</a>
+      <a href="math-class/#kid">數學教室</a>
       <a href="daily-reading/">每日讀報</a>
-      <a href="math-class/">數學教室</a>
+      <a href="#member">點心會員</a>
+      <a href="#resources">免費資源</a>
+      <a href="#shop">教材購買</a>
+      <a href="#about">關於我</a>
+      <a href="#contact">找老師上課</a>
       <a href="relax/">紓壓小屋</a>
       <a href="passport/">酥酥護照</a>
-      <a href="#shop">教材購買</a>
-      <a href="#contact">聯絡我</a>
     </nav>
   </div>
 </header>
@@ -389,23 +404,11 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
         <br><h1 class="ul2">酥酥老師家教</h1><br>
         <div class="slogan">用心教學・用愛陪伴・一起成長 <svg width="16" height="16"><use href="#i-heart"/></svg></div>
         <p class="lead">不只教會孩子解題，更陪孩子找回「原來，我做得到！」的那份自信。</p>
-        <div class="btns">
-          <a class="btn btn-primary" href="math-class/#parent">免費數學卡關診斷</a>
-          <a class="btn btn-ghost" href="#resources">免費資源下載</a>
-          <a class="btn btn-sage" href="#shop">教材購買</a>
-          <a class="btn btn-ghost" href="#about">認識酥酥老師</a>
-        </div>
-        <div class="points">
-          <div><svg><use href="#i-book"/></svg>客製化教學</div>
-          <div><svg><use href="#i-bulb"/></svg>耐心引導</div>
-          <div><svg><use href="#i-starface"/></svg>快樂學習</div>
-          <div><svg><use href="#i-sprout"/></svg>陪伴成長</div>
-        </div>
       </div>
       <div class="hero-art">
         <div class="pop">
           <svg class="scallop" viewBox="0 0 200 200" aria-hidden="true"><path id="sc" fill="#f8dfda" stroke="#e9a29a" stroke-width="1.6" stroke-dasharray="4 4" d=""/></svg>
-          <div class="pop-clip"><img src="img/teacher.png" alt="酥酥老師插圖：抱著課本微笑"></div>
+          <div class="pop-clip"><img src="img/teacher.webp" alt="酥酥老師插圖：抱著課本微笑"></div>
         </div>
         <div class="sticky">每個孩子<br>都有無限的可能，<br>我們一起發現！</div>
         <svg class="float f1"><use href="#i-heart"/></svg>
@@ -414,88 +417,37 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
         <svg class="float f4" viewBox="0 0 32 32"><use href="#i-sprout"/></svg>
       </div>
     </div>
-    <div class="wrap"><div class="stats">
-      <div class="stat"><b>3 <small>年</small></b><span>教學經驗</span></div>
-      <div class="stat"><b>20<small>+</small></b><span>陪伴過的孩子</span></div>
-      <div class="stat"><b>12 <small>位</small></b><span>固定班底</span></div>
-      <div class="stat"><b style="font-size:24px;line-height:1.6">小二～國二</b><span>教學年級</span></div>
-    </div></div>
+    <div class="wrap">
+      <nav class="gates" aria-label="你想做什麼">
+        <a class="g1" href="math-class/#kid"><i>🧁</i><b>我是學生</b><span>進數學教室</span></a>
+        <a class="g2" href="#resources"><i>📂</i><b>免費下載</b><span>簡報、練習卷</span></a>
+        <a class="g3" href="#shop"><i>🛒</i><b>買講義</b><span>講義、複習包</span></a>
+        <a class="g4" href="#contact"><i>💬</i><b>找老師上課</b><span>家教諮詢</span></a>
+      </nav>
+      <a class="diag-bar" href="math-class/#parent"><i>🔍</i><span><b>孩子數學卡在哪？</b>免費測 3 分鐘，不用註冊</span><em>開始測</em></a>
+    </div>
   </div>
 
-  <!-- 關於我 -->
-  <section id="about">
+  <!-- 點心會員 -->
+  <section id="member">
     <div class="wrap">
-      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-flower"/></svg></div><h2 class="ul">關於酥酥老師</h2></div>
-      <div class="intro">
-        <img src="img/avatar.png" alt="酥酥老師">
-        <div>
-          <p class="hi">嗨，我是酥酥老師 <svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></p>
-          <p class="hook">孩子說「我不會」的時候，往往不是不夠努力，而是<em>還沒找到適合自己的方法</em>。<br>我想做的，就是陪孩子一起把那個方法找出來。</p>
-        </div>
+      <div class="sec-title"><h2 class="ul">點心會員</h2><p>考前不用再找考卷，孩子哪裡不會也看得到（國小三～六年級數學）</p></div>
+      <div class="mem-shots">
+        <figure><img src="img/member-exam.webp" width="1433" height="1012" loading="lazy" alt="段考模擬卷的列印畫面：雙欄考卷，有是非題和選擇題"><figcaption>段考模擬卷：五大題 100 分，線上寫或印出來</figcaption></figure>
+        <figure><div class="crop"><img src="img/member-report.webp" width="560" height="844" loading="lazy" alt="交卷後的分析報告：各大題得分和難度分析"></div><figcaption>交卷馬上看到分析報告（示範畫面）</figcaption></figure>
       </div>
-
-      <div class="story">
-        <div class="card"><span class="tape"></span><span class="label">先看見孩子</span><h3>社會福利學系畢業</h3><p>社工訓練讓我習慣先看見「孩子」，再看見「成績」。每一次卡關的背後，可能是理解方式不同、學習習慣還沒養成，或只是需要多一點被理解。</p></div>
-        <div class="card"><span class="tape sage"></span><span class="label">尊重每一種差異</span><h3>高師大性別教育研究所</h3><p>目前就讀高雄師範大學性別教育研究所，並修習國小教育學程。我不用同一把尺衡量每個孩子，而是陪他們發現自己的優勢。</p></div>
-        <div class="card"><span class="tape honey"></span><span class="label">從團體到一對一</span><h3>三年、二十多位孩子</h3><p>當過補習班教師、NGO 課後班教師、營隊隊輔，三年來一對一陪伴過二十多位孩子，從國小二年級到國中二年級。看過各種學習節奏，更懂得依每個人的步調調整教法。</p></div>
-      </div>
-
-      <p class="subhead">我怎麼陪孩子學習</p>
-      <p class="subnote">學習不該只有死背，所以除了課本，我花很多心力準備「玩中學、做中學」的素材</p>
-      <div class="features">
-        <div class="card feature"><svg class="icon"><use href="#i-book"/></svg><small>專屬客製化教材</small><h3>親手編的段考複習手冊</h3><p>針對國小孩子最常卡關的觀念整理重點與題型。段考前不再漫無目的地刷題，而是清楚知道該複習什麼、怎麼複習。</p></div>
-        <div class="card feature"><svg class="icon"><use href="#i-bulb"/></svg><small>遊戲化互動學習</small><h3>把每天的練習變成闖關</h3><p>遊戲化小測驗搭配集點獎勵卡，孩子會為了「再集一點」主動完成練習，在一次次過關中累積成就感。</p></div>
-        <div class="card feature"><svg class="icon"><use href="#i-puzzle"/></svg><small>主題式探究</small><h3>不只背答案，還會思考</h3><p>用繪本、心智圖和桌遊帶主題探究，練習把零散的知識串起來，也敢說出自己的想法。</p></div>
-        <div class="card feature"><svg class="icon"><use href="#i-hands"/></svg><small>親師合作</small><h3>讓家長安心、看得見進步</h3><p>定期和家長分享孩子學了什麼、卡在哪裡、哪裡進步了，並依孩子的狀況持續調整教學策略。</p></div>
-      </div>
-      <div class="quote"><span class="tape honey"></span>「教育不只是教會孩子知識，<br>更是陪伴孩子建立自信，讓他相信：原來，我做得到！」<span class="sign">— 酥酥老師</span></div>
-    </div>
-  </section>
-
-  <!-- 課堂日常 -->
-  <section id="daily" class="res-section">
-    <div class="wrap">
-      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-star"/></svg></div><h2 class="ul">課堂日常</h2><p>「好難」變成「好玩」的那一刻，是當老師最魔法的時刻</p></div>
-      <div class="chips gal-chips" id="galChips"></div>
-      <div class="polaroids" id="gallery"></div>
-      <div class="more-wrap"><button class="btn btn-ghost" id="galMore" onclick="galAll=true;renderGallery()">看更多課堂照片</button></div>
-      <div class="ig-more"><a class="btn btn-ghost" id="igMore" href="#" target="_blank" rel="noopener">在 IG 看更多課堂日常</a></div>
-    </div>
-  </section>
-
-  <!-- 孩子與家長怎麼說 -->
-  <section id="voices">
-    <div class="wrap">
-      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></div><h2 class="ul">孩子和家長怎麼說</h2><p>比起分數，我更想守護孩子對學習的好奇和自信</p></div>
-      <div class="voices">
-        <div>
-        <div class="essay">
-          <span class="label">孩子的作文裡寫著…</span>
-          <blockquote>老師上課非常有趣，會做動作讓我們猜成語跟英文，上課總是很歡樂。</blockquote>
-          <blockquote>老師會教我們唱獵魔女團的英文歌，我的成績也提升了不少。</blockquote>
-          <p class="reflect">原來在孩子放學後的生活裡，我是這樣被惦記的。<br>陪孩子學習不必多厲害，只希望在作業和考試之外，他們還能感受到一點開心、一點支持。</p>
-        </div>
-        <div class="mini-story"><b>下課後的小插曲</b><br>吃飯時遇到運動會補假的孩子們，大家搶著說：「酥酥老師，我作業寫完了！」「我先拿給妳改！」<br>表現欲大爆發，太可愛了，但老師我還在吃火雞肉飯欸 😂</div>
-        </div>
-        <div class="bubbles">
-          <div class="bubble">您教學真的不錯，在孩子身上都看得到，甚至臨時惡補也有明顯進步。我也很感謝您，所以一定要推薦一下！<small>— 家長回饋</small></div>
-          <div class="bubble">覺得他有點對數學有自信了，跟興趣。<small>— 家長回饋</small></div>
-          <div class="bubble">我有問他滿意嗎，他說可以再好一點。進步很多，謝謝酥酥老師很用心地教他。<small>— 家長回饋</small></div>
-          <div class="bubble">她對那個生字卡很感興趣！<small>— 家長回饋</small></div>
-          <div class="bubble">謝謝老師的用心，媽媽也很感動。<small>— 家長回饋</small></div>
-        </div>
-      </div>
-      <div class="scores">
-        <h3>每一步進步都是真的 <svg class="doodle" width="20" height="20"><use href="#i-sprout"/></svg></h3>
-        <div class="score-list">
-          <div class="score">數學第一次考 <em>100</em> 分</div>
-          <div class="score">數學、社會都 <em>98</em>，全班最高分</div>
-          <div class="score">國語 <em>98</em>・數學 <em>97</em>・社會 <em>100</em></div>
-          <div class="score">國語 <em>97</em>・數學 <em>95</em>・社會 <em>98</em></div>
-          <div class="score">識字量原本不足，國語考出 <em>91</em>、<em>95</em></div>
-        </div>
-        <p class="privacy">為保護孩子隱私，回饋內容已去除姓名等個人資訊。</p>
-      </div>
+      <ul class="mem-list">
+        <li><i>📋</i><span><b>段考模擬卷</b>自己勾範圍，每次出的題目都不一樣</span></li>
+        <li><i>📝</i><span><b>練習卷產生器</b>選單元、題數和難度，附答案</span></li>
+        <li><i>📕</i><span><b>錯題本</b>做錯的題目自動收集，訂正到會</span></li>
+        <li><i>📈</i><span><b>家長週報</b>弱點雷達圖和歷次模擬考成績</span></li>
+        <li><i>📅</i><span><b>期末考複習計畫</b>自動排好每天 10 分鐘</span></li>
+        <li><i>🙋</i><span><b>問老師</b>每個月可以問 2 題</span></li>
+        <li><i>🍰</i><span><b>講義 9 折</b>買《加點心》數學講義享會員價</span></li>
+      </ul>
+      <div class="mem-join"><h3>怎麼加入</h3>
+        <ol><li>私訊酥酥老師，告訴我孩子的年級和暱稱</li><li>老師會給你一組代號和密碼</li><li>登入就能使用，從第一次登入開始算 30 天</li></ol>
+        <div class="btns" id="memBtns"></div><p>價格和活動請私訊詢問。</p></div>
     </div>
   </section>
 
@@ -508,18 +460,8 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
       </div>
       <a href="daily-reading/" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 auto 22px;max-width:760px;padding:16px 20px;background:var(--card);border:2px dashed var(--pink);border-radius:18px;text-decoration:none;color:var(--ink)">
         <span style="font-size:28px;line-height:1" aria-hidden="true">📰</span>
-        <span style="flex:1;min-width:200px"><b style="font-size:19px">每日讀報</b><br><span style="color:var(--muted);font-size:15px">每天一篇時事，國小版、國中版、英文版，附生詞、成語、文法和練習題，可開注音、下載 PDF</span></span>
+        <span style="flex:1;min-width:200px"><b style="font-size:19px">每日讀報</b><br><span style="color:var(--muted);font-size:15px">每天一篇時事，有國小、國中、英文版，附生詞和練習題</span></span>
         <span class="btn btn-primary" style="pointer-events:none">開始閱讀</span>
-      </a>
-      <a href="math-class/#review" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 auto 22px;max-width:760px;padding:16px 20px;background:var(--card);border:2px dashed var(--pink);border-radius:18px;text-decoration:none;color:var(--ink)">
-        <span style="font-size:28px;line-height:1" aria-hidden="true">📅</span>
-        <span style="flex:1;min-width:200px"><b style="font-size:19px">期末考數學複習計畫</b><span style="font-size:13px;color:var(--pink-dark,#c9776d);margin-left:6px">🔒 會員專屬</span><br><span style="color:var(--muted);font-size:15px">選年級和考試日期，自動排好每天 10 分鐘的複習：看動畫課、練題目，最後做一次卡關診斷</span></span>
-        <span class="btn btn-primary" style="pointer-events:none">排計畫</span>
-      </a>
-      <a href="math-class/" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 auto 22px;max-width:760px;padding:16px 20px;background:var(--card);border:2px dashed var(--sage);border-radius:18px;text-decoration:none;color:var(--ink)">
-        <span style="font-size:28px;line-height:1" aria-hidden="true">🧁</span>
-        <span style="flex:1;min-width:200px"><b style="font-size:19px">酥酥數學點心教室</b><br><span style="color:var(--muted);font-size:15px">國小二到六年級數學：158 堂動畫課看懂常見迷思，還有每日一題、月考模擬改錯、小遊戲和卡關診斷</span></span>
-        <span class="btn btn-sage" style="pointer-events:none">走進教室</span>
       </a>
       <div class="filters">
         <div class="step"><span class="step-label">① 選擇年級</span><div class="chips grade" id="gradeChips"></div></div>
@@ -549,6 +491,103 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
     </div>
   </section>
 
+  <!-- 關於我 -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-flower"/></svg></div><h2 class="ul">關於酥酥老師</h2></div>
+      <div class="intro">
+        <img src="img/avatar.png" alt="酥酥老師">
+        <div>
+          <p class="hi">嗨，我是酥酥老師 <svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></p>
+          <p class="hook">孩子說「我不會」的時候，往往不是不夠努力，而是<em>還沒找到適合自己的方法</em>。<br>我想做的，就是陪孩子一起把那個方法找出來。</p>
+        </div>
+      </div>
+
+      <div class="stats">
+      <div class="stat"><b>3 <small>年</small></b><span>教學經驗</span></div>
+      <div class="stat"><b>20<small>+</small></b><span>陪伴過的孩子</span></div>
+      <div class="stat"><b>12 <small>位</small></b><span>固定班底</span></div>
+      <div class="stat"><b style="font-size:24px;line-height:1.6">小二～國二</b><span>教學年級</span></div>
+      </div>
+      <div class="fold" id="foldAbout">
+        <div class="points">
+          <div><svg><use href="#i-book"/></svg>客製化教學</div>
+          <div><svg><use href="#i-bulb"/></svg>耐心引導</div>
+          <div><svg><use href="#i-starface"/></svg>快樂學習</div>
+          <div><svg><use href="#i-sprout"/></svg>陪伴成長</div>
+        </div>
+      <div class="story">
+        <div class="card"><span class="tape"></span><span class="label">先看見孩子</span><h3>社會福利學系畢業</h3><p>社工訓練讓我習慣先看見「孩子」，再看見「成績」。每一次卡關的背後，可能是理解方式不同、學習習慣還沒養成，或只是需要多一點被理解。</p></div>
+        <div class="card"><span class="tape sage"></span><span class="label">尊重每一種差異</span><h3>高師大性別教育研究所</h3><p>目前就讀高雄師範大學性別教育研究所，並修習國小教育學程。我不用同一把尺衡量每個孩子，而是陪他們發現自己的優勢。</p></div>
+        <div class="card"><span class="tape honey"></span><span class="label">從團體到一對一</span><h3>三年、二十多位孩子</h3><p>當過補習班教師、NGO 課後班教師、營隊隊輔，三年來一對一陪伴過二十多位孩子，從國小二年級到國中二年級。看過各種學習節奏，更懂得依每個人的步調調整教法。</p></div>
+      </div>
+
+      <p class="subhead">我怎麼陪孩子學習</p>
+      <p class="subnote">學習不該只有死背，所以除了課本，我花很多心力準備「玩中學、做中學」的素材</p>
+      <div class="features">
+        <div class="card feature"><svg class="icon"><use href="#i-book"/></svg><small>專屬客製化教材</small><h3>親手編的段考複習手冊</h3><p>針對國小孩子最常卡關的觀念整理重點與題型。段考前不再漫無目的地刷題，而是清楚知道該複習什麼、怎麼複習。</p></div>
+        <div class="card feature"><svg class="icon"><use href="#i-bulb"/></svg><small>遊戲化互動學習</small><h3>把每天的練習變成闖關</h3><p>遊戲化小測驗搭配集點獎勵卡，孩子會為了「再集一點」主動完成練習，在一次次過關中累積成就感。</p></div>
+        <div class="card feature"><svg class="icon"><use href="#i-puzzle"/></svg><small>主題式探究</small><h3>不只背答案，還會思考</h3><p>用繪本、心智圖和桌遊帶主題探究，練習把零散的知識串起來，也敢說出自己的想法。</p></div>
+        <div class="card feature"><svg class="icon"><use href="#i-hands"/></svg><small>親師合作</small><h3>讓家長安心、看得見進步</h3><p>定期和家長分享孩子學了什麼、卡在哪裡、哪裡進步了，並依孩子的狀況持續調整教學策略。</p></div>
+      </div>
+      <div class="quote"><span class="tape honey"></span>「教育不只是教會孩子知識，<br>更是陪伴孩子建立自信，讓他相信：原來，我做得到！」<span class="sign">— 酥酥老師</span></div>
+</div>
+      <div class="more-wrap"><button class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="foldAbout" onclick="unfold(this)">看更多關於我</button></div>
+    </div>
+  </section>
+
+  <!-- 課堂日常 -->
+  <section id="daily" class="res-section">
+    <div class="wrap">
+      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-star"/></svg></div><h2 class="ul">課堂日常</h2><p>「好難」變成「好玩」的那一刻，是當老師最魔法的時刻</p></div>
+      <div class="chips gal-chips" id="galChips"></div>
+      <div class="polaroids" id="gallery"></div>
+      <div class="more-wrap"><button class="btn btn-ghost" id="galMore" onclick="galAll=true;renderGallery()">看更多課堂照片</button></div>
+      <div class="ig-more"><a class="btn btn-ghost" id="igMore" href="#" target="_blank" rel="noopener">在 IG 看更多課堂日常</a></div>
+    </div>
+  </section>
+
+  <!-- 孩子與家長怎麼說 -->
+  <section id="voices">
+    <div class="wrap">
+      <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></div><h2 class="ul">孩子和家長怎麼說</h2><p>比起分數，我更想守護孩子對學習的好奇和自信</p></div>
+      <div class="voices one">
+        <div class="bubbles">
+          <div class="bubble">您教學真的不錯，在孩子身上都看得到，甚至臨時惡補也有明顯進步。我也很感謝您，所以一定要推薦一下！<small>— 家長回饋</small></div>
+          <div class="bubble">覺得他有點對數學有自信了，跟興趣。<small>— 家長回饋</small></div>
+          <div class="bubble">我有問他滿意嗎，他說可以再好一點。進步很多，謝謝酥酥老師很用心地教他。<small>— 家長回饋</small></div>
+        </div>
+      </div>
+      <div class="scores">
+        <h3>每一步進步都是真的 <svg class="doodle" width="20" height="20"><use href="#i-sprout"/></svg></h3>
+        <div class="score-list">
+          <div class="score">數學第一次考 <em>100</em> 分</div>
+          <div class="score">數學、社會都 <em>98</em>，全班最高分</div>
+          <div class="score">國語 <em>98</em>・數學 <em>97</em>・社會 <em>100</em></div>
+        </div>
+        <p class="privacy">為保護孩子隱私，回饋內容已去除姓名等個人資訊。</p>
+      </div>
+      <div class="fold" id="foldVoices">
+        <div class="score-list" style="justify-content:center">
+          <div class="score">國語 <em>97</em>・數學 <em>95</em>・社會 <em>98</em></div>
+          <div class="score">識字量原本不足，國語考出 <em>91</em>、<em>95</em></div>
+        </div>
+<div class="voices v2"><div>        <div class="essay">
+          <span class="label">孩子的作文裡寫著…</span>
+          <blockquote>老師上課非常有趣，會做動作讓我們猜成語跟英文，上課總是很歡樂。</blockquote>
+          <blockquote>老師會教我們唱獵魔女團的英文歌，我的成績也提升了不少。</blockquote>
+          <p class="reflect">原來在孩子放學後的生活裡，我是這樣被惦記的。<br>陪孩子學習不必多厲害，只希望在作業和考試之外，他們還能感受到一點開心、一點支持。</p>
+        </div>
+        <div class="mini-story"><b>下課後的小插曲</b><br>吃飯時遇到運動會補假的孩子們，大家搶著說：「酥酥老師，我作業寫完了！」「我先拿給妳改！」<br>表現欲大爆發，太可愛了，但老師我還在吃火雞肉飯欸 😂</div>
+</div><div class="bubbles">
+          <div class="bubble">她對那個生字卡很感興趣！<small>— 家長回饋</small></div>
+          <div class="bubble">謝謝老師的用心，媽媽也很感動。<small>— 家長回饋</small></div>
+</div></div>
+</div>
+      <div class="more-wrap"><button class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="foldVoices" onclick="unfold(this)">看更多回饋</button></div>
+    </div>
+  </section>
+
   <!-- 聯絡 -->
   <section id="contact" class="res-section">
     <div class="wrap">
@@ -570,7 +609,6 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
   </div>
 </footer>
 
-<a class="relax-fab" href="relax/" aria-label="酥酥紓壓小屋"><img src="img/avatar.png" alt=""><span>紓壓一下</span></a>
 <button class="cart-fab" id="cartFab" onclick="openCheckout()">購物車 <span class="n" id="cartCount">0</span></button>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast"></div>
@@ -578,6 +616,8 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 <script src="data.js"></script>
 <script src="susu.js?v=1223h"></script>
 <script>
+/* 看更多：展開後按鈕消失 */
+function unfold(b){ document.getElementById(b.getAttribute("aria-controls")).classList.add("open"); b.parentNode.remove(); }
 /* 標題手繪底線 */
 document.querySelectorAll("h2.ul, h1.ul2").forEach(h => h.appendChild(document.getElementById("underline").content.cloneNode(true)));
 
@@ -588,11 +628,11 @@ const CN = ["","一","二","三","四","五","六","七"];
 const GRADES = [[2,"二年級"],[3,"三年級"],[4,"四年級"],[5,"五年級"],[6,"六年級"],[7,"國一"],["tool","不分年級"]];
 const SUBJECT_ORDER = ["國語","數學","社會","自然","英語","學習工具"];
 const SUBJ_COLOR = {"國語":"var(--pink)","數學":"var(--sage)","社會":"var(--honey)","自然":"#9cc3c9","英語":"#c7b3e0","學習工具":"var(--pink)"};
-let fGrade = 3, fSem = "上", fSubject = "全部科目", expanded = {};
+let fGrade = 3, fSem = "上", fSubject = "", expanded = {};
 const inGrade = (r,g) => g === "tool" ? r.grade === "all" : String(r.grade) === String(g);
 const inSem = (r,sm) => !r.sem || r.sem === sm;
 function pool(){ return RESOURCES.map((r,i)=>({...r,i})).filter(r => inGrade(r,fGrade) && (fGrade === "tool" || inSem(r,fSem))); }
-function setGrade(g){ fGrade = g; fSubject = "全部科目";
+function setGrade(g){ fGrade = g; fSubject = "";
   if (g !== "tool") { const up = RESOURCES.filter(r => inGrade(r,g) && inSem(r,"上")).length, dn = RESOURCES.filter(r => inGrade(r,g) && inSem(r,"下")).length; if (fSem === "上" && !up && dn) fSem = "下"; if (fSem === "下" && !dn && up) fSem = "上"; }
   renderRes(); }
 function renderRes(){
@@ -604,13 +644,13 @@ function renderRes(){
   if (!isTool) {
     const sc = sm => RESOURCES.filter(r => inGrade(r,fGrade) && inSem(r,sm)).reduce((a,r)=>a+r.files.length,0);
     document.getElementById("semTabs").innerHTML = [["上","上學期"],["下","下學期"]].map(([v,l]) =>
-      `<button class="${fSem===v?'active':''}" onclick="fSem='${v}';fSubject='全部科目';renderRes()">${l}<span class="n">${sc(v)}</span></button>`).join("");
+      `<button class="${fSem===v?'active':''}" onclick="fSem='${v}';fSubject='';renderRes()">${l}<span class="n">${sc(v)}</span></button>`).join("");
   }
   const list = pool();
   const subs = [...new Set(list.map(r => r.subject))].sort((a,b) => SUBJECT_ORDER.indexOf(a) - SUBJECT_ORDER.indexOf(b));
-  if (fSubject !== "全部科目" && !subs.includes(fSubject)) fSubject = "全部科目";
+  if (fSubject !== "全部科目" && !subs.includes(fSubject)) fSubject = subs[0] || "全部科目";   // 先只列第一個科目，頁面比較短
   document.getElementById("subjStep").style.display = subs.length > 1 ? "" : "none";
-  document.getElementById("subjectChips").innerHTML = ["全部科目", ...subs].map(sb =>
+  document.getElementById("subjectChips").innerHTML = [...subs, "全部科目"].map(sb =>
     `<button class="chip ${fSubject===sb?'active':''}" onclick="fSubject='${sb}';renderRes()">${sb}</button>`).join("");
   const gl = isTool ? "不分年級" : `${CN[fGrade]}年級 › ${fSem}學期`;
   const total = list.reduce((a,r)=>a+r.files.length,0);
@@ -834,6 +874,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 (function(){ let d="", n=22, R=88, r=10; for(let i=0;i<n;i++){ const a0=i/n*2*Math.PI, a1=(i+1)/n*2*Math.PI, am=(a0+a1)/2;
   const p=a=>[100+R*Math.cos(a),100+R*Math.sin(a)], [x0,y0]=p(a0), [x1,y1]=p(a1), cx=100+(R+r*2)*Math.cos(am), cy=100+(R+r*2)*Math.sin(am);
   d += (i?"":`M${x0.toFixed(1)} ${y0.toFixed(1)}`) + `Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; } document.getElementById("sc").setAttribute("d", d+"Z"); })();
+document.getElementById("memBtns").innerHTML = document.getElementById("contactBtns").innerHTML;
 document.getElementById("igMore").href = SITE.contact.instagram;
 const GALLERY = [
   ["burger-spelling","英文","漢堡拼字遊戲","每拼對一個單字就能畫一樣配菜。為了集滿自己的漢堡，聽音、找字母、拼字都自己來。"],
@@ -863,7 +904,7 @@ let gCat = "全部", galAll = false;
 function renderGallery(){
   document.getElementById("galChips").innerHTML = GCATS.map(c => `<button class="chip ${gCat===c?'active':''}" onclick="gCat='${c}';galAll=false;renderGallery()">${c}</button>`).join("");
   const list = GALLERY.filter(g => gCat === "全部" || g[1] === gCat);
-  const LIMIT = 9, shown = galAll ? list : list.slice(0, LIMIT), tapes = ["","sage","honey"];
+  const LIMIT = 4, shown = galAll ? list : list.slice(0, LIMIT), tapes = ["","sage","honey"];
   document.getElementById("gallery").innerHTML = shown.map(([f,c,t,d],k) => `<div class="polaroid"><span class="tape ${tapes[k%3]}"></span><div class="ph"><img src="img/class/${f}.jpg" alt="${t}" loading="lazy"></div><h4>${t}</h4><p>${d}</p></div>`).join("");
   document.getElementById("galMore").style.display = (!galAll && list.length > LIMIT) ? "" : "none";
 }
