@@ -16,7 +16,7 @@ h1{font-weight:400;font-size:26px;margin:4px 0 2px}h2{font-weight:400;font-size:
 .btn{font:inherit;font-size:15px;border:2px solid var(--ink);background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;color:var(--ink)}
 .btn.p{background:var(--pink);border-color:var(--pink-d);color:#fff}.btn.g{background:var(--sage);border-color:var(--sage-d);color:#fff}.btn:disabled{opacity:.5}
 .lk{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0 4px}.lk.r{color:var(--seal)}
-.inp,select,textarea{font:inherit;font-size:15px;border:2px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;color:var(--ink)}
+.inp,select,textarea{box-sizing:border-box;font:inherit;font-size:15px;border:2px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;color:var(--ink)}
 .tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.tabs button{font:inherit;font-size:15px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:4px 14px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--pink);border-color:var(--pink-d);color:#fff}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--seal);color:#fff;font-size:12px;margin-left:4px}
 .tag{display:inline-block;font-size:12px;border-radius:8px;padding:1px 7px;margin-left:4px;background:#eef3e6}.tag.m{background:#fde9c9}.tag.x{background:#f6d6d2;color:var(--seal)}
@@ -64,6 +64,7 @@ async function boot(){
   U.onAuthStateChanged(auth, u => {
     if (unsub) { unsub(); unsub = null; }
     if (!u || u.isAnonymous || (u.email || "").toLowerCase() !== ADMIN) return signInView(u);
+    shopListen();
     unsub = F.onSnapshot(F.collection(fs, `${COL}/students`), s => { list = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => { console.error(e); $("app").innerHTML = `<div class="card"><p>讀不到資料，可能是 Firebase 規則還沒加上。</p></div>`; });
   });
 }
@@ -88,14 +89,16 @@ function weekOf(s){
 const unans = s => (s.ask || []).filter(x => !x.a).length;
 
 function render(){
-  const nq = list.reduce((n, s) => n + unans(s), 0), ns = list.filter(soon).length;
+  const nq = list.reduce((n, s) => n + unans(s), 0), ns = list.filter(soon).length, np = (stamps || []).filter(r => !r.done).length;
   $("app").innerHTML = `<div class="tabs" role="tablist">
     <button role="tab" data-t="acct" aria-selected="${tab === "acct"}">學生與會員（${list.length}）</button>
     <button role="tab" data-t="ask" aria-selected="${tab === "ask"}">問老師${nq ? `<span class="badge">${nq}</span>` : ""}</button>
     <button role="tab" data-t="due" aria-selected="${tab === "due"}">到期提醒${ns ? `<span class="badge">${ns}</span>` : ""}</button>
+    <button role="tab" data-t="stamp" aria-selected="${tab === "stamp"}">換章${np ? `<span class="badge">${np}</span>` : ""}</button>
+    <button role="tab" data-t="shop" aria-selected="${tab === "shop"}">寶物和兌換</button>
     <button role="tab" data-t="out" aria-selected="false" style="margin-left:auto">登出</button></div><div id="body"></div>`;
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { if (b.dataset.t === "out") return U.signOut(auth); tab = b.dataset.t; render(); });
-  ({ acct: acctView, ask: askView, due: dueView })[tab]();
+  ({ acct: acctView, ask: askView, due: dueView, stamp: stampView, shop: shopView })[tab]();
 }
 
 /* ---------- 學生與會員 ---------- */
@@ -204,6 +207,82 @@ function dueView(){
   $("body").innerHTML = `<div class="card"><h2>點心會員到期提醒</h2><p class="small muted" style="margin:0">7 天內到期和已經到期的會員會標紅色，可以直接複製提醒訊息給家長。</p>${M.length ? M.map(line).join("") : `<p class="empty">還沒有點心會員</p>`}</div>`;
   document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("已複製"); } catch(e){ prompt("複製這段文字", b.dataset.copy); } });
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b.dataset.a, list.find(s => s.id === b.dataset.id), b));
+}
+
+/* ---------- 獎勵小舖：換章、寶物、規則、兌換密碼、兌換紀錄（從小舖後台搬過來） ---------- */
+let stamps = null, rewards = null, settings = null, pinCur = null, redeems = null, editing = null, showDone = false;
+const DEF_SET = { perClass: 4, earnRules: [], bonusRules: [], redeemNote: "" };
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}`; };
+const toInt = (v, min = 0) => Math.max(min, Math.floor(Number(v) || 0));
+const onSale = it => it.kind !== "bag" && it.saleMonth === thisMonth() && Number(it.salePrice) > 0 && Number(it.salePrice) < Number(it.price);
+const fmtT = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const C = n => F.collection(db.fs, `${COL}/${n}`), D = (...p) => F.doc(db.fs, `${COL}/${p.join("/")}`);
+const rr = () => { if (tab !== "acct" && !editing) render(); };
+function shopListen(){
+  F.onSnapshot(F.query(C("stampRequests"), F.orderBy("at", "desc"), F.limit(150)), s => { stamps = s.docs.map(d => ({ id: d.id, ...d.data() })); rr(); }, e => { console.error(e); stamps = "err"; rr(); });
+  F.onSnapshot(C("rewards"), s => { rewards = s.docs.map(d => ({ id: d.id, ...d.data() })); if (tab === "shop" && !editing) render(); }, e => { console.error(e); rewards = []; });
+  F.onSnapshot(D("settings", "main"), s => { settings = { ...DEF_SET, ...(s.exists() ? s.data() : {}) }; }, e => console.error(e));
+  F.onSnapshot(D("private", "pin"), s => { pinCur = s.exists() ? s.data().pin || "" : ""; if (tab === "shop" && !editing) render(); }, e => console.error(e));
+  F.onSnapshot(F.query(C("redemptions"), F.orderBy("createdAt", "desc"), F.limit(50)), s => { redeems = s.docs.map(d => ({ id: d.id, ...d.data() })); if (tab === "shop" && !editing) render(); }, e => { console.error(e); redeems = []; });
+}
+function stampView(){
+  const L = Array.isArray(stamps) ? stamps : [], pend = L.filter(r => !r.done), done = L.filter(r => r.done).slice(0, 15), by = {};
+  pend.forEach(r => { const k = r.name || r.code; by[k] = (by[k] || 0) + (r.n || 0); });
+  $("body").innerHTML = `<div class="card"><h2>酥酥幣換章</h2><p class="small muted" style="margin:0">孩子在酥酥護照用 500 酥酥幣換 1 個章（每週最多 10 個）。上課時在紙本集點卡蓋好，再按「已蓋章」。</p>
+   ${stamps === null ? '<p class="muted">讀取中…</p>' : stamps === "err" ? '<p style="color:var(--seal)">讀不到換章清單，可能是 Firebase 規則還沒加上。</p>' : `
+   ${pend.length ? `<p style="margin:10px 0 4px">待蓋章：共 ${pend.reduce((a, r) => a + (r.n || 0), 0)} 個（${Object.entries(by).map(([k, n]) => `${esc(k)} ${n} 個`).join("、")}）</p>
+     ${pend.map(r => `<div class="st row" style="justify-content:space-between"><span><b style="font-weight:400">${esc(r.name || r.code)}</b> 換 ${r.n} 個章 <span class="small muted">${fmtT(r.at)}・${r.coins || ""} 幣</span></span><button class="btn g" data-sd="${r.id}">已蓋章 ✓</button></div>`).join("")}` : '<p class="empty">目前沒有待蓋的章 🎉</p>'}
+   ${done.length ? `<button class="lk" id="sdone">${showDone ? "收起" : "看"}已蓋章紀錄（${done.length}）</button>${showDone ? done.map(r => `<div class="st row small" style="justify-content:space-between"><span>${esc(r.name || r.code)} ${r.n} 個・${fmtT(r.at)}</span><button class="lk" data-su="${r.id}">改回待蓋</button></div>`).join("") : ""}` : ""}`}</div>`;
+  document.querySelectorAll("[data-sd],[data-su]").forEach(b => b.onclick = async () => { const id = b.dataset.sd || b.dataset.su, d = !!b.dataset.sd; b.disabled = true; try { await F.updateDoc(D("stampRequests", id), { done: d, doneAt: d ? Date.now() : 0 }); } catch (e) { console.error(e); alert("更新失敗"); b.disabled = false; } });
+  if ($("sdone")) $("sdone").onclick = () => { showDone = !showDone; render(); };
+}
+const compress = (file, max = 640, q = 0.78) => new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", q)); }; im.src = r.result; }; r.readAsDataURL(file); });
+function itemForm(f){
+  $("body").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${f.id ? "✏️ 編輯寶物" : "✨ 新增寶物"}</h2><button class="lk" id="fx">✕ 取消</button></div>
+   <div class="row" style="margin-top:8px"><label class="row"><input type="radio" name="kind" value="gift" ${f.kind !== "bag" ? "checked" : ""}> 🎁 一般寶物</label><label class="row"><input type="radio" name="kind" value="bag" ${f.kind === "bag" ? "checked" : ""}> 🎲 福袋</label></div>
+   <div class="row" style="margin-top:10px;align-items:flex-start"><label style="cursor:pointer"><div style="width:96px;height:96px;border:2px dashed var(--line);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff" id="fimg">${f.image ? `<img src="${f.image}" style="width:100%;height:100%;object-fit:cover">` : '<span class="small muted">📷 上傳照片</span>'}</div><input type="file" accept="image/*" id="ffile" hidden></label>
+    <div style="flex:1;min-width:160px"><div class="small muted">名稱</div><input class="inp" id="fn" maxlength="40" value="${esc(f.name || "")}" style="width:100%">${f.image ? '<button class="lk" id="fdelimg">移除照片</button>' : ""}</div></div>
+   <div class="row" style="margin-top:10px"><span>需要幾個章</span><input class="inp" id="fp" type="number" min="1" value="${f.price || 10}" style="width:80px"><span>庫存</span><input class="inp" id="fs" type="number" min="0" value="${f.stock ?? 5}" style="width:80px"></div>
+   <div id="fgift" ${f.kind === "bag" ? "hidden" : ""} class="row" style="margin-top:10px"><label class="row"><input type="checkbox" id="fsale" ${f.onSale ? "checked" : ""}> 本月特價</label><input class="inp" id="fsp" type="number" placeholder="特價章數" value="${f.salePrice || ""}" style="width:100px"></div>
+   <div id="fbag" ${f.kind === "bag" ? "" : "hidden"} style="margin-top:10px"><div class="small muted">福袋可能抽到的東西（一行一個）</div><textarea id="fc" rows="4" style="width:100%">${esc(f.contents || "")}</textarea></div>
+   <div style="margin-top:10px"><div class="small muted">說明（可空白）</div><input class="inp" id="fnote" maxlength="80" value="${esc(f.note || "")}" style="width:100%"></div>
+   <div class="row" style="margin-top:12px"><button class="btn p" id="fsave">儲存</button></div></div>`;
+  const read = () => { f.name = $("fn").value; f.price = $("fp").value; f.stock = $("fs").value; f.onSale = $("fsale").checked; f.salePrice = $("fsp").value; f.contents = $("fc").value; f.note = $("fnote").value; f.kind = document.querySelector('[name=kind]:checked').value; };
+  document.querySelectorAll("[name=kind]").forEach(r => r.onchange = () => { read(); itemForm(f); });
+  $("fx").onclick = () => { editing = null; render(); };
+  $("ffile").onchange = async e => { const file = e.target.files[0]; if (!file) return; read(); $("fimg").innerHTML = '<span class="small muted">處理中…</span>'; try { f.image = await compress(file); } catch (x) { alert("這張圖片讀不到，換一張試試看"); } itemForm(f); };
+  if ($("fdelimg")) $("fdelimg").onclick = () => { read(); f.image = ""; itemForm(f); };
+  $("fsave").onclick = async () => { read(); if (!f.name.trim()) return alert("請輸入名稱"); if (toInt(f.price, 1) < 1) return alert("章數至少 1 章");
+    if (f.kind !== "bag" && f.onSale && !(toInt(f.salePrice) > 0 && toInt(f.salePrice) < toInt(f.price))) return alert("特價章數要比原價少喔");
+    const data = { name: f.name.trim(), price: toInt(f.price, 1), stock: toInt(f.stock), kind: f.kind, note: (f.note || "").trim(), image: f.image || "", contents: f.kind === "bag" ? f.contents.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 20) : [], saleMonth: f.kind !== "bag" && f.onSale ? thisMonth() : "", salePrice: f.kind !== "bag" && f.onSale ? toInt(f.salePrice) : 0 };
+    $("fsave").disabled = true;
+    try { if (f.id) await F.updateDoc(D("rewards", f.id), data); else await F.addDoc(C("rewards"), { ...data, createdAt: Date.now() }); editing = null; toast("已儲存"); render(); }
+    catch (e) { console.error(e); alert("儲存失敗"); $("fsave").disabled = false; } };
+}
+function shopView(){
+  if (editing) return itemForm(editing);
+  const R = (rewards || []).slice().sort((a, b) => (a.kind === "bag") - (b.kind === "bag") || a.price - b.price), S = settings || DEF_SET;
+  $("body").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">全部寶物（${R.length}）</h2><button class="btn p" id="radd">＋ 新增寶物</button></div>
+   <p class="small muted" style="margin:4px 0 0">孩子在<a href="https://vanessa01210.github.io/susu-reward-shop/" target="_blank" rel="noopener">獎勵小舖</a>看到的就是這裡的寶物。</p>
+   ${rewards === null ? '<p class="muted">讀取中…</p>' : R.length ? R.map(it => `<div class="st row" style="gap:10px"><div style="width:52px;height:52px;border-radius:10px;overflow:hidden;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0">${it.image ? `<img src="${it.image}" style="width:100%;height:100%;object-fit:cover">` : (it.kind === "bag" ? "🎲" : "🎁")}</div>
+     <div style="flex:1;min-width:0"><div>${it.kind === "bag" ? "🎲 " : ""}${esc(it.name)}</div><div class="small" style="color:${onSale(it) ? "var(--seal)" : "var(--muted)"}">${onSale(it) ? `特價 ${it.salePrice} 章 <s>${it.price}</s>` : `${it.price} 章`}・庫存 <button class="lk" data-st="${it.id}|-1" ${it.stock <= 0 ? "disabled" : ""}>−</button>${it.stock}<button class="lk" data-st="${it.id}|1">＋</button></div></div>
+     <button class="lk" data-ed="${it.id}">編輯</button><button class="lk r" data-del="${it.id}">刪除</button></div>`).join("") : '<p class="empty">還沒有寶物</p>'}</div>
+  <div class="card"><h2>⚙️ 規則設定</h2>
+   <div class="row"><span>每堂課最多幾個章</span><input class="inp" id="sp" type="number" min="1" value="${S.perClass}" style="width:80px"></div>
+   <div class="small muted" style="margin-top:8px">怎麼得到章（一行一條）</div><textarea id="se" rows="4" style="width:100%">${esc((S.earnRules || []).join("\n"))}</textarea>
+   <div class="small muted">加分規則（一行一條）</div><textarea id="sb" rows="3" style="width:100%">${esc((S.bonusRules || []).join("\n"))}</textarea>
+   <div class="small muted">兌換說明</div><input class="inp" id="sn" value="${esc(S.redeemNote || "")}" style="width:100%">
+   <div class="row" style="margin-top:8px"><button class="btn g" id="ssave">儲存規則</button></div></div>
+  <div class="card"><h2>🔑 兌換密碼</h2><p style="margin:0 0 6px">${pinCur === null ? "讀取中…" : pinCur ? `目前密碼：<span id="pv">${"•".repeat(pinCur.length)}</span> <button class="lk" id="pshow">顯示</button>` : '<span style="color:var(--seal)">還沒設定！孩子要等妳設定密碼後才能兌換。</span>'}</p>
+   <div class="row"><input class="inp" id="pn" type="password" inputmode="numeric" maxlength="6" placeholder="新密碼（4～6 位數字）"><button class="btn p" id="psave">更新</button></div></div>
+  <div class="card"><h2>📒 兌換紀錄</h2>${redeems === null ? '<p class="muted">讀取中…</p>' : redeems.length ? redeems.map(r => `<div class="st small"><div class="row" style="justify-content:space-between"><span style="font-size:15px">${esc(r.name || "（沒寫名字）")}</span><span class="muted">${fmtT(r.createdAt)}</span></div><div class="muted">${(r.items || []).map(i => `${esc(i.name)}×${i.qty}`).join("、")}</div>${(r.draws || []).length ? `<div>🎲 抽到：${r.draws.map(d => esc(d.prize)).join("、")}</div>` : ""}<div style="text-align:right;color:var(--seal)">共 ${r.total} 章</div></div>`).join("") : '<p class="empty">還沒有人兌換過</p>'}</div>`;
+  $("radd").onclick = () => { editing = { name: "", price: 10, stock: 5, kind: "gift", note: "", image: "", onSale: false, salePrice: "", contents: "" }; render(); window.scrollTo(0, 0); };
+  document.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const it = R.find(x => x.id === b.dataset.ed); editing = { ...it, onSale: onSale(it), salePrice: onSale(it) ? it.salePrice : "", contents: (it.contents || []).join("\n") }; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { const it = R.find(x => x.id === b.dataset.del); if (!confirm(`確定要刪除「${it.name}」嗎？刪除後無法復原。`)) return; try { await F.deleteDoc(D("rewards", it.id)); } catch (e) { alert("刪除失敗"); } });
+  document.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => { const [id, d] = b.dataset.st.split("|"), it = R.find(x => x.id === id); try { await F.updateDoc(D("rewards", id), { stock: toInt((it.stock || 0) + +d) }); } catch (e) { alert("庫存更新失敗"); } });
+  $("ssave").onclick = async () => { const lines = t => t.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 12); try { await F.setDoc(D("settings", "main"), { perClass: toInt($("sp").value, 1), earnRules: lines($("se").value), bonusRules: lines($("sb").value), redeemNote: $("sn").value.trim() }); toast("規則已儲存"); } catch (e) { alert("儲存失敗"); } };
+  if ($("pshow")) $("pshow").onclick = () => { const v = $("pv"); const sh = v.textContent === pinCur; v.textContent = sh ? "•".repeat(pinCur.length) : pinCur; $("pshow").textContent = sh ? "顯示" : "隱藏"; };
+  $("psave").onclick = async () => { const v = $("pn").value.replace(/\D/g, ""); if (!/^\d{4,6}$/.test(v)) return alert("請輸入 4～6 位數字"); try { await F.setDoc(D("private", "pin"), { pin: v }); toast("兌換密碼已更新"); } catch (e) { alert("儲存失敗"); } };
 }
 boot();
 </script>
