@@ -64,6 +64,35 @@
   }
   function claimAll(){ const t = todayRec(); if (!(t.read && t.math && t.relax) || t.claimed) return false; t.claimed = 1; set("today", t); earn(RATE.allTasks, "今日任務全部完成！"); return true; }
 
+  // ---------- 孩子頁的「今天的任務」：每日一題 → 數學課＋練習 → 讀報（四個小階段、畫面上三站） ----------
+  const PRAC_NEED = 3;
+  function kidPlan(){
+    const t = todayRec(), a = (get("act", {}) || {})[today()] || {}, S = classData(), mt = mathTask(), pc = Math.min(PRAC_NEED, a.pc || 0), M = root + "math-class/";
+    const dl = !!(S.dailyLog || {})[today()];
+    const stages = [
+      { ic: "❓", t: "每日一題", d: "今天的一題", ok: dl, url: M + "#daily" },
+      { ic: "🧮", t: "數學課", d: mt.label, ok: !!t.math, url: root + mt.url.replace("../", "") },
+      { ic: "✏️", t: "練習題", d: `再答對 ${PRAC_NEED - pc} 題`, ok: !!t.math && pc >= PRAC_NEED, url: M + "#prac-go" },
+      { ic: "📰", t: "讀報", d: "讀一篇，寫完練習題", ok: !!t.read, url: root + "daily-reading/" }];
+    const i = stages.findIndex(x => !x.ok);
+    return { stages, at: i < 0 ? stages.length : i, next: i < 0 ? null : stages[i], relax: !!t.relax, claimed: !!t.claimed,
+      stops: [stages[0], { ic: "🧮", t: "數學課＋練習", ok: stages[1].ok && stages[2].ok, url: (stages[1].ok ? stages[2] : stages[1]).url }, stages[3]] };
+  }
+  // 從大按鈕出發後，做完一站就在下方出現「下一站」
+  const flowGet = () => { try { const v = sessionStorage.getItem("susu-flow"); return v == null ? null : +v; } catch(e){ return null; } };
+  const flowSet = v => { try { v == null ? sessionStorage.removeItem("susu-flow") : sessionStorage.setItem("susu-flow", v); } catch(e){} };
+  function flowTick(){
+    const f = flowGet(); let b = document.getElementById("susuNext");
+    if (f == null) { if (b) b.remove(); return; }
+    const p = kidPlan(); if (p.at <= f) { if (b) b.remove(); return; }
+    if (b && b.dataset.at === String(p.at)) return; if (b) b.remove();
+    b = document.createElement("a"); b.id = "susuNext"; b.dataset.at = p.at; b.href = p.next ? p.next.url : root + "math-class/#";
+    b.innerHTML = p.next ? `<small>✅ 完成！</small>下一站：${p.next.ic} ${esc(p.next.t)} →` : "<small>🎉 今天的任務都做完了！</small>回去領獎 →";
+    b.onclick = () => { flowSet(p.next ? p.at : null); setTimeout(flowTick, 0); };
+    document.body.appendChild(b);
+  }
+  setInterval(() => { if (document.visibilityState === "visible") flowTick(); }, 1000);
+
   // ---------- 統計（給護照和點心卡用） ----------
   function stats(){ return get("stats", { reads: [], perfect: [] }); }
   function read(id, right, total, title){
@@ -455,10 +484,12 @@
     if (document.getElementById("susuChip") || document.body.dataset.noSusuChip === "1") return;
     const a = document.createElement("a"); a.id = "susuChip"; a.href = root + "passport/"; a.setAttribute("aria-label", "酥酥護照");
     const ac = acct();
-    a.innerHTML = `🪙 <b id="susuChipNum">${coins().toLocaleString()}</b><span>${ac ? esc(ac.name) + " 的護照" : "酥酥護照"}</span>`; document.body.appendChild(a);
+    a.innerHTML = `🪙 <b id="susuChipNum">${coins().toLocaleString()}</b><span>${ac ? esc(ac.name) + " 的護照" : "酥酥護照"}</span>`; (document.getElementById("chipSlot") || document.body).appendChild(a);
   }
   const css = `#susuChip{position:fixed;left:12px;bottom:16px;z-index:40;display:flex;align-items:center;gap:5px;text-decoration:none;background:#fff8e6;border:2px solid #e7c27d;border-radius:99px;padding:4px 12px 4px 10px;color:#5a4033;font-size:14px;box-shadow:2px 3px 0 #e7c27d;font-family:inherit}
 #susuChip b{font-weight:400;color:#b8862a;font-size:17px}#susuChip span{font-size:12px;color:#8a7263;border-left:1.5px solid #ecd9b0;padding-left:6px}
+#chipSlot #susuChip{position:static;box-shadow:1px 2px 0 #e7c27d}#chipSlot #susuChip span{display:none}
+#susuNext{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(92vw,420px);box-sizing:border-box;text-align:center;text-decoration:none;background:#7f9c6c;color:#fff;border:3px solid #6f8a5c;border-radius:24px;padding:9px 16px 11px;font-size:20px;line-height:1.4;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.22)}#susuNext small{display:block;font-size:14px}
 #susuChip.bump{animation:susubump .45s}@keyframes susubump{40%{transform:scale(1.15)}}
 .susu-toast{position:fixed;left:50%;top:14px;z-index:9999;transform:translate(-50%,-90px);background:#fff8e6;border:2px solid #e7c27d;border-radius:99px;padding:6px 18px;font-size:16px;color:#5a4033;box-shadow:0 4px 14px rgba(0,0,0,.14);transition:transform .35s;max-width:92vw;text-align:center;font-family:inherit}
 .susu-toast.on{transform:translate(-50%,0)}
@@ -487,6 +518,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
-  window.SUSU = { coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
+  window.SUSU = { kidPlan, flowSet, coins, earn, spend, paint, toast, task, claimAll, todayRec, read, stats, streak, EXTRA_CARDS, MATH_CARDS, ownCards, awardExtra, classData, get, set, RATE,
     acct, isMember, login, logout, act, actU, mockAdd, askList, askSend, ASK_MAX, openLogin, exchange, stampInfo, STAMP, sync: push, mathTask, mathStep, FOCUS, book, fdInfo, fdDeposit, fdSettle, FD, readStreak, ITEMS, items, itemN, addItem, useItem, gameEarn, gameLeft, GAME_CAP };
 })();
