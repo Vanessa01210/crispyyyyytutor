@@ -56,7 +56,7 @@ async function boot(){
   const V = "https://www.gstatic.com/firebasejs/10.12.2/";
   try { if (!window.firebase) await js(V + "firebase-app-compat.js"); if (!firebase.auth) await js(V + "firebase-auth-compat.js"); if (!firebase.firestore) await js(V + "firebase-firestore-compat.js"); }
   catch(e){ $("app").innerHTML = `<div class="card"><p>連不上網路，請重新整理。</p></div>`; return; }
-  const app = firebase.initializeApp(FB, "admin"); auth = app.auth(); db = app.firestore();
+  const app = firebase.initializeApp(FB, "admin"); auth = app.auth(); db = app.firestore(); try { db.settings({ experimentalForceLongPolling: true, merge: true }); } catch(e) {}
   auth.onAuthStateChanged(u => {
     if (!u || u.isAnonymous || (u.email || "").toLowerCase() !== ADMIN) return signInView(u);
     db.collection(`${COL}/students`).onSnapshot(s => { list = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => { console.error(e); $("app").innerHTML = `<div class="card"><p>讀不到資料，可能是 Firebase 規則還沒加上。</p></div>`; });

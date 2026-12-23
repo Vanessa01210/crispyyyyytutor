@@ -54,9 +54,9 @@ function view(app){const a=window.SUSU&&SUSU.acct();
  askBox()}
 let askSeq=0;
 async function askBox(){const my=++askSeq,box=()=>document.getElementById('fask');if(!box())return;let L;
- const fail=msg=>{const el=box();if(!el||my!==askSeq)return;el.innerHTML=`<h3 style="margin:0">✉️ 問老師</h3><p class="small">${msg}</p><div class="btns"><button class="btn s" type="button" id="faskre">再試一次</button></div>`;document.getElementById('faskre').onclick=()=>{box().innerHTML='<h3 style="margin:0">✉️ 問老師</h3><p class="small">讀取中…</p>';askBox()}};
- try{L=await Promise.race([SUSU.askList(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))])}
- catch(e){console.warn('askList',e);fail(e&&e.message==='timeout'?'讀取太久了，可能網路不穩。':'連不上網路，請稍後再試。');return}
+ const fail=(msg,info)=>{const el=box();if(!el||my!==askSeq)return;el.innerHTML=`<h3 style="margin:0">✉️ 問老師</h3><p class="small">${msg}</p>${info?`<p class="small" style="color:var(--muted)">錯誤代碼：${esc(info)}</p>`:''}<div class="btns"><button class="btn s" type="button" id="faskre">再試一次</button></div>`;document.getElementById('faskre').onclick=()=>{box().innerHTML='<h3 style="margin:0">✉️ 問老師</h3><p class="small">讀取中…</p>';askBox()}};
+ try{L=await Promise.race([SUSU.askList(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),45000))])}
+ catch(e){console.warn('askList',e);fail(e&&e.message==='timeout'?'讀取太久了，可能網路不穩。':'連不上網路，請稍後再試。',e&&e.info);return}
  const el=box();if(!el||my!==askSeq)return;
  const m=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7),left=Math.max(0,SUSU.ASK_MAX-L.filter(x=>x.m===m).length);
  el.innerHTML=`<h3 style="margin:0">✉️ 問老師 <small style="font-size:14px;color:var(--muted)">這個月還能問 ${left} 題${left?'':'，下個月 1 號恢復'}</small></h3>

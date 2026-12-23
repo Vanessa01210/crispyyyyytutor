@@ -113,8 +113,8 @@
   const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
   async function askList(){
     const a = acct(); if (!a) return [];
-    try { await within(cloud(), 8000); const d = (await within(ref(a.code).get(), 8000)).data() || {}; lastAsk = d.ask || []; return lastAsk; }
-    catch(e){ console.warn("askList", e); if (lastAsk) return lastAsk; throw e; }
+    try { await within(cloud(), 20000); const d = (await within(ref(a.code).get(), 20000)).data() || {}; lastAsk = d.ask || []; return lastAsk; }
+    catch(e){ console.warn("askList", e); if (lastAsk) return lastAsk; const x = new Error(e && e.message === "timeout" ? "timeout" : "err"); x.info = `${stage}｜${(e && (e.code || e.message)) || e}`; throw x; }
   }
   async function askSend(text){
     const a = acct(); if (!a) throw new Error("要先登入才能問老師"); text = String(text || "").trim();
@@ -258,17 +258,18 @@
 
   let fbP = null, db = null;
   function js(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load " + src)); document.head.appendChild(s); }); }
+  let stage = "";
   function cloud(){
     if (!fbP) fbP = (async () => {
-      const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+      const V = "https://www.gstatic.com/firebasejs/10.12.2/"; stage = "載入";
       if (!window.firebase) await js(V + "firebase-app-compat.js");
       if (!firebase.auth) await js(V + "firebase-auth-compat.js");
       if (!firebase.firestore) await js(V + "firebase-firestore-compat.js");
       let app; try { app = firebase.app("susu"); } catch(e) { app = firebase.initializeApp(FB, "susu"); }
-      const au = app.auth();
+      const au = app.auth(); stage = "登入";
       const u = await new Promise(r => { const off = au.onAuthStateChanged(x => { off(); r(x); }); });
       if (!u) await au.signInAnonymously();
-      db = app.firestore(); return db;
+      db = app.firestore(); try { db.settings({ experimentalForceLongPolling: true, merge: true }); } catch(e) {} stage = "讀取"; return db;
     })().catch(e => { fbP = null; throw e; });
     return fbP;
   }
