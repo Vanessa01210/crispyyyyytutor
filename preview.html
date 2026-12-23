@@ -357,29 +357,22 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 </style>
 <link rel="stylesheet" href="fonts/tsuipita-more.css">
 <style>@font-face{font-family:"ToneOZ Tsuipita";src:url("fonts/tsuipita-site2.woff?v=2") format("woff");font-display:swap;unicode-range:U+4E03,U+4EA4,U+4FC3,U+500D,U+5217,U+5247,U+52FE,U+5340,U+53F3,U+54E1,U+555F,U+56E0,U+5C4F,U+5DE6,U+5EA6,U+5F31,U+5F62,U+6162,U+61F8,U+6263,U+626D,U+6298,U+634F,U+6372,U+666F,U+66B1,U+6790,U+67DA,U+6B77,U+6B78,U+6CE1,U+6D6E,U+6D88,U+6ED1,U+7368,U+7522,U+767B,U+7BB1,U+7D44,U+7D9C,U+86CB,U+8DDD,U+901F,U+9031,U+9215,U+92B7,U+96D9,U+96E2,U+96F7,U+98C4,U+9996,U+99AC}
-/* ================= 試看版二：窗邊的書桌（手繪風＋光影） ================= */
+/* ================= 試看版二：手繪教室 ================= */
 :root{--lift:0 2px 4px rgba(120,86,60,.10),0 22px 34px -14px rgba(120,86,60,.34)}
 main,footer{position:relative}main{overflow-x:clip}
 body{background-color:#fdf7ee}
-/* 光影：窗格的光斜斜照進來，葉子的影子慢慢晃 */
-.sun{position:absolute;top:0;left:0;right:0;height:1500px;overflow:hidden;pointer-events:none;z-index:6;mix-blend-mode:multiply;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
-.sun i{position:absolute;display:block}.win{inset:0 -12% 0 -30%;background:url(img/light-window.webp) 50% 0/100% 100% no-repeat}
-.lv{right:-70px;top:20px;width:560px;height:560px;background:url(img/light-leaves.webp) 0 0/contain no-repeat;transform-origin:100% 10%;animation:sway 9s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(2.2deg) translate(-8px,6px)}}
 header{z-index:20}
 /* 陰影全部改成柔軟、離紙的感覺 */
 .card,.polaroid,.essay{box-shadow:var(--lift)}.card{border:0;border-radius:16px;background:rgba(255,254,250,.86)}.btn,.btn-primary,.btn-ghost,.btn-sage{box-shadow:0 10px 18px -10px rgba(120,86,60,.5);border-width:1.500px}
 section{padding:92px 0}.res-section{background:none;border:0}
 .sec-title{text-align:left;margin-bottom:38px}.sec-title .deco{display:none!important}.sec-title h2{font-size:42px;letter-spacing:.08em;padding:0}.sec-title p{font-size:18px;line-height:1.8}
 .print{margin:0;position:absolute;background:#fffefb;padding:9px 9px 26px;box-shadow:var(--lift)}.print img{width:100%;aspect-ratio:4/3;object-fit:cover}.print .tape{width:66px;height:20px;top:-10px}
-/* 首屏 */
-.hero2{position:relative;padding-bottom:20px}.hero2 .bunting{top:0}
-.h-in{position:relative;max-width:1180px;margin:0 auto;height:680px}
-.h-copy{position:absolute;left:6%;top:92px;z-index:3}.h-copy .ribbon{margin:0 0 12px -8px}.h-copy h1{font-size:clamp(92px,10.500vw,132px);line-height:1.08;font-weight:400;margin:0;letter-spacing:.02em}.h-lead{font-size:21px;line-height:1.95;margin:22px 0 0}
-.h-art{position:absolute;right:3%;top:40px;width:560px;aspect-ratio:1}.h-art .scallop{position:absolute;inset:0;width:100%;height:100%}.h-clip{position:absolute;left:4%;right:4%;top:-10%;bottom:4%;overflow:hidden;border-radius:0 0 50% 50%/0 0 46% 46%;display:flex;align-items:flex-end}.h-clip img{width:100%}
-.hp1{width:236px;left:43%;bottom:-6px;transform:rotate(-5deg);z-index:4}.hp2{width:176px;right:1%;bottom:22px;transform:rotate(6deg);z-index:4}
-@keyframes lift{50%{translate:0 -7px}}.print{animation:lift 7s ease-in-out infinite}.hp2{animation-delay:-3s}
-.ways{position:relative;z-index:7;max-width:940px;margin:44px auto 0;display:grid;grid-template-columns:repeat(4,1fr)}.ways a{text-decoration:none;text-align:center;font-size:19px;padding:6px 4px;border-right:2px dashed var(--line)}.ways a:last-child{border:0}.ways svg{width:58px;height:58px;display:block;margin:0 auto 4px;transition:transform .3s}.ways a:hover svg{transform:translateY(-6px) rotate(-4deg)}
+/* 首屏：教室大圖，頭貼 logo 置中 */
+.hero3{text-align:center;padding-bottom:10px}.room{height:440px;overflow:hidden;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}.room img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.h-mid{position:relative;margin-top:-215px;padding:0 20px}.logo{position:relative;width:256px;height:256px;margin:0 auto}.logo .scallop{position:absolute;inset:-5%;width:110%;height:110%;filter:drop-shadow(0 8px 14px rgba(120,86,60,.22))}.logo img{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;object-fit:cover}
+.hero3 .ribbon{margin:14px auto 0}.hero3 h1{display:table;margin:2px auto 0;font-size:clamp(50px,6vw,76px);font-weight:400;line-height:1.25;letter-spacing:.06em;position:relative}.hero3 h1 svg.underline{position:absolute;left:0;bottom:-8px;width:100%;height:16px}.h-lead{font-size:20px;line-height:1.9;margin:18px 0 0}
+@keyframes lift{50%{translate:0 -7px}}
+.ways{position:relative;z-index:7;max-width:940px;margin:34px auto 0;display:grid;grid-template-columns:repeat(4,1fr)}.ways a{text-decoration:none;text-align:center;font-size:19px;padding:6px 4px;border-right:2px dashed var(--line)}.ways a:last-child{border:0}.ways svg{width:58px;height:58px;display:block;margin:0 auto 4px;transition:transform .3s}.ways a:hover svg{transform:translateY(-6px) rotate(-4deg)}
 /* 課堂日常：大小照片交錯，描圖紙說明疊在照片上 */
 .days{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);gap:0 26px}
 .day{position:relative}.day .ph{background:#fffefb;padding:10px;box-shadow:var(--lift)}.day img{width:100%;object-fit:cover}
@@ -391,18 +384,17 @@ section{padding:92px 0}.res-section{background:none;border:0}
 .d6{grid-column:9/12;margin-top:20px}.d6 .ph{transform:rotate(-1.500deg)}.d6 img{aspect-ratio:4/5}.d6 .vel{width:104%;margin:-44px 0 0 -22%}.mb{display:none}.d5{grid-column:2/7;margin-top:64px}.d5 .ph{transform:rotate(1.200deg)}.d5 img{aspect-ratio:4/3;object-position:50% 30%}.d5 .vel{width:64%;margin:-36px 0 0 48%}
 #allDays{margin-top:44px}
 /* 關於我 */
-.intro{max-width:1000px;grid-template-columns:380px 1fr;gap:54px}.intro img{width:380px;height:380px}.intro .hi{font-size:38px}.intro .hook{font-size:21px;line-height:2}
+.intro{max-width:1060px;grid-template-columns:460px 1fr;gap:54px}.intro img{width:460px;height:460px;border:10px solid #fffefb;border-radius:6px;padding:0;box-shadow:var(--lift);transform:rotate(-1.200deg);object-position:50% 50%;max-width:none}.intro .hi{font-size:38px}.intro .hook{font-size:21px;line-height:2}
 .stats{max-width:none;margin-top:54px;display:flex;justify-content:space-between;gap:0;border-top:2px dashed var(--line);border-bottom:2px dashed var(--line)}.stat{flex:1;background:none;border:0;border-radius:0;border-right:2px dashed var(--line);padding:16px 4px}.stat:last-child{border:0}.stat b{font-size:42px}
 /* 回饋：便條紙高低錯落 */
 .voices.one{max-width:none}.voices.one .bubbles{display:grid;grid-template-columns:1.250fr 1fr 1.100fr;gap:26px;align-items:start}.voices.one .bubble,.voices.one .bubble:nth-child(even){max-width:none;border:0;border-radius:3px;padding:24px 24px 20px;font-size:18px;box-shadow:var(--lift);background:#fffdf4;align-self:auto}.voices.one .bubble:nth-child(2){margin-top:54px;background:#fdeae6}.voices.one .bubble:nth-child(3){margin-top:20px;background:#edf3e4}
 .scores{text-align:left;margin-top:54px}.score-list{justify-content:flex-start}.score{border:0;box-shadow:none;background:none;padding:0;font-size:18px;border-bottom:3px solid var(--honey-soft)}.score-list{gap:14px 34px}.score em{font-size:28px}.privacy{text-align:left}
 .mem-shots figure:first-child{transform:rotate(-1deg)}.mem-shots figure:last-child{transform:translateY(34px) rotate(1.200deg)}.mem-shots img{border:0;border-radius:4px}.mem-shots figure>img,.mem-shots .crop{box-shadow:var(--lift);border:9px solid #fffefb;border-radius:3px}
-.mem-list{margin-top:76px}.mem-list i{display:none}.mem-join{border-radius:4px;box-shadow:var(--lift);background:#fff6e2}
+.mem-list{margin-top:76px}.mem-list i{display:none}.mem-join{background:#5d7a6a;color:#fff;border:14px solid #c79a6f;border-radius:10px;box-shadow:inset 0 0 0 2px #8a6142,0 0 0 2px #8a6142,var(--lift);padding:26px 22px}.mem-join h3{color:#fff;font-size:26px}.mem-join p{color:#eaf1ea!important}.mem-price{color:#fff!important}.mem-price b{color:#ffe1a6!important;font-size:56px}.mem-join ol{font-size:18px}.mem-join .chip{background:transparent;border:2px dashed rgba(255,255,255,.75);color:#fff}.mem-join .chip.active{background:#ffe9bf;border:2px solid #ffe9bf;color:#4d3a2c}
+.strip{display:block;width:min(720px,100%);height:auto;margin:0 0 10px auto;-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}.s-shelf{width:min(430px,82%)}.strip+.sec-title{margin-top:-60px}
 @media(max-width:820px){
  section{padding:58px 0}.sec-title{margin-bottom:24px}.sec-title h2{font-size:35px}.sec-title p{font-size:16px}
- .sun{height:1300px}.win{inset:0 -60% 0 -50%}.lv{width:470px;height:470px;right:-60px;top:10px}
- .h-in{height:694px}.h-art{width:372px;right:-74px;top:64px}.h-copy{left:20px;right:20px;top:auto;bottom:0;pointer-events:none}.h-copy .ribbon{margin:0 0 4px -6px}.h-copy h1{font-size:67px;line-height:1.1;text-shadow:0 0 14px #fdf7ee,0 0 5px #fdf7ee}.h-lead{font-size:17px;line-height:1.8;margin-top:8px}
- .hp1{width:146px;left:14px;top:104px;bottom:auto;padding:7px 7px 18px}.hp2{width:138px;right:12px;bottom:26px;padding:6px 6px 16px}
+ .room{height:400px}.room img{object-position:42% 50%}.h-mid{margin-top:-196px}.logo{width:214px;height:214px}.hero3 .ribbon{margin-top:10px}.hero3 h1{font-size:50px;letter-spacing:.04em}.h-lead{font-size:16px;margin-top:20px}
  .ways{margin-top:30px;padding:0 8px}.ways a{font-size:15px;padding:4px 0}.ways svg{width:46px;height:46px}
  .days{display:block}.day{margin:0 0 44px!important}.day .ph{padding:7px}
  .d1{margin-left:11%!important;margin-right:-8px!important}.d1 .vel{width:82%;margin:-46px 0 0 -8%}
@@ -412,13 +404,15 @@ section{padding:92px 0}.res-section{background:none;border:0}
  .mb{display:inline}.d6{display:none}
  .d5{width:78%;margin-left:auto!important;margin-right:-6px!important}.d5 .vel{width:98%;margin:-30px 0 0 -18%}
  .vel{padding:12px 16px 14px}.vel h3{font-size:22px}
- .intro{grid-template-columns:1fr;text-align:left;gap:14px}.intro img{width:250px;height:250px;margin:0 -30px 0 auto}.intro .hi{font-size:30px;margin-top:0}.intro .hook{font-size:18px}
+ .intro{grid-template-columns:1fr;text-align:left;gap:14px}.intro img{width:100%;height:auto;margin:0}.intro{margin-top:4px}.intro .hi{font-size:30px;margin-top:0}.intro .hook{font-size:18px}
  .stats{display:flex;margin-top:28px}.stat{border-radius:0}.stat b{font-size:30px}.stat b[style]{font-size:15px!important;line-height:2.600!important}.stat span{font-size:12px;letter-spacing:0;white-space:nowrap}
  .voices.one .bubbles{display:block}.voices.one .bubble{width:86%;margin:0 0 20px!important}.voices.one .bubble:nth-child(2){margin-left:auto!important;width:74%}.voices.one .bubble:nth-child(3){width:80%;margin-left:4%!important}
+ .strip+.sec-title{margin-top:-6px}.strip{margin:0 auto}
  .mem-list{margin-top:56px}.mem-shots figure:last-child{width:76%;margin-left:auto}
+ .mem-shots .crop{max-height:262px}
  .contact-box{text-align:left}.contact-box .btns{justify-content:flex-start}.contact-box img{margin:0}
 }
-@media(prefers-reduced-motion:reduce){.lv,.print{animation:none}}
+@media(prefers-reduced-motion:reduce){.strip{animation:none}}
 </style>
 </head>
 <body>
@@ -458,21 +452,14 @@ section{padding:92px 0}.res-section{background:none;border:0}
   </div>
 </header>
 
-<div class="sun" aria-hidden="true"><i class="win"></i><i class="lv"></i></div>
 <main id="top">
-  <div class="hero2">
-    <svg class="bunting" viewBox="0 0 420 90" aria-hidden="true"><path d="M0 12 C120 52 260 58 420 18" fill="none" stroke="#b9a08a" stroke-width="2"/>
-      <g stroke="#b9a08a" stroke-width="1.5" stroke-linejoin="round"><path d="M40 25l16 34 12-30z" fill="#f3c6bf"/><path d="M95 37l12 34 17-29z" fill="#cfdcbf"/><path d="M155 45l10 35 19-28z" fill="#f2d9a6"/><path d="M220 48l8 35 20-30z" fill="#f3c6bf"/><path d="M285 44l10 34 18-31z" fill="#cfdcbf"/><path d="M350 33l13 33 15-32z" fill="#f2d9a6"/></g></svg>
-    <div class="h-in">
-      <div class="h-art">
-        <svg class="scallop" viewBox="0 0 200 200" aria-hidden="true"><path id="sc" fill="#f8dfda" stroke="#e9a29a" stroke-width="1.2" stroke-dasharray="4 4" d=""/></svg>
-        <div class="h-clip"><img src="img/teacher.webp" alt="酥酥老師抱著課本微笑"></div>
-      </div>
-      <div class="h-copy"><div class="ribbon"><svg viewBox="0 0 250 54" aria-hidden="true"><path d="M16 14h218l-10 15 10 15H16l10-15z" fill="#f8d4ce" stroke="#c9776d" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 10h190v30H30z" fill="#fbe2dd" stroke="#c9776d" stroke-width="1.6"/></svg><span>國中小全科家教</span></div>
-        <h1>酥酥老師<br>家教</h1>
-        <p class="h-lead">不只教會孩子解題，<br>更陪孩子找回<br class="mb">「原來，我做得到！」<br>的那份自信。</p></div>
-      <figure class="print hp1"><span class="tape sage"></span><img src="img/class/plant-farm.jpg" alt="孩子畫的農場作業和英文繪本"></figure>
-      <figure class="print hp2"><span class="tape honey"></span><img src="img/class/mothers-day.jpg" alt="孩子做的母親節英文卡片"></figure>
+  <div class="hero3">
+    <div class="room"><picture><source media="(max-width:820px)" srcset="img/room-m.webp"><img src="img/room.webp" width="1600" height="1600" alt="灑滿陽光的手繪教室：木桌、書櫃、黑板和兔子娃娃"></picture></div>
+    <div class="h-mid">
+      <div class="logo"><svg class="scallop" viewBox="0 0 200 200" aria-hidden="true"><path id="sc" fill="#f8dfda" stroke="#e9a29a" stroke-width="1.6" stroke-dasharray="4 4" d=""/></svg><img src="img/avatar.png" alt="酥酥老師"></div>
+      <div class="ribbon"><svg viewBox="0 0 250 54" aria-hidden="true"><path d="M16 14h218l-10 15 10 15H16l10-15z" fill="#f8d4ce" stroke="#c9776d" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 10h190v30H30z" fill="#fbe2dd" stroke="#c9776d" stroke-width="1.6"/></svg><span>國中小全科家教</span></div>
+      <h1 class="ul2">酥酥老師家教</h1>
+      <p class="h-lead">不只教會孩子解題，更陪孩子找回<br>「原來，我做得到！」的那份自信。</p>
     </div>
     <nav class="ways" aria-label="快速前往">
       <a href="math-class/#kid"><svg><use href="#i-starface"/></svg><span>學生進教室</span></a>
@@ -492,7 +479,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
     <div class="wrap">
       <div class="sec-title"><div class="deco"><svg class="doodle" width="24" height="24"><use href="#i-flower"/></svg></div><h2 class="ul">關於酥酥老師</h2></div>
       <div class="intro">
-        <img src="img/avatar.png" alt="酥酥老師">
+        <img src="img/room-teacher.webp" width="1000" height="1000" loading="lazy" alt="酥酥老師在教室裡抱著課本微笑">
         <div>
           <p class="hi">嗨，我是酥酥老師 <svg class="doodle" width="24" height="24"><use href="#i-heart"/></svg></p>
           <p class="hook">孩子說「我不會」的時候，往往不是不夠努力，而是<em>還沒找到適合自己的方法</em>。<br>我想做的，就是陪孩子一起把那個方法找出來。</p>
@@ -596,6 +583,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
   </section>
   <section id="resources" class="res-section">
     <div class="wrap">
+      <img class="strip s-desk" src="img/room-desk.webp" loading="lazy" alt="木桌上攤開的手繪筆記本、色鉛筆和水彩">
       <div class="sec-title">
         <div class="deco" style="display:flex;justify-content:center;gap:8px;margin-bottom:6px"><svg class="doodle" width="26" height="26"><use href="#i-book"/></svg></div>
         <h2 class="ul">免費資源下載</h2><p>依「年級 → 學期 → 科目」找到需要的教材，點「下載」就能存到手機或電腦</p>
@@ -617,6 +605,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
   </section>
   <section id="shop">
     <div class="wrap">
+      <img class="strip s-shelf" src="img/room-shelf.webp" loading="lazy" alt="書櫃上的兔子娃娃和一排排的書">
       <div class="sec-title">
         <div class="deco" style="display:flex;justify-content:center;gap:8px;margin-bottom:6px"><svg class="doodle" width="26" height="26"><use href="#i-hands"/></svg></div>
         <h2 class="ul">教材購買</h2><p>選好品項加入購物車，匯款後填寫資料，確認入帳就寄送檔案</p>
