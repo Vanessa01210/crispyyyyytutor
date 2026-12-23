@@ -140,7 +140,7 @@ function scene(app){const k=dkey(),ck=day(k).ck,U=window.SUSU,ac=U&&U.acct&&U.ac
    :p.relax?`<button class="kgo gift" type="button" id="kclaim"><small>任務都完成了</small><b>🎁 領今日大獎</b><span>＋${U.RATE.allTasks} 酥酥幣</span></button>`
    :`<a class="kgo gift" href="../relax/"><small>任務都完成了，最後一步</small><b>🫧 去紓壓小屋玩</b><span>玩一下再回來，就能領大獎 ＋${U.RATE.allTasks}</span></a>`;
   const w=wn();
-  body=`<div class="khi"><img src="avatar.jpg" alt=""><div><b>${S.name?esc(S.name)+'，':''}你來了！</b><span>已經連續來 ${streak()} 天</span></div></div>
+  body=`<div class="khi"><img src="avatar.jpg?v=1224" alt=""><div><b>${S.name?esc(S.name)+'，':''}你來了！</b><span>已經連續來 ${streak()} 天</span></div></div>
   ${big}
   <ol class="kstops">${p.stops.map((x,i)=>`<li class="${x.ok?'ok':p.next&&p.stops.findIndex(y=>!y.ok)===i?'now':''}"><i>${x.ok?'✓':i+1}</i>${x.t}</li>`).join('')}</ol>
   <h3 class="kh">想自己選</h3>
@@ -177,7 +177,7 @@ function player(app,L){curG=L.g;let i=0,raf=0,seenMax=-1,lockUntil=0;const n=L.s
  <div class="lboard"><svg viewBox="0 0 400 240" id="lsvg" role="img" aria-label="${esc(L.title)}動畫"></svg></div>
  <div class="ldots" id="ldots"></div><div class="btns c lbtns" style="margin-top:8px"><button class="btn s w" type="button" id="lprev">上一步</button><button class="btn s w" type="button" id="lrep">重播</button><button class="btn s" type="button" id="lnext">下一步 →</button></div><p class="small center" id="lhint" style="min-height:1.5em;margin:6px 0 0"></p>
  <div class="lpull" id="lpull"><span id="lpl">✋ 拉拉看</span><input type="range" min="0" max="100" value="0" id="lrange" aria-label="拉動畫面"></div>
- <div class="talk" style="margin-top:12px"><img src="avatar.jpg" alt=""><div class="bubble" id="lsay"></div></div><div id="lask" class="lask"></div><div id="lend"></div></div>`;
+ <div class="talk" style="margin-top:12px"><img src="avatar.jpg?v=1224" alt=""><div class="bubble" id="lsay"></div></div><div id="lask" class="lask"></div><div id="lend"></div></div>`;
  const svg=$('#lsvg'),E=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
  const show=()=>{cancelAnimationFrame(raf);const st=L.steps[i];const sy=String(st.say);$('#lsay').textContent=S.zy&&L.g==='g2'?sy.replace(/(.)\^(\d)/g,(m,c,d)=>c+String.fromCodePoint(0xE01E0+ +d)):sy.replace(/\^\d/g,'');$('#lsay').classList.toggle('zy',!!(S.zy&&L.g==='g2'));$('#ldots').innerHTML=L.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
   $('#lprev').disabled=i===0;if(i>seenMax){seenMax=i;lockUntil=Date.now()+Math.max(2,Math.ceil(sy.replace(/\^\d/g,'').length/6))*1000}askBox(st);gate();
@@ -275,7 +275,7 @@ const keep=fn=>{const y=window.scrollY;fn();window.scrollTo(0,y)};
 /* ---------- 牆上的畫：集小卡 ---------- */
 function cards(app){const k=dkey(),ck=day(k).ck,days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const kk=dkey(d),dd=S.days[kk]||{};days.push({m:Math.round((dd.sec||0)/60),ck:dd.ck,lab:i===13?`${d.getMonth()+1}/${d.getDate()}`:`${d.getDate()}`})}const mx=Math.max(5,...days.map(d=>d.m));
  app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">🃏 集小卡</h2>
- <div class="ckbox"><img src="avatar.jpg" alt=""><div><b>${ck?'今天打過卡了！':'今天來練功了嗎？'}</b><span class="small">連續 ${streak()} 天・共打卡 ${checkedDays()} 天・累積練習 ${mins(totalSec())}</span></div><button class="btn${ck?' g':''}" type="button" id="ckin" ${ck?'disabled':''}>${ck?'已打卡':'今日打卡'}</button></div>
+ <div class="ckbox"><img src="avatar.jpg?v=1224" alt=""><div><b>${ck?'今天打過卡了！':'今天來練功了嗎？'}</b><span class="small">連續 ${streak()} 天・共打卡 ${checkedDays()} 天・累積練習 ${mins(totalSec())}</span></div><button class="btn${ck?' g':''}" type="button" id="ckin" ${ck?'disabled':''}>${ck?'已打卡':'今日打卡'}</button></div>
  <div class="card"><h3 style="margin:0">最近 14 天 <small class="small">每天練了幾分鐘，★ 是有打卡的日子</small></h3><div class="bars">${days.map(d=>`<div><span style="height:${d.m/mx*100}%">${d.m?`<i>${d.m}</i>`:''}</span><em>${d.ck?'★':''}${d.lab}</em></div>`).join('')}</div></div>
  <h3 style="margin:22px 0 0">我的點心卡（${S.cards.length} / ${BADGES.length}）</h3><p class="small" style="margin:2px 0 0">完成任務就能拿到一張點心卡，點卡片看背面的小知識。</p>
  <div class="cardgrid">${BADGES.map((b,i)=>{const on=S.cards.includes(b.id),c=Math.min(b.cur(),b.need);return`<button class="scard${on?' on':''}" type="button" data-c="${i}">${sweet(i,on)}<b>${on?b.card:'？？？'}</b><span class="small">${b.desc||'第一次打卡'}</span><span class="meter" style="width:80%"><span style="width:${c/b.need*100}%"></span></span></button>`}).join('')}</div><div id="cfact"></div>

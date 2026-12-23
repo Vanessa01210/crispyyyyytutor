@@ -6,7 +6,7 @@
 <title>酥酥紓壓小屋｜酥酥老師家教</title>
 <meta name="description" content="上課累了、寫作業卡住了，先休息一下再出發。捏泡泡紙、敲鍵盤、脆皮捏捏、深呼吸、丟煩惱、切切樂、刷刷洗洗、貪食蛇、零元血拚、扭蛋機，給孩子和老師的紓壓小遊戲。">
 <meta name="theme-color" content="#fbf4ea">
-<link rel="icon" href="../img/favicon.png">
+<link rel="icon" href="../img/favicon.png?v=1224">
 <link rel="stylesheet" href="../daily-reading/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -298,7 +298,7 @@ h1{font-size:34px;font-weight:400;margin:4px 0 0;color:var(--pink-dark);letter-s
 <div class="wrap">
   <a class="back" href="../">← 回酥酥老師家教</a>
   <div class="hero">
-    <img src="../img/avatar.png" alt="酥酥老師">
+    <img src="../img/avatar.png?v=1224" alt="酥酥老師">
     <h1>酥酥紓壓小屋</h1>
     <p class="sub">上課累了、寫作業卡住了，先休息一下再出發 💛</p>
     <button class="sound" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button><a class="wallet-chip" id="wallet" href="../passport/" style="text-decoration:none;color:inherit">🪙 酥酥幣 <b class="coin-num">0</b><small style="color:var(--muted);font-size:12px">・護照</small></a>
@@ -1035,7 +1035,7 @@ const PASTEL = ["#f8b4c0","#a9d6f5","#ffd98a","#b8e2b0","#d9c2f0","#ffc49e"];
 const GACHA_COST = 20, SELL = { n:5, r:15, s:40, h:100 };
 let gTurns = store.get("gTurns", 0), gDex = store.get("gDex", {}), gBusy = false, gCur = null;
 const capColor = r => r === "h" ? "linear-gradient(135deg,#f8b4c0,#ffd98a,#a9d6f5,#d9c2f0)" : r === "s" ? "linear-gradient(135deg,#ffe08a,#e0a526)" : r === "r" ? "linear-gradient(135deg,#a9d6f5,#7a8fe0)" : PASTEL[Math.floor(Math.random()*PASTEL.length)];
-const pIcon = (e, big) => e === "AVATAR" ? `<img src="../img/avatar.png" alt="酥酥老師">` : e;
+const pIcon = (e, big) => e === "AVATAR" ? `<img src="../img/avatar.png?v=1224" alt="酥酥老師">` : e;
 function fillDome(){
   const d = document.getElementById("dome"); d.innerHTML = "";
   for (let i = 0; i < 16; i++) { const c = document.createElement("span"); c.className = "cap";

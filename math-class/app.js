@@ -97,7 +97,7 @@ function judgeAll(){const E={},ev=r=>E[r]=E[r]||{ref:r,pos:[],neg:[],mid:[],gues
 function diagResult(){window.HUB.setG(ps.g);window.HUB.track('diag');const all=judgeAll(),by=s=>all.filter(e=>e.s===s).sort((a,b)=>b.pos.length-a.pos.length),stuck=by('stuck'),sus=by('sus'),care=by('care'),uns=by('unsure'),ok=by('ok');window.HUB.weakRefs(stuck.map(e=>e.ref),3);window.HUB.weakRefs(sus.map(e=>e.ref),1);
  const main=stuck[0]||sus[0],g0=st.log[0].q.t.g,nq=st.log.length;
  const why=e=>`<ul class="why">${[...e.pos,...e.mid,...e.neg].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
- let h=`<div class="col"><div class="talk"><img src="avatar.jpg" alt=""><div class="bubble">${main?`<b>做了 ${nq} 題</b>${stuck.length?`有 ${stuck.length} 個觀念確定卡住`:'沒有確定卡住的觀念'}${sus.length?`、${sus.length} 個待觀察`:''}。最需要先補的是「${esc(item(main.ref).it.t)}」。`:`<b>做了 ${nq} 題，表現很穩！</b>這些單元最常卡的觀念，都沒有看到卡住的跡象。`}</div></div>
+ let h=`<div class="col"><div class="talk"><img src="avatar.jpg?v=1224" alt=""><div class="bubble">${main?`<b>做了 ${nq} 題</b>${stuck.length?`有 ${stuck.length} 個觀念確定卡住`:'沒有確定卡住的觀念'}${sus.length?`、${sus.length} 個待觀察`:''}。最需要先補的是「${esc(item(main.ref).it.t)}」。`:`<b>做了 ${nq} 題，表現很穩！</b>這些單元最常卡的觀念，都沒有看到卡住的跡象。`}</div></div>
  <div class="tally">${[['stuck',stuck],['sus',sus],['care',care],['unsure',uns],['ok',ok]].filter(x=>x[1].length).map(([s,l])=>`<span class="${s==='ok'?'y':'n'}">${STN[s]} ${l.length}</span>`).join('')}</div>`;
  if(main){const{it}=item(main.ref),g=GD[main.ref],tt=main.t||st.log[0].q.t;
   h+=`<div class="acc focus" data-ref="${main.ref}" data-open data-gen="${tt.gen}" data-g="${tt.g}" data-label="${esc(tt.label)}"><span class="flag">${main.s==='stuck'?'最需要先補':'先觀察這個'}</span><div class="ab">
@@ -288,7 +288,7 @@ const loadJS=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="$
 async function makePDF(p,btn,msgEl,ttl){const m=msgEl||document.getElementById('lmsg');const say=(t,c='')=>{m.textContent=t;m.className='msg '+c};btn.disabled=true;say('正在產生 PDF，請稍等幾秒……');
  try{await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')}catch(e){btn.disabled=false;say('PDF 工具載入失敗，請確認網路後再試一次。','bad');return}
  const qs=p.qs||buildQs(p),root=document.getElementById('printroot'),title=ttl||`${GN[p.g]}數學練習卷`,units=p.units||unitsOf(p).join('、');root.innerHTML='';const pages=[];
- const head=p.head||(k=>`<div class="ph"><img src="avatar.jpg" alt=""><div><b>酥酥老師家教・${title}${k?'（答案）':''}</b><small>${units}・共 ${p.n} 題・卷號 ${p.seed.toString(36)}</small></div></div>${k?'':'<div class="fields">姓名 <span></span> 日期 <span></span> 得分 <span></span></div>'}`);
+ const head=p.head||(k=>`<div class="ph"><img src="avatar.jpg?v=1224" alt=""><div><b>酥酥老師家教・${title}${k?'（答案）':''}</b><small>${units}・共 ${p.n} 題・卷號 ${p.seed.toString(36)}</small></div></div>${k?'':'<div class="fields">姓名 <span></span> 日期 <span></span> 得分 <span></span></div>'}`);
  const W=p.b4?1376:794,PH=p.b4?971:1123,cnt={};
  /* 一頁一欄（A4）或兩欄（B4 橫式）；放不下就換欄、換頁。大題標題不會單獨留在最下面 */
  const newPage=k=>{const d=document.createElement('div');d.className='a4'+(p.b4?' b4':'');d.style.width=W+'px';const first=!cnt[k];cnt[k]=1;d.innerHTML=head(k,first)+`<div class="cols">${'<div class="body"></div>'.repeat(p.b4?2:1)}</div><div class="foot">酥酥老師家教・更多重點與分級練習：《加點心　酥學點心鋪》數學講義・Threads @crispyyyyy0121</div>`;const CL=d.querySelector('.cols');root.appendChild(d);if(p.b4)CL.style.height=(PH-46-CL.offsetTop)+'px';d.dataset.k=k;d._c=0;pages.push(d);return d};
