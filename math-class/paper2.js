@@ -21,25 +21,35 @@ function unitsOf(g,sem){const GR=window.GENREF||{},GEN=window.GEN,SY=window.SUYA
 /* 出一題：選擇／應用／素養，統一成練習題格式 {q,kind,opts,a,fields,steps,_k,_ref} */
 /* 難度：1 基礎、2 進階、3 困難；綜合 ＝ 基礎 4 成、進階 4 成、困難 2 成 */
 const LVN={1:'基礎',2:'進階',3:'困難'};
-function oneQ(U,type,lv){const GEN=window.GEN,GR=window.GENREF||{},BK=window.BANK;lv=lv||'mix';
- if(st&&st.src==='fixed'){const fx=U.bk.filter(i=>BK[i].fixed),pool=fx.filter(i=>BK[i].type===type),byLv=pool.filter(i=>lv==='mix'||BK[i].lv===lv),c=byLv.length?byLv:pool.length?pool:[];if(!c.length)return null;const i=c[R(c.length)];return{...BK[i].f(),_bk:i,_unit:U.lab,_k:null,_ref:null,_t:BK[i].type,_lv:BK[i].lv,_fx:1}}
- const want=lv==='mix'?(Math.random()<.4?1:Math.random()<.67?2:3):lv;
- let bk=U.bk.filter(i=>BK[i].type===type&&BK[i].lv===want);if(!bk.length&&lv===3)bk=U.bk.filter(i=>BK[i].lv===3);if(!bk.length)bk=U.bk.filter(i=>BK[i].type===type&&BK[i].lv===Math.max(1,want-1));if(!bk.length&&lv==='mix')bk=U.bk.filter(i=>BK[i].type===type);
- const old=want===1||lv==='mix',other=!old?0:type==='mc'?U.dg.length+U.keys.length:type==='app'?U.keys.length:0;
- if(bk.length&&(!other||Math.random()<.75)){const i=bk[R(bk.length)];return{...BK[i].f(),_bk:i,_unit:U.lab,_k:null,_ref:null,_t:BK[i].type,_lv:BK[i].lv}}
- if(type==='sy'||!other)return null;
- if(type==='mc'){const tries=shuf([...U.dg.map(d=>['d',d]),...U.keys.map(k=>['k',k])]);
-  for(const[t,x]of tries){if(t==='d'){const z=x.f();const o=shuf(z.o),a=o.findIndex(v=>!v[1]);return{q:z.q,kind:'mc',opts:o.map(v=>v[0]),a,steps:[`正確答案：${o[a][0]}`,...(x.label?[`這題在考：${x.label}`]:[])],_k:x.gen,_ref:GR[x.gen]||null,_t:'mc',_lv:2}}
-   for(let i=0;i<6;i++){const q=GEN[x]();if(q.kind==='mc')return{...q,_k:x,_ref:GR[x]||null,_t:'mc',_lv:1}}}return null}
- for(const k of shuf(U.keys))for(let i=0;i<6;i++){const q=GEN[k]();if(q.kind!=='mc')return{...q,_k:k,_ref:GR[k]||null,_t:'app',_lv:1}}return null}
+/* 出題時記住每個題型用了幾次：先出沒用過的題型、不連續出同一個題型，不夠才重複（數字會換） */
+let USE={},LAST=null;
+function cands(U,type,lv){const BK=window.BANK,GR=window.GENREF||{},L=[];
+ if(st&&st.src==='fixed'){U.bk.filter(i=>BK[i].fixed&&BK[i].type===type).forEach(i=>L.push({id:'b'+i,lv:BK[i].lv,i}));return L}
+ U.bk.filter(i=>!BK[i].fixed&&BK[i].type===type).forEach(i=>L.push({id:'b'+i,lv:BK[i].lv,i}));
+ U.bk.filter(i=>BK[i].fixed&&BK[i].type===type).forEach(i=>L.push({id:'b'+i,lv:BK[i].lv,i,fx:1}));
+ if(type==='app')U.keys.forEach(k=>L.push({id:'k'+k,lv:1,k}));
+ if(type==='mc'){U.dg.forEach(d=>L.push({id:'d'+d.k,lv:2,d}));U.keys.forEach(k=>L.push({id:'m'+k,lv:1,k,mc:1}))}
+ if(lv===3&&!L.some(c=>c.lv===3))U.bk.filter(i=>BK[i].lv===3&&!BK[i].fixed).forEach(i=>L.push({id:'b'+i,lv:3,i}));
+ return L}
+function make(c,U){const BK=window.BANK,GEN=window.GEN,GR=window.GENREF||{};
+ if(c.i!=null)return{...BK[c.i].f(),_bk:c.i,_unit:U.lab,_k:null,_ref:null,_t:BK[c.i].type,_lv:BK[c.i].lv,_fx:BK[c.i].fixed?1:0};
+ if(c.d){const x=c.d,z=x.f(),o=shuf(z.o),a=o.findIndex(v=>!v[1]);return{q:z.q,kind:'mc',opts:o.map(v=>v[0]),a,steps:[`正確答案：${o[a][0]}`,...(x.label?[`這題在考：${x.label}`]:[])],_k:x.gen,_ref:GR[x.gen]||null,_t:'mc',_lv:2}}
+ for(let t=0;t<8;t++){const q=GEN[c.k]();if(c.mc?q.kind==='mc':q.kind!=='mc')return{...q,_k:c.k,_ref:GR[c.k]||null,_t:c.mc?'mc':'app',_lv:1}}return null}
+function oneQ(U,type,lv){lv=lv||'mix';const all=cands(U,type,lv);if(!all.length)return null;
+ const want=lv==='mix'?(Math.random()<.4?1:Math.random()<.67?2:3):lv,u=c=>USE[c.id]||0;
+ let pool=all.filter(c=>c.lv===want);if(!pool.length)pool=all.filter(c=>Math.abs(c.lv-want)===1);if(!pool.length)pool=all;
+ /* 這個難度的題型都用過了：混合難度就換別的難度；指定難度時，用過 2 次以上才借相鄰難度 */
+ const mn=Math.min(...pool.map(u));if(mn>=(lv==='mix'?1:2)){const wide=(lv==='mix'?all:all.filter(c=>Math.abs(c.lv-want)<=1));if(Math.min(...wide.map(u))<mn)pool=wide}
+ let best=pool.filter(c=>u(c)===Math.min(...pool.map(u)));const nl=best.filter(c=>c.id!==LAST);if(nl.length)best=nl;else{const alt=pool.filter(c=>c.id!==LAST);if(alt.length)best=alt}
+ for(const c of shuf(best)){const q=make(c,U);if(q){USE[c.id]=u(c)+1;LAST=c.id;return q}USE[c.id]=99}return null}
 function fixQ(f){const n=f.s.length;return{q:`小明算「${f.q}」：<br>${f.s.map((s,i)=>`${'①②③④⑤'[i]} ${s}`).join('<br>')}<br><b style="font-weight:400">小明從第幾步開始錯？</b>`,kind:'mc',opts:f.s.map((s,i)=>`第 ${'①②③④⑤'[i]} 步`),a:f.w,steps:[f.ex,`正確答案：${f.ans}`],_ref:f.ref,_k:null,_t:'fix'}}
 /* 講義單元沒有現成的小明算法時，用診斷題做：小明寫了常見的錯誤答案，請孩子判斷並改正 */
 function fixFromDiag(us,used){for(const d of shuf(us.flatMap(u=>u.dg))){if(used.has(d.k))continue;const z=d.f(),w=z.o.filter(v=>v[1]);if(!w.length)continue;
   const[wa,wr]=w[R(w.length)],right=z.o.find(v=>!v[1])[0],opts=shuf(z.o.filter(v=>v[0]!==wa).map(v=>v[0]));used.add(d.k);
   return{q:`小明做「${z.q}」，寫的答案是 ${wa}，老師打了 ✗。<br><b style="font-weight:400">請你幫他改正，正確答案是哪一個？</b>`,kind:'mc',opts,a:opts.indexOf(right),steps:[`小明寫 ${wa} 是常見的錯誤`,`正確答案：${right}`],_ref:wr,_k:d.gen,_t:'fix'}}return null}
 /* 依題型分配題數，單元輪流出，盡量不重複 */
-function build(U,plan,lv){const out=[];for(const[type,n]of plan){const us=shuf(U.filter(u=>(st&&st.src==='fixed')?u.bk.some(i=>window.BANK[i].fixed&&window.BANK[i].type===type):type==='sy'?u.sy.length:(u.bk.some(i=>window.BANK[i].type===type)||(type==='mc'?(u.dg.length||u.keys.length):u.keys.length))));if(!us.length)continue;
-  let got=0,guard=0;const seen=new Set(out.map(q=>q.q));while(got<n&&guard<n*12){guard++;const q=oneQ(us[(got+guard)%us.length],type,lv);if(!q)continue;if(seen.has(q.q)&&(guard<n*8||(st&&st.src==='fixed')))continue;seen.add(q.q);out.push(q);got++}}
+function build(U,plan,lv){const out=[];USE={};LAST=null;for(const[type,n]of plan){const us=shuf(U.filter(u=>(st&&st.src==='fixed')?u.bk.some(i=>window.BANK[i].fixed&&window.BANK[i].type===type):type==='sy'?u.sy.length:(u.bk.some(i=>window.BANK[i].type===type)||(type==='mc'?(u.dg.length||u.keys.length):u.keys.length))));if(!us.length)continue;
+  let got=0,guard=0;const seen=new Set(out.map(q=>q.q));while(got<n&&guard<n*12){guard++;const q=oneQ(us[(got+guard)%us.length],type,lv);if(q&&st&&st.src==='fixed'&&!q._fx)continue;if(!q)continue;if(seen.has(q.q)&&(guard<n*8||(st&&st.src==='fixed')))continue;seen.add(q.q);out.push(q);got++}}
  return out}
 
 function locked(app,what){app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">${what}</h2><div class="card" style="text-align:center"><p style="font-size:40px;margin:6px 0">🔒</p><h3 style="margin:0">點心會員專屬功能</h3><p>選年級、學期和講義單元，馬上出一份新卷子，線上寫完自動改，錯的題目收進錯題本；也可以印成 A4 卷子（附答案）。</p><div class="btns c"><button class="btn" type="button" id="plogin">我有代號，登入</button></div></div></div>`;app.onclick=e=>{if(e.target.id==='plogin')SUSU.openLogin()}}
