@@ -22,6 +22,7 @@ function unitsOf(g,sem){const GR=window.GENREF||{},GEN=window.GEN,SY=window.SUYA
 /* 難度：1 基礎、2 進階、3 困難；綜合 ＝ 基礎 4 成、進階 4 成、困難 2 成 */
 const LVN={1:'基礎',2:'進階',3:'困難'};
 function oneQ(U,type,lv){const GEN=window.GEN,GR=window.GENREF||{},BK=window.BANK;lv=lv||'mix';
+ if(st&&st.src==='fixed'){const fx=U.bk.filter(i=>BK[i].fixed),pool=fx.filter(i=>BK[i].type===type),byLv=pool.filter(i=>lv==='mix'||BK[i].lv===lv),c=byLv.length?byLv:pool.length?pool:[];if(!c.length)return null;const i=c[R(c.length)];return{...BK[i].f(),_bk:i,_unit:U.lab,_k:null,_ref:null,_t:BK[i].type,_lv:BK[i].lv,_fx:1}}
  const want=lv==='mix'?(Math.random()<.4?1:Math.random()<.67?2:3):lv;
  let bk=U.bk.filter(i=>BK[i].type===type&&BK[i].lv===want);if(!bk.length&&lv===3)bk=U.bk.filter(i=>BK[i].lv===3);if(!bk.length)bk=U.bk.filter(i=>BK[i].type===type&&BK[i].lv===Math.max(1,want-1));if(!bk.length&&lv==='mix')bk=U.bk.filter(i=>BK[i].type===type);
  const old=want===1||lv==='mix',other=!old?0:type==='mc'?U.dg.length+U.keys.length:type==='app'?U.keys.length:0;
@@ -37,16 +38,16 @@ function fixFromDiag(us,used){for(const d of shuf(us.flatMap(u=>u.dg))){if(used.
   const[wa,wr]=w[R(w.length)],right=z.o.find(v=>!v[1])[0],opts=shuf(z.o.filter(v=>v[0]!==wa).map(v=>v[0]));used.add(d.k);
   return{q:`小明做「${z.q}」，寫的答案是 ${wa}，老師打了 ✗。<br><b style="font-weight:400">請你幫他改正，正確答案是哪一個？</b>`,kind:'mc',opts,a:opts.indexOf(right),steps:[`小明寫 ${wa} 是常見的錯誤`,`正確答案：${right}`],_ref:wr,_k:d.gen,_t:'fix'}}return null}
 /* 依題型分配題數，單元輪流出，盡量不重複 */
-function build(U,plan,lv){const out=[];for(const[type,n]of plan){const us=shuf(U.filter(u=>type==='sy'?u.sy.length:(u.bk.some(i=>window.BANK[i].type===type)||(type==='mc'?(u.dg.length||u.keys.length):u.keys.length))));if(!us.length)continue;
-  let got=0,guard=0;const seen=new Set(out.map(q=>q.q));while(got<n&&guard<n*12){guard++;const q=oneQ(us[(got+guard)%us.length],type,lv);if(!q)continue;if(seen.has(q.q)&&guard<n*8)continue;seen.add(q.q);out.push(q);got++}}
+function build(U,plan,lv){const out=[];for(const[type,n]of plan){const us=shuf(U.filter(u=>(st&&st.src==='fixed')?u.bk.some(i=>window.BANK[i].fixed&&window.BANK[i].type===type):type==='sy'?u.sy.length:(u.bk.some(i=>window.BANK[i].type===type)||(type==='mc'?(u.dg.length||u.keys.length):u.keys.length))));if(!us.length)continue;
+  let got=0,guard=0;const seen=new Set(out.map(q=>q.q));while(got<n&&guard<n*12){guard++;const q=oneQ(us[(got+guard)%us.length],type,lv);if(!q)continue;if(seen.has(q.q)&&(guard<n*8||(st&&st.src==='fixed')))continue;seen.add(q.q);out.push(q);got++}}
  return out}
 
 function locked(app,what){app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">${what}</h2><div class="card" style="text-align:center"><p style="font-size:40px;margin:6px 0">🔒</p><h3 style="margin:0">點心會員專屬功能</h3><p>選年級、學期和講義單元，馬上出一份新卷子，線上寫完自動改，錯的題目收進錯題本；也可以印成 A4 卷子（附答案）。</p><div class="btns c"><button class="btn" type="button" id="plogin">我有代號，登入</button></div></div></div>`;app.onclick=e=>{if(e.target.id==='plogin')SUSU.openLogin()}}
 
 function view(app,mode){const a=window.SUSU&&SUSU.acct();const title=mode==='mock'?'📋 段考模擬卷':'📝 練習卷產生器';if(!a)return locked(app,title);
- if(!st||st.mode!==mode){const g=GN[a.grade]?a.grade:'g5';st={mode,g,sem:window.semNow?semNow():'a',sel:null,n:10,ty:['mc','app'],lv:'mix',qs:null,done:false}}
+ if(!st||st.mode!==mode){const g=GN[a.grade]?a.grade:'g5';st={mode,g,sem:window.semNow?semNow():'a',sel:null,n:10,ty:['mc','app'],lv:'mix',src:'all',qs:null,done:false}}
  const U=unitsOf(st.g,st.sem);if(!st.sel)st.sel=U.filter(u=>u.ok).map(u=>u.hu);
- const anySy=U.some(u=>u.sy.length);
+ const anySy=U.some(u=>u.sy.length);const fxN=U.filter(u=>st.sel&&st.sel.includes(u.hu)).reduce((a,u)=>a+u.bk.filter(i=>window.BANK[i].fixed).length,0),anyFx=U.some(u=>u.bk.some(i=>window.BANK[i].fixed));
  if(st.qs)return sheet(app,title);
  const chip=(attr,v,on,txt,dis)=>`<button class="chip" type="button" ${attr}="${v}" aria-pressed="${on}" ${dis?'disabled style="opacity:.45"':''}>${txt}</button>`;
  app.innerHTML=`<div class="col"><button class="back" type="button" data-go="">← 回教室</button><h2 style="margin-top:6px">${title}</h2>
@@ -56,6 +57,7 @@ function view(app,mode){const a=window.SUSU&&SUSU.acct();const title=mode==='moc
   <div class="chips">${U.map(u=>chip('data-pu',u.hu,st.sel.includes(u.hu),`${u.hu}. ${esc(u.name)}${u.ok?'':'（題目製作中）'}`,!u.ok)).join('')}</div>
   ${mode==='mock'?'':`<div class="step" style="margin-top:16px"><span class="num">3</span><b>題數</b></div><div class="chips">${[10,20].map(n=>chip('data-pn',n,n===st.n,n+' 題')).join('')}</div>
   <div class="step" style="margin-top:16px"><span class="num">4</span><b>題型（可複選）</b></div><div class="chips">${TY.map(([k,t])=>chip('data-pt',k,st.ty.includes(k),t+(k==='sy'&&!anySy?'（製作中）':''),k==='sy'&&!anySy)).join('')}</div>`}
+  ${anyFx?`<div class="step" style="margin-top:16px"><span class="num">＋</span><b>題目來源</b></div><div class="chips">${[['all','題庫＋講義原題'],['fixed','只出講義原題']].map(([k,t])=>chip('data-psrc',k,st.src===k,t)).join('')}</div><p class="small" style="margin:6px 0 0">${st.src==='fixed'?`講義原題共 ${fxN} 題（數字固定，題目不夠時會少出幾題）。`:'題庫每次換數字，講義原題會隨機混在裡面。'}</p>`:''}
   <div class="step" style="margin-top:16px"><span class="num">${mode==='mock'?3:5}</span><b>難度</b></div><div class="chips">${[['mix','綜合'],[1,'基礎'],[2,'進階'],[3,'困難']].map(([k,t])=>chip('data-pl',k,String(st.lv)===String(k),t)).join('')}</div><p class="small" style="margin:6px 0 0">${st.lv==='mix'?'基礎、進階、困難都有，困難題約 2 成。':st.lv===3?'困難卷以挑戰型應用題為主。':''}</p>
   <div class="btns c" style="margin-top:20px"><button class="btn" type="button" id="pgo">出卷</button></div><p class="fb center" id="pfb"></p></div></div>`;
  window.scrollTo(0,0);
@@ -63,20 +65,20 @@ function view(app,mode){const a=window.SUSU&&SUSU.acct();const title=mode==='moc
   if(d.pg){st.g=d.pg;st.sel=null;return view(app,mode)}if(d.ps){st.sem=d.ps;st.sel=null;return view(app,mode)}
   if(d.pu){const h=+d.pu;st.sel=st.sel.includes(h)?st.sel.filter(x=>x!==h):[...st.sel,h];return view(app,mode)}
   if(t.id==='pall'){const ok=U.filter(u=>u.ok).map(u=>u.hu);st.sel=st.sel.length===ok.length?[]:ok;return view(app,mode)}
-  if(d.pn){st.n=+d.pn;return view(app,mode)}if(d.pl){st.lv=d.pl==='mix'?'mix':+d.pl;return view(app,mode)}
+  if(d.pn){st.n=+d.pn;return view(app,mode)}if(d.pl){st.lv=d.pl==='mix'?'mix':+d.pl;return view(app,mode)}if(d.psrc){st.src=d.psrc;return view(app,mode)}
   if(d.pt){st.ty=st.ty.includes(d.pt)?st.ty.filter(x=>x!==d.pt):[...st.ty,d.pt];return view(app,mode)}
   if(t.id==='pgo'){const fb=document.getElementById('pfb'),us=U.filter(u=>u.ok&&st.sel.includes(u.hu));if(!us.length){fb.textContent='至少選一個單元';return}
    let plan;if(mode==='mock'){const sy=us.some(u=>u.sy.length)?4:0;plan=[['mc',10],['app',15-sy],['sy',sy]]}
    else{const ty=st.ty.filter(k=>k!=='sy'||anySy);if(!ty.length){fb.textContent='至少選一種題型';return}const per=Math.floor(st.n/ty.length);plan=ty.map((k,i)=>[k,per+(i<st.n-per*ty.length?1:0)])}
    let qs=build(us,plan,st.lv);
-   if(qs.length<(mode==='mock'?25:st.n)){const need=(mode==='mock'?25:st.n)-qs.length;qs=qs.concat(build(us,[['app',need],['mc',need]],st.lv).slice(0,need))}
+   if(st.src!=='fixed'&&qs.length<(mode==='mock'?25:st.n)){const need=(mode==='mock'?25:st.n)-qs.length;qs=qs.concat(build(us,[['app',need],['mc',need]],st.lv).slice(0,need))}
    const order={mc:0,app:1,sy:2};qs.sort((x,y)=>order[x._t]-order[y._t]);
    if(mode==='mock'){const fx=shuf(us.flatMap(u=>u.fix)).slice(0,3).map(fixQ);const used=new Set();for(let i=0;fx.length<3&&i<6;i++){const q=fixFromDiag(us,used);if(q)fx.push(q)}qs=qs.concat(fx)}
    st.qs=qs;st.units=us.map(u=>u.name);st.done=false;st.seed=Math.floor(Math.random()*1e9);sheet(app,title)}}}
 
 function sheet(app,title){const qs=st.qs,secs=[['mc','一、選擇題'],['app','二、應用題'],['sy','三、素養題'],['fix','四、找錯題（當小老師）']];let no=0;
  const body=secs.map(([t,h])=>{const L=qs.map((q,i)=>[q,i]).filter(([q])=>q._t===t);if(!L.length)return'';
-  return`<h3 style="margin:18px 0 4px">${h}</h3>${L.map(([q,i])=>`<div class="pq-item" data-i="${i}"><div class="qt"><span class="qn">${++no}</span>${q._lv?`<span class="lvt l${q._lv}">${LVN[q._lv]}</span>`:''}${q.q}</div><div class="pa" style="margin-top:8px">${APP.ansInput(q)}</div><div class="res-mark"></div></div>`).join('')}`}).join('');
+  return`<h3 style="margin:18px 0 4px">${h}</h3>${L.map(([q,i])=>`<div class="pq-item" data-i="${i}"><div class="qt"><span class="qn">${++no}</span>${q._lv?`<span class="lvt l${q._lv}">${LVN[q._lv]}</span>`:''}${q._fx?'<span class="lvt" style="background:#eee;color:#666">講義原題</span>':''}${q.q}</div><div class="pa" style="margin-top:8px">${APP.ansInput(q)}</div><div class="res-mark"></div></div>`).join('')}`}).join('');
  app.innerHTML=`<div class="col"><button class="back" type="button" id="pback">← 重新出卷</button><div class="paper"><h2>${title.replace(/^\S+ /,'')}</h2><p class="meta">${GN[st.g]}${SN[st.sem]}・${st.lv==='mix'?'綜合':LVN[st.lv]}・${esc(st.units.join('、'))}・共 ${qs.length} 題</p>
  <div class="btns"><button class="btn s w" type="button" id="ppdf">印成 A4 卷子（附答案）</button></div><p class="msg" id="lmsg"></p>${body}
  <div class="btns c"><button class="btn" type="button" id="psub" ${st.done?'disabled':''}>交卷</button></div><p class="msg center hide" id="smsg"></p></div><div id="after"></div></div>`;window.scrollTo(0,0);
