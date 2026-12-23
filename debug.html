@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>連線檢查</title>
+<style>body{font-family:sans-serif;padding:16px;font-size:17px;color:#4a3a30;background:#fbf6ee}li{margin:8px 0}b{font-weight:600}.ok{color:#5a7a46}.bad{color:#c0392b}</style></head>
+<body><h2>連線檢查</h2><p>請等全部跑完（最多 1 分鐘），再截圖給老師。</p><ol id="L"></ol>
+<script>
+const FB={apiKey:"AIzaSyCDb4MX7fuKmENSFJF46mqFF8ub4KHKQ9Y",authDomain:"susu-reward-shop.firebaseapp.com",projectId:"susu-reward-shop",appId:"1:209214547498:web:bf44fde3936d64016a4553"};
+const COL="artifacts/susu-reward-system/public/data",L=document.getElementById('L'),t0=Date.now();
+function row(n){const li=document.createElement('li');li.innerHTML=`${n}：<b>進行中…</b>`;L.appendChild(li);const s=Date.now();return(ok,msg)=>{li.innerHTML=`${n}：<b class="${ok?'ok':'bad'}">${ok?'✔':'✘'} ${msg||''}</b>（${((Date.now()-s)/1000).toFixed(1)} 秒）`}}
+const T=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('超過 '+ms/1000+' 秒')),ms))]);
+const js=s=>new Promise((o,n)=>{const e=document.createElement('script');e.src=s;e.onload=o;e.onerror=()=>n(new Error('載入失敗'));document.head.appendChild(e)});
+async function step(n,fn,ms){const d=row(n);try{const r=await T(fn(),ms);d(true,r||'');return r??true}catch(e){d(false,(e&&(e.code||e.message))||e);return false}}
+(async()=>{
+ let a=null;try{a=JSON.parse(localStorage.getItem('susu-acct'))}catch(e){}
+ row('瀏覽器')(true,navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
+ row('登入的帳號')(!!a,a?`${a.name}（${a.code}）`:'沒有登入');
+ await step('IndexedDB',()=>new Promise((o,n)=>{const r=indexedDB.open('susu-idb-probe');r.onsuccess=()=>{r.result.close();o('正常')};r.onerror=()=>n(new Error('錯誤'));r.onblocked=()=>n(new Error('被擋住'))}),5000);
+ const V="https://www.gstatic.com/firebasejs/10.12.2/";
+ if(!await step('載入程式',async()=>{await js(V+'firebase-app-compat.js');await js(V+'firebase-auth-compat.js');await js(V+'firebase-firestore-compat.js')},20000))return;
+ const app=firebase.initializeApp(FB,'dbg'),au=app.auth();
+ const u=await step('讀取登入狀態',()=>new Promise(o=>{const off=au.onAuthStateChanged(x=>{off();o(x?'已有身分':'沒有身分')})}),15000);
+ if(u!=='已有身分')await step('匿名登入',async()=>{await au.signInAnonymously();return '成功'},20000);
+ const db=app.firestore();
+ if(a)await step('讀取帳號資料',async()=>{const s=await db.doc(`${COL}/students/${a.code}`).get();return s.exists?`有資料，問題 ${(s.data().ask||[]).length} 題`:'找不到帳號'},20000);
+ row('全部完成')(true,`共 ${((Date.now()-t0)/1000).toFixed(1)} 秒`);
+})();
+</script></body></html>
