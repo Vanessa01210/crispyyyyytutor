@@ -170,14 +170,41 @@ const SCENE=()=>`<svg viewBox="0 0 400 600" class="room" aria-hidden="true">
 </svg>`;
 const SPOTS=[['lesson','黑板・動畫講解',[24,9.5,52,20],[50,4.2]],['reading','書櫃・讀報',[2,16,14,40],[12,60]],['play','懶人沙發・小遊戲',[63,62,36,20],[78,59.5]],['exam','座位・月考模擬',[2,85,79,15],[34,82.5]],['daily','每日一題',[84,15.5,14,11],[88,12.4]],['cards','集小卡',[84,29,14,15],[89,47]]];
 const AREAS=[['lesson','黑板','動畫式概念講解','一步一步看動畫，把觀念看懂，再動手玩圖解'],['reading','書櫃','讀報資源','每天一篇改寫過的時事，有生詞和練習題'],['play','懶人沙發','小遊戲','60 秒點心快手、一題一題練'],['exam','學生座位','月考模擬','當一次老師，改小明的考卷，找出哪一步錯'],['daily','牆上的畫','每日一題','每天一題，答對累積紀錄'],['cards','牆上的畫','集小卡','每天打卡、收集點心卡和稱號']];
-function scene(app){const ck=day(dkey()).ck;
- app.innerHTML=`<div class="col cls"><div class="talk" style="margin-top:14px"><img src="avatar.jpg" alt=""><div class="bubble"><b style="font-size:20px">${S.name?esc(S.name)+'，':''}歡迎來到教室！</b>點教室裡的黑板、書櫃、沙發、座位或牆上的畫，就能進去。${ck?`今天已打卡，連續 ${streak()} 天。`:'記得到牆上的「集小卡」打卡喔。'}</div></div>
- <div class="hero2"><div class="hcard"><b>🔍 3 分鐘找出孩子卡在哪</b><span>選年級就開始，免費、不用註冊。做完會告訴你最需要先補的觀念，和今天 10 分鐘可以怎麼陪孩子練。</span><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-go="parent-${g}">${GN[g]}</button>`).join('')}</div></div><div class="hcard pk"><b>📅 期末考複習計畫<small style="font-size:13px;color:var(--pink-d)">　會員專屬</small></b><span>選考試日期，自動排好每天 10 分鐘：看動畫課、練題目，最後做一次診斷。</span><div class="btns" style="margin-top:6px"><button class="btn s" type="button" data-go="review">開始排計畫</button></div></div></div>
- <div class="btns c" style="margin:4px 0 8px"><button class="btn s w" type="button" data-go="mypaper">📝 練習卷</button><button class="btn s w" type="button" data-go="mock">📋 段考模擬卷</button><button class="btn s w" type="button" data-go="family">👨‍👩‍👧 家長專區</button><button class="btn s w" type="button" data-go="wrong">📕 我的錯題本${window.WRONG&&window.SUSU&&SUSU.acct()?(()=>{const n=Object.values(WRONG.counts()).reduce((a,b)=>a+b,0);return n?`（${n} 題待訂正）`:''})():'（會員）'}</button></div>
- <div class="stage2">${SCENE()}${SPOTS.map(([h,t,[l,tp,w,ht]])=>`<button class="hot" type="button" data-go="${h}" aria-label="${t}" style="left:${l}%;top:${tp}%;width:${w}%;height:${ht}%"></button>`).join('')}${SPOTS.map(([h,t,,[x,y]])=>`<button class="sign" type="button" data-go="${h}" style="left:${x}%;top:${y}%">${t}</button>`).join('')}</div>
- <h2 style="margin:26px 0 4px">教室裡有什麼</h2><div class="areas">${AREAS.map(([h,w,t,d],i)=>`<button class="area" type="button" data-go="${h}"><span class="num">${i+1}</span><span><small>${w}</small><b>${t}</b><span>${d}</span></span></button>`).join('')}</div>
- <p class="small center" style="margin-top:18px">老師要出卷：<button class="back" type="button" data-go="teacher" style="padding:0">老師派卷</button></p></div>`;
- window.scrollTo(0,0);app.onclick=null}
+function scene(app){const k=dkey(),ck=day(k).ck,U=window.SUSU,ac=U&&U.acct&&U.acct();
+ let mode=S.mode||(ac?'kid':'parent');
+ const wn=()=>window.WRONG&&ac?Object.values(WRONG.counts()).reduce((a,b)=>a+b,0):0;
+ const tabs=`<div class="mtabs" role="tablist"><button role="tab" type="button" data-md="kid" aria-selected="${mode==='kid'}">🧒 孩子</button><button role="tab" type="button" data-md="parent" aria-selected="${mode==='parent'}">👨‍👩‍👧 家長</button></div>`;
+ let body='';
+ if(mode==='kid'){
+  const t=U?U.todayRec():{},act=(U?U.get('act',{}):{})[t.date||k]||{},mt=U&&U.mathTask?U.mathTask():null,dl=S.dailyLog[k];
+  const T=[
+   {ic:'📅',t:'打卡',d:`已連續 ${streak()} 天，連續打卡可以拿點心卡`,c:'',ok:ck,go:'cards',btn:'去打卡'},
+   {ic:'❓',t:'每日一題',d:'今天的一題，答對',c:'+20',ok:!!dl,go:'daily'},
+   ...(mt?[{ic:'🧮',t:'數學任務',d:esc(mt.label),c:'',ok:!!t.math,href:mt.url.replace('../math-class/','')}]:[]),
+   {ic:'📰',t:'讀一份報',d:'讀完 +60，練習題全對再 +40',c:'+60',ok:!!t.read,href:'../daily-reading/'},
+   {ic:'🎬',t:'看一堂動畫課',d:'看完答對小問題',c:'+10',ok:!!act.l,go:'lesson'},
+   {ic:'✏️',t:'練習題',d:'每答對 1 題',c:'+4',ok:(act.pc||0)>=5,go:'play',btn:'去練習'},
+   {ic:'🎮',t:'紓壓小屋玩一下',d:`小遊戲每天最多 ${U&&U.GAME_CAP||50} 枚`,c:'',ok:!!t.relax,href:'../relax/'}];
+  const all3=t.read&&t.math&&t.relax,done=T.filter(x=>x.ok).length;
+  body=`<div class="talk" style="margin-top:12px"><img src="avatar.jpg" alt=""><div class="bubble"><b style="font-size:20px">${S.name?esc(S.name)+'，':''}今天要做什麼呢？</b>照下面的清單做，就能賺酥酥幣！已完成 ${done} / ${T.length} 項。</div></div>
+  <div class="card ktask"><h3 style="margin:0 0 6px">✅ 今天的任務</h3>${T.map(x=>`<div class="kt ${x.ok?'ok':''}"><span class="ki">${x.ok?'✔️':x.ic}</span><span class="kx"><b>${x.t}</b><small>${x.d}</small></span>${x.c?`<span class="kc">${x.c}</span>`:''}${x.ok?'<span class="kd">完成</span>':x.go?`<button class="btn s" type="button" data-go="${x.go}">${x.btn||'去做'}</button>`:`<a class="btn s" href="${x.href}">${x.btn||'去做'}</a>`}</div>`).join('')}
+  <div class="kt bonus ${t.claimed?'ok':''}"><span class="ki">🎁</span><span class="kx"><b>今日大獎</b><small>${t.claimed?'今天已經領了':all3?'讀報、數學、紓壓都完成，到護照領！':'讀報、數學任務、紓壓都完成就能領'}</small></span><span class="kc">+${U?U.RATE.allTasks:100}</span>${t.claimed?'<span class="kd">已領</span>':`<a class="btn s ${all3?'':'w'}" href="../passport/">${all3?'去領':'看護照'}</a>`}</div></div>
+  <div class="kbig"><button type="button" data-go="lesson"><span>🎬</span>動畫課</button><a href="../daily-reading/"><span>📰</span>讀報</a><button type="button" data-go="play"><span>🎮</span>小遊戲</button><button type="button" data-go="wrong"><span>📕</span>錯題本${wn()?`<em>${wn()}</em>`:''}</button><button type="button" data-go="exam"><span>✍️</span>當小老師</button><button type="button" data-go="cards"><span>🃏</span>集小卡</button></div>
+  <h3 style="margin:22px 0 0">🏫 教室地圖</h3><p class="small" style="margin:2px 0 0">點教室裡的東西也可以進去。</p>
+  <div class="stage2">${SCENE()}${SPOTS.map(([h,t,[l,tp,w,ht]])=>`<button class="hot" type="button" data-go="${h}" aria-label="${t}" style="left:${l}%;top:${tp}%;width:${w}%;height:${ht}%"></button>`).join('')}${SPOTS.map(([h,t,,[x,y]])=>`<button class="sign" type="button" data-go="${h}" style="left:${x}%;top:${y}%">${t}</button>`).join('')}</div>`}
+ else{const P=[
+   ['🔍','免費卡關診斷','3 分鐘找出孩子卡在哪，告訴你最需要先補的觀念',null,'diag'],
+   ['📅','期末考複習計畫','選考試日期，自動排好每天 10 分鐘','會員','review'],
+   ['📝','練習卷產生器','選單元、題型，出一份新卷子，線上自動改或印成 A4','會員','mypaper'],
+   ['📋','段考模擬卷','選段考範圍，25 題＋3 題找錯題，像真的考試','會員','mock'],
+   ['📈','家長專區','每週學習週報、問老師（每月 2 題）','會員','family'],
+   ['📕','錯題本','孩子做錯的題目自動收集，訂正到會為止','會員','wrong']];
+  body=`<div class="card" style="margin-top:12px"><h3 style="margin:0">🔍 3 分鐘找出孩子卡在哪</h3><p class="small" style="margin:4px 0 8px">選年級就開始，免費、不用註冊。</p><div class="chips">${['g2','g3','g4','g5','g6'].map(g=>`<button class="chip" type="button" data-go="parent-${g}">${GN[g]}</button>`).join('')}</div></div>
+  <div class="pgrid">${P.slice(1).map(([ic,t,d,m,go])=>`<button class="pcard" type="button" data-go="${go}"><span class="pi">${ic}</span><b>${t}${m?`<small>${m}</small>`:''}</b><span>${d}</span></button>`).join('')}</div>
+  ${ac?'':`<div class="card center" style="margin-top:14px"><p style="margin:0">想用會員功能？<a href="../">了解點心會員</a>，或用老師給的代號登入。</p><div class="btns c"><button class="btn s" type="button" id="plg">我有代號，登入</button></div></div>`}
+  <p class="small center" style="margin-top:18px">老師要出卷：<button class="back" type="button" data-go="teacher" style="padding:0">老師派卷</button></p>`}
+ app.innerHTML=`<div class="col cls">${tabs}${body}</div>`;window.scrollTo(0,0);
+ app.onclick=e=>{const m=e.target.closest('[data-md]');if(m){S.mode=m.dataset.md;save();scene(app);return}if(e.target.id==='plg'&&U)U.openLogin()}}
 
 /* ---------- 黑板：動畫課與動手玩圖解 ---------- */
 let lesG=null,lesTab='anim',lesSem=window.semNow?semNow():'a';
