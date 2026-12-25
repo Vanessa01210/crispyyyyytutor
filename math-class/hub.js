@@ -95,27 +95,30 @@ const FIX=[
  {g:'g6',ref:'g6-4-1',q:'直徑 10 公分的圓，面積是多少？',s:['題目給的直徑是 10 公分','面積 ＝ 10 × 10 × 3.14','答案是 314 平方公分'],w:1,ex:'圓面積要用半徑：10 ÷ 2 ＝ 5，5 × 5 × 3.14 ＝ 78.5。',ans:'78.5 平方公分'},
  {g:'g6',ref:'g6-5-3',q:'x ＋ 5 ＝ 12，x ＝ ？',s:['把 5 移到等號右邊','x ＝ 12 ＋ 5','答案 x ＝ 17'],w:1,ex:'「加 5」要用「減 5」還原：兩邊同時拿走 5，x ＝ 12 － 5。',ans:'7'}];
 /* ---------- 練習場 ---------- */
-function speed(app,DG){let left=60,score=0,n=0,q,lock=false;const T0=Date.now();
- const next=()=>{const t=DG[Math.floor(Math.random()*DG.length)];q=t.f();pk([t.gen]);n++;lock=false;
-  app.querySelector('#gq').innerHTML=`<p class="qs">${t.label}</p><p class="qq" style="font-size:24px">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div>`};
+const gst=()=>{const k=GC.sel(S,playG).join();if(!GST||GST.k!==k)GST=Object.assign(GC.fresh(),{k});return GST};let GST=null;
+function speed(app){const IDS=GC.sel(S,playG),st=gst();let left=60,score=0,n=0,q,lock=false;const T0=Date.now();
+ const next=()=>{q=GC.q(IDS,st);pk(q.key?[q.key]:null);curG=playG;n++;lock=false;
+  app.querySelector('#gq').innerHTML=`<p class="qs">${q.unit}</p><p class="qq" style="font-size:24px">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div>`};
  app.innerHTML=`<div class="col quiz"><div class="qtop"><b class="timer" id="tm">60</b><b class="sc">答對 <span id="sc">0</span></b></div><div class="qcard" id="gq"></div></div>`;next();
  const tick=setInterval(()=>{left=60-Math.floor((Date.now()-T0)/1000);const tm=$('#tm');if(!tm){clearInterval(tick);return}tm.textContent=Math.max(0,left);if(left<=0){clearInterval(tick);end()}},250);
  app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||lock)return;lock=true;const k=+o.dataset.o,ok=!q.o[k][1];if(ok){score++;$('#sc').textContent=score;track('prac')}else miss()
   app.querySelectorAll('.opt').forEach((b,i)=>{if(!q.o[i][1])b.classList.add('on');else if(i===k)b.style.borderColor='var(--berry)'});setTimeout(()=>{if($('#gq'))next()},ok?350:900)};
  function end(){const nb=score>S.best;if(nb)S.best=score;save();award();
-  app.innerHTML=`<div class="col"><div class="card center" style="margin-top:24px"><h2>${nb?'新紀錄！':'時間到！'}</h2><p class="score-big">${score} 題</p><p>你一共作答 ${n-1 > 0 ? n-1 : 0} 題，最高分 ${S.best} 題。</p><div class="btns c"><button class="btn" type="button" id="again2">再挑戰一次</button><button class="btn w" type="button" data-go="play">回練習場</button></div></div></div>`;
-  $('#again2').onclick=()=>speed(app,DG)}}
+  app.innerHTML=`<div class="col"><div class="card center" style="margin-top:24px"><h2>${nb?'新紀錄！':'時間到！'}</h2><p class="score-big">${score} 題</p><p>你一共作答 ${n-1 > 0 ? n-1 : 0} 題，最高分 ${S.best} 題。</p><div class="btns c"><button class="btn" type="button" id="again2">再挑戰一次</button><button class="btn w" type="button" data-go="play">回遊戲</button></div></div></div>`;
+  $('#again2').onclick=()=>speed(app)}}
 
 /* ---------- 每日一題 ---------- */
-function daily(app){curG=AG()||S.grade;curKeys=null;const k=dkey(),g=curG,pool=window.DIAG.filter(t=>t.g===g),t=pool[hash(k+g)%pool.length],q=seeded(hash(k+g+'q'),()=>t.f()),log=S.dailyLog[k];
+const dref=ref=>{try{window.APP.item(ref);return true}catch(e){return false}};
+function daily(app){curG=AG()||S.grade;curKeys=null;const k=dkey(),g=curG,log=S.dailyLog[k],ids=GC.sel(S,g),q=log&&log.q?log.q:seeded(hash(k+g+ids.join()),()=>GC.q(ids));
+ if(log&&!log.q){app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">每日一題</h2><div class="card center"><h3 style="margin:0">今天已經答過了${log.ok?'，答對了！':'。'}</h3><p>明天再來挑戰新的一題。</p></div></div>`;app.onclick=null;return}
  const got=Object.values(S.dailyLog).filter(x=>x.ok).length;
- app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">每日一題</h2><p class="small" style="margin-top:-6px">${k.replace(/-/g,' / ')}・${GN[g]}（可以在「集小卡」換年級）・累積答對 ${got} 天</p>
- <div class="qcard"><p class="qs">${t.label}</p><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,i)=>`<button class="opt${log&&log.pick===i?' on':''}" type="button" data-o="${i}" ${log?'disabled':''}>${o[0]}</button>`).join('')}</div><div id="dfb"></div></div>
- <p class="small center">每天只能答一次，明天會換新的一題。</p></div>`;window.scrollTo(0,0);
+ app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">每日一題</h2><p class="small" style="margin-top:-6px">${k.replace(/-/g,' / ')}・${GN[g]}・累積答對 ${got} 天</p>
+ <div class="qcard"><p class="qs">${q.unit}</p><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,i)=>`<button class="opt${log&&log.pick===i?' on':''}" type="button" data-o="${i}" ${log?'disabled':''}>${o[0]}</button>`).join('')}</div><div id="dfb"></div></div>
+ <p class="small center">每天只能答一次，明天會換新的一題。題目從你學過的單元出，<button class="back" type="button" data-go="play" style="padding:0">到遊戲頁改單元</button>。</p></div>`;window.scrollTo(0,0);
  const show=(pick)=>{const ok=!q.o[pick][1],ref=q.o[pick][1];app.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(!q.o[i][1])b.classList.add('on');else if(i===pick)b.style.borderColor='var(--berry)'});
-  $('#dfb').innerHTML=ok?`<div class="plan" style="margin-top:14px"><h3 style="margin:0">答對了！</h3><p>明天再來挑戰新的一題。</p></div>`:`<div class="plan" style="margin-top:14px;border-color:var(--pink)"><h3 style="margin:0">差一點！</h3><p>正確答案是「${plain(q.o.find(o=>!o[1])[0])}」。這題常見的錯法是：${esc(window.APP.item(ref).it.t)}。</p><div class="btns"><button class="btn s g" type="button" data-go="m-${ref}">看圖解和改法</button></div></div>`};
+  $('#dfb').innerHTML=ok?`<div class="plan" style="margin-top:14px"><h3 style="margin:0">答對了！</h3><p>明天再來挑戰新的一題。</p></div>`:`<div class="plan" style="margin-top:14px;border-color:var(--pink)"><h3 style="margin:0">差一點！</h3><p>正確答案是「${plain(q.o.find(o=>!o[1])[0])}」。${dref(ref)?`這題常見的錯法是：${esc(window.APP.item(ref).it.t)}。`:q.steps?q.steps.map(x=>esc(plain(x))).join('<br>'):''}</p>${dref(ref)?`<div class="btns"><button class="btn s g" type="button" data-go="m-${ref}">看圖解和改法</button></div>`:''}</div>`};
  if(log)show(log.pick);
- app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||S.dailyLog[k])return;const pick=+o.dataset.o,ok=!q.o[pick][1];S.dailyLog[k]={pick,ok};if(window.SUSU&&SUSU.act){SUSU.act('d');if(ok)SUSU.act('dc')}if(window.SUSU&&SUSU.actU&&window.WRONG&&(window.GENREF||{})[t.gen])SUSU.actU(WRONG.unitOf(GENREF[t.gen],g),ok);if(ok){S.cnt.daily++;if(window.SUSU)SUSU.earn(20,'每日一題答對！','daily:'+k)}else{miss([t.gen]);if(window.WRONG)WRONG.add(q,pick,{gen:t.gen,g,ref:q.o[pick][1],src:'每日一題'})}if(window.SUSU){if(SUSU.mathStep)SUSU.mathStep({t:'daily'});else SUSU.task('math')}save();plan();award();show(pick)}}
+ app.onclick=e=>{const o=e.target.closest('[data-o]');if(!o||S.dailyLog[k])return;const pick=+o.dataset.o,ok=!q.o[pick][1];Object.values(S.dailyLog).forEach(x=>delete x.q);S.dailyLog[k]={pick,ok,q:{q:q.q,o:q.o,unit:q.unit,steps:q.steps||null}};if(window.SUSU&&SUSU.act){SUSU.act('d');if(ok)SUSU.act('dc')}if(window.SUSU&&SUSU.actU&&window.WRONG){const u=q.lab||((window.GENREF||{})[q.gen]?WRONG.unitOf(GENREF[q.gen],g):null);if(u)SUSU.actU(u,ok)}if(ok){S.cnt.daily++;if(window.SUSU)SUSU.earn(20,'每日一題答對！','daily:'+k)}else{if(q.key)miss([q.key]);if(window.WRONG)WRONG.add(q,pick,{gen:q.gen,g,ref:dref(q.o[pick][1])?q.o[pick][1]:null,unit:q.lab||undefined,bk:q.bk,src:'每日一題'})}if(window.SUSU){if(SUSU.mathStep)SUSU.mathStep({t:'daily'});else SUSU.task('math')}save();plan();award();show(pick)}}
 
 /* ---------- 點心卡包 ---------- */
 const sweet=(i,on)=>{const c=on?['#f2d58a','#e8a09a','#9bb38a','#a9c9e0','#d9a0c8','#f2a64a']:['#e3d3c3'];const a=c[i%c.length],b=c[(i+2)%c.length],ink=on?'#5b4a3f':'#c9b8a4';
@@ -202,18 +205,28 @@ function reading(app){app.innerHTML=`<div class="col">${back}<h2 style="margin-t
 
 /* ---------- 懶人沙發：小遊戲 ---------- */
 let playG=null;
-function play(app,pg,pu){if(pg)playG=pg;playG=playG||S.grade;curG=playG;curKeys=null;const DG=window.DIAG.filter(t=>t.g===playG);
- app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">🎮 玩遊戲</h2>${gchips(playG,'pg2')}
+/* 我學過的單元：可以勾很多個，存在帳號裡；還沒勾就用這個學期 */
+let ubOpen=false;
+function unitBox(g){const all=GC.units(g),on=(S.un||{})[g]||[],n=GC.picked(S,g),sn=semNow()==='a'?'上學期':'下學期',cur=GC.sel(S,g);
+ const row=(sem,t)=>{const L=all.filter(u=>u.sem===sem),full=L.every(u=>on.includes(u.id));return`<div class="ubrow"><b>${t}</b><button class="back" type="button" data-uall="${sem}">${full?'全部取消':'全部勾選'}</button></div><div class="chips ubchips">${L.map(u=>`<button class="chip" type="button" data-un="${u.id}" aria-pressed="${on.includes(u.id)}">${on.includes(u.id)?'✓ ':''}${esc(u.name)}</button>`).join('')}</div>`};
+ return`<div class="card unitbox"><div class="ubtop"><div><h3 style="margin:0">📚 我學過的單元</h3><p>${n?`已經勾了 <b>${n}</b> 個，題目只從這些單元出。`:`還沒勾，先用${sn}的單元出題。`}</p></div><button class="btn s ${ubOpen?'g':''}" type="button" data-ub>${ubOpen?'選好了':n?'改單元':'選單元'}</button></div>${ubOpen?`<div class="ubpanel"><p class="small" style="margin:0 0 6px">學過哪些就點哪些，可以點很多個。</p>${row('a','上學期')}${row('b','下學期')}</div>`:n?`<p class="small ubsum">${cur.map(x=>esc(GC.nameOf(x))).join('、')}</p>`:''}</div>`}
+/* 有處理到就回傳 true；換了單元，舊考卷就不能再用 */
+function unitTap(e,g,again){const t=e.target,top=t.closest('[data-ub]'),c=t.closest('[data-un]'),al=t.closest('[data-uall]');if(!top&&!c&&!al)return false;
+ if(top)ubOpen=!ubOpen;else{S.un=S.un||{};let L=(S.un[g]||[]).slice();if(c){const id=c.dataset.un;L=L.includes(id)?L.filter(x=>x!==id):[...L,id]}
+  else{const ids=GC.units(g).filter(u=>u.sem===al.dataset.uall).map(u=>u.id);L=ids.every(x=>L.includes(x))?L.filter(x=>!ids.includes(x)):[...new Set([...L,...ids])]}S.un[g]=L;save()}
+ keep(again);return true}
+function play(app,pg,pu){if(pg)playG=pg;playG=playG||S.grade;curG=playG;curKeys=null;
+ app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">🎮 玩遊戲</h2>${gchips(playG,'pg2')}${unitBox(playG)}
  <div class="gamegrid">
- <div class="card game"><h3 style="margin:0">⏱️ 60 秒點心快手</h3><p>60 秒內答對越多越好，題目都是${GN[playG]}常卡的觀念。<br>最高：<b>${S.best}</b> 題</p><div class="btns"><button class="btn" type="button" id="gstart">開始挑戰</button></div></div>
- <div class="card game g2"><h3 style="margin:0">🧁 點心翻翻樂</h3><p>翻開兩張牌，找出一樣大的兩個數，配成一對。<br>最少：<b>${S.mem||'—'}</b> 次</p><div class="btns"><button class="btn" type="button" id="gmem">開始翻牌</button></div></div>
+ <div class="card game"><h3 style="margin:0">⏱️ 60 秒點心快手</h3><p>60 秒內答對越多越好，題目都是你學過的單元。<br>最高：<b>${S.best}</b> 題</p><div class="btns"><button class="btn" type="button" id="gstart">開始挑戰</button></div></div>
+ <div class="card game g2"><h3 style="margin:0">🧁 點心翻翻樂</h3><p>翻開兩張牌，找出一樣大或意思一樣的，配成一對。<br>最少：<b>${S.mem||'—'}</b> 次</p><div class="btns"><button class="btn" type="button" id="gmem">開始翻牌</button></div></div>
  <div class="card game g3"><h3 style="margin:0">🫧 數字泡泡</h3><p>30 秒內，只點符合規則的泡泡，點錯會扣分。<br>最高：<b>${S.bub||0}</b> 分</p><div class="btns"><button class="btn" type="button" id="gbub">開始點泡泡</button></div></div>
  <div class="card game g4"><h3 style="margin:0">🍰 疊疊樂算到頂</h3><p>答對一題疊一層點心，答錯點心塔會搖、掉一層，搖 3 次就倒了。疊越高分越多！<br>最高：<b>${S.tower||0}</b> 分</p><div class="btns"><button class="btn" type="button" id="gdart">開始疊點心</button></div></div>
  </div>
- <h3 class="kh">其他好玩的</h3><div class="pgrid">${PC('🫧','紓壓小屋','捏泡泡、扭蛋機、商店街','','../relax/')}${PC('✍️','當小老師','改小明的考卷，找出哪一步算錯','exam')}${PC('🃏','集小卡',`已經收集 ${S.cards.length} 張點心卡`,'cards')}</div></div>`;
- window.scrollTo(0,0);
- app.onclick=e=>{const c=e.target.closest('[data-pg2]');if(c){playG=c.dataset.pg2;S.grade=playG;save();play(app);return}
-  const id=e.target.id;if(id==='gstart')speed(app,DG);else if(id==='gmem')memory(app);else if(id==='gbub')bubble(app);else if(id==='gdart')tower(app)}}
+ <h3 class="kh">其他好玩的</h3><div class="pgrid">${PC('🫧','紓壓小屋','捏泡泡、扭蛋機、商店街','','../relax/')}${PC('✍️','當小老師','改小明的考卷，每次都換新題目','exam')}${PC('🃏','集小卡',`已經收集 ${S.cards.length} 張點心卡`,'cards')}</div></div>`;
+ if(!play.k)window.scrollTo(0,0);play.k=0;
+ app.onclick=e=>{if(unitTap(e,playG,()=>{play.k=1;play(app)}))return;const c=e.target.closest('[data-pg2]');if(c){playG=c.dataset.pg2;S.grade=playG;save();play.k=1;keep(()=>play(app));return}
+  const id=e.target.id;if(id==='gstart')speed(app);else if(id==='gmem')memory(app);else if(id==='gbub')bubble(app);else if(id==='gdart')tower(app)}}
 /* 入口卡片：go 是站內頁，href 是別的頁面 */
 const PC=(ic,t,d,go,href)=>`<${href?`a href="${href}"`:`button type="button" data-go="${go}"`} class="pcard"><span class="pi">${ic}</span><b>${t}</b><span>${d}</span></${href?'a':'button'}>`;
 
@@ -236,39 +249,23 @@ function test(app){const g=AG()||S.grade,two=g==='g2';app.innerHTML=`<div class=
  <div class="pgrid one">${two?'':PC('📋','段考模擬卷','和學校段考一樣，五大題 100 分','mock')}${PC('🔍','卡關小測驗','3 分鐘，看看哪個觀念要加強','parent-'+g)}${PC('📅','期末考複習計畫','告訴我考試日期，每天練 10 分鐘','review')}</div></div>`;window.scrollTo(0,0);app.onclick=null}
 
 /* ---------- 學生座位：月考模擬（改錯考卷） ---------- */
-const OK=[
- {g:'g2',q:'14 × 3 ＝ ？',s:['拆成 10 × 3 和 4 × 3','30 ＋ 12 ＝ 42','答案是 42'],ans:'42'},
- {g:'g2',q:'1 公尺 5 公分 ＝ 幾公分？',s:['1 公尺 ＝ 100 公分','100 ＋ 5 ＝ 105','答：105 公分'],ans:'105 公分'},
- {g:'g2',q:'18 顆糖平分給 3 人，每人幾顆？',s:['平分成 3 份','3 × 6 ＝ 18','答：每人 6 顆'],ans:'6 顆'},
- {g:'g2',q:'63 － 28 ＝ ？',s:['個位 3 不夠減 8，向十位借 1，13 － 8 ＝ 5','十位剩 5，5 － 2 ＝ 3','答案是 35'],ans:'35'},
- {g:'g2',q:'每盤有 4 顆草莓，6 盤有幾顆？',s:['一份 4 顆，有 6 份','4 × 6 ＝ 24','答：24 顆'],ans:'24 顆'},
- {g:'g2',q:'鉛筆的一端對準 3 公分，另一端對準 10 公分，鉛筆長幾公分？',s:['長度 ＝ 終點 － 起點','10 － 3 ＝ 7','答：7 公分'],ans:'7 公分'},
- {g:'g2',q:'用掉 15 元，還剩 23 元，原來有幾元？',s:['原來的錢 ＝ 用掉的 ＋ 剩下的','15 ＋ 23 ＝ 38','答：38 元'],ans:'38 元'},
- {g:'g3',q:'305 × 4 ＝ ？',s:['個位：5 × 4 ＝ 20，寫 0 進 2','十位：0 × 4 ＝ 0，加進位 2，寫 2','百位：3 × 4 ＝ 12，寫 12','答案是 1220'],ans:'1220'},
- {g:'g3',q:'3 時 50 分 ＋ 2 時 25 分 ＝ ？',s:['50 分 ＋ 25 分 ＝ 75 分','75 分 ＝ 1 時 15 分','3 ＋ 2 ＋ 1 ＝ 6 時','答案是 6 時 15 分'],ans:'6 時 15 分'},
- {g:'g4',q:'39650 用四捨五入法取到千位',s:['保留到千位，看下一位百位是 6','6 比 5 大，要進位','千位 9 加 1 變 10，再往萬位進 1','答案是 40000'],ans:'40000'},
- {g:'g4',q:'2/7 × 3 ＝ ？',s:['3 個 2/7 是 6 個 1/7','分母不變，還是 7','答案是 6/7'],ans:'6/7'},
- {g:'g5',q:'把 18/24 化成最簡分數',s:['18 和 24 的最大公因數是 6','分子分母同時除以 6','答案是 3/4'],ans:'3/4'},
- {g:'g5',q:'25 ×（4 ＋ 8）＝ ？',s:['用分配律：25 × 4 ＋ 25 × 8','＝ 100 ＋ 200','答案是 300'],ans:'300'},
- {g:'g6',q:'6 ÷ 1/2 ＝ ？',s:['想成 6 裡面有幾個 1/2','除以 1/2 等於乘以 2','6 × 2 ＝ 12'],ans:'12'},
- {g:'g6',q:'時速 60 公里 ＝ 分速幾公里？',s:['1 小時 ＝ 60 分','60 公里 ÷ 60 ＝ 1 公里','答案是分速 1 公里'],ans:'分速 1 公里'}];
 let exG=null,paper=null;
-function exam(app,fresh){exG=exG||S.grade;curG=exG;curKeys=null;if(fresh||!paper||paper.g!==exG){const items=shuf([...FIX.filter(f=>f.g===exG&&!(f.ref&&window.semOf&&semOf(f.ref)==='x')).map(f=>({...f,bad:true})),...OK.filter(f=>f.g===exG).map(f=>({...f,bad:false}))]).slice(0,5);paper={g:exG,items,ans:items.map(()=>({m:null,st:null})),done:false}}
+function exam(app,fresh){exG=exG||S.grade;curG=exG;curKeys=null;const IDS=GC.sel(S,exG),key=exG+IDS.join();if(fresh||!paper||paper.key!==key){const items=GC.paper(IDS,S,5);save();paper={g:exG,key,items,ans:items.map(()=>({m:null,st:null})),done:false}}
  const P=paper,pts=Math.round(100/P.items.length);
  const itemHTML=(f,i)=>{const a=P.ans[i];let res='';
-  if(P.done){const got=!f.bad?(a.m==='o'?pts:0):(a.m==='x'?(a.st===f.w?pts:Math.round(pts/2)):0);res=`<div class="exres ${got===pts?'ok':'no'}"><b>${got} / ${pts} 分</b>${f.bad?`小明這題算錯了，錯在第 ${f.w+1} 步。${esc(f.ex)}<br>正確答案：${esc(f.ans)}　<button class="back" type="button" data-go="m-${f.ref}" style="padding:0">看這個觀念的圖解</button>`:`小明這題算對了，答案是 ${esc(f.ans)}。`}</div>`;a.got=got}
+  if(P.done){const got=!f.bad?(a.m==='o'?pts:0):(a.m==='x'?(a.st===f.w?pts:Math.round(pts/2)):0);res=`<div class="exres ${got===pts?'ok':'no'}"><b>${got} / ${pts} 分</b>${f.bad?`${f.tf?`第 ${f.w+1} 句不對。`:`小明這題算錯了，錯在第 ${f.w+1} 步。`}${esc(f.ex)}<br>${f.tf?'':`正確答案：${esc(f.ans)}`}`:f.tf?'小明寫的每一句都對。':`小明這題算對了，答案是 ${esc(f.ans)}。`}<span class="exu">單元：${esc(f.unit)}</span></div>`;a.got=got}
   return`<div class="exq"><div class="exhead"><span class="qn">${i+1}</span><span class="qt" style="flex:1">${esc(f.q)}</span><span class="mk">${['o','x'].map(m=>`<button type="button" class="mbtn${a.m===m?' on':''}" data-m="${m}" data-i="${i}" ${P.done?'disabled':''} aria-label="${m==='o'?'打圈，算對了':'打叉，算錯了'}">${m==='o'?'○':'✗'}</button>`).join('')}</span></div>
-  <ol class="steps2">${f.s.map((s,j)=>`<li><button type="button" class="stp${a.st===j?' wrongstep':''}${P.done&&f.bad&&j===f.w?' truth':''}" data-st="${j}" data-i="${i}" ${a.m!=='x'||P.done?'disabled':''}>${esc(s)}</button></li>`).join('')}</ol>${a.m==='x'&&!P.done&&a.st==null?'<p class="small" style="margin:6px 0 0">再點一下小明錯在哪一步。</p>':''}${res}</div>`};
+  <ol class="steps2">${f.s.map((s,j)=>`<li><button type="button" class="stp${a.st===j?' wrongstep':''}${P.done&&f.bad&&j===f.w?' truth':''}" data-st="${j}" data-i="${i}" ${a.m!=='x'||P.done?'disabled':''}>${esc(s)}</button></li>`).join('')}</ol>${a.m==='x'&&!P.done&&a.st==null?`<p class="small" style="margin:6px 0 0">再點一下小明錯在哪一${f.tf?'句':'步'}。</p>`:''}${res}</div>`};
  const itemsH=P.items.map(itemHTML).join(''),total=P.done?P.ans.reduce((s,a)=>s+(a.got||0),0):0;
- app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">✍️ 當小老師</h2><p class="small" style="margin-top:-6px">今天換你當老師！改小明的考卷：算對的打 ○，算錯的打 ✗，再點出錯在哪一步。</p>${gchips(exG,'eg')}
+ app.innerHTML=`<div class="col">${back}<h2 style="margin-top:6px">✍️ 當小老師</h2><p class="small" style="margin-top:-6px">今天換你當老師！改小明的考卷：算對的打 ○，算錯的打 ✗，再點出錯在哪一步。</p>${gchips(exG,'eg')}${unitBox(exG)}
  <div class="paper exam"><div class="exmeta"><b>${GN[exG]}數學月考模擬卷</b><span>姓名：小明　改卷老師：${esc(S.name||'你')}</span></div>${itemsH}
  ${P.done?`<div class="center"><p class="score-big">${total} 分</p><p>這是你的改卷分數。${total>=90?'眼睛好利，觀念很清楚！':'看看上面的解析，把卡住的觀念補起來。'}</p></div>`:''}
  <div class="btns c">${P.done?'<button class="btn" type="button" id="exnew">換一份考卷</button>':'<button class="btn" type="button" id="exsub">改完了，對答案</button>'}</div><p class="msg bad center hide" id="exmsg"></p></div></div>`;
- app.onclick=e=>{const t=e.target;const g=t.closest('[data-eg]');if(g){exG=g.dataset.eg;S.grade=exG;save();exam(app,true);return}
+ app.onclick=e=>{const t=e.target;if(unitTap(e,exG,()=>exam(app)))return;const g=t.closest('[data-eg]');if(g){exG=g.dataset.eg;S.grade=exG;save();exam(app,true);return}
   const m=t.closest('[data-m]');if(m){const a=P.ans[+m.dataset.i];a.m=m.dataset.m;if(a.m==='o')a.st=null;keep(()=>exam(app));return}
   const s=t.closest('[data-st]');if(s){P.ans[+s.dataset.i].st=+s.dataset.st;keep(()=>exam(app));return}
-  if(t.id==='exsub'){const miss=P.ans.findIndex(a=>!a.m||(a.m==='x'&&a.st==null));if(miss>=0){const el=$('#exmsg');el.textContent=`第 ${miss+1} 題還沒改完喔。`;el.classList.remove('hide');return}
-   P.done=true;P.items.forEach((f,i)=>{if(f.bad&&P.ans[i].m==='x'&&P.ans[i].st===f.w)track('fix');else if(f.bad)weakRefs([f.ref],1)});exam(app);window.scrollTo(0,0);return}
+  if(t.id==='exsub'){const nx=P.ans.findIndex(a=>!a.m||(a.m==='x'&&a.st==null));if(nx>=0){const el=$('#exmsg');el.textContent=`第 ${nx+1} 題還沒改完喔。`;el.classList.remove('hide');return}
+   P.done=true;P.items.forEach((f,i)=>{if(f.bad&&P.ans[i].m==='x'&&P.ans[i].st===f.w)track('fix');else if(f.bad){const k=GC.src(f.uid).key;if(k)miss([k])}});exam(app);window.scrollTo(0,0);return}
   if(t.id==='exnew'){exam(app,true);window.scrollTo(0,0)}};if(fresh)window.scrollTo(0,0)}
 const keep=fn=>{const y=window.scrollY;fn();window.scrollTo(0,y)};
 
@@ -290,39 +287,27 @@ function cards(app){const k=dkey(),ck=day(k).ck,days=[];for(let i=13;i>=0;i--){c
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
-function gameEnd(app,title,big,msg,again){award();app.innerHTML=`<div class="col"><div class="card center" style="margin-top:24px"><h2>${title}</h2><p class="score-big">${big}</p><p>${msg}</p><div class="btns c"><button class="btn" type="button" id="gagain">再玩一次</button><button class="btn w" type="button" data-go="play">回沙發</button></div></div></div>`;$('#gagain').onclick=again}
+function gameEnd(app,title,big,msg,again){award();app.innerHTML=`<div class="col"><div class="card center" style="margin-top:24px"><h2>${title}</h2><p class="score-big">${big}</p><p>${msg}</p><div class="btns c"><button class="btn" type="button" id="gagain">再玩一次</button><button class="btn w" type="button" data-go="play">回遊戲</button></div></div></div>`;$('#gagain').onclick=again}
 const gtop=(title,right)=>`<div class="qtop"><b class="sc">${title}</b><b class="timer" id="gtm">${right}</b></div>`;
 
-/* 翻翻樂：找出一樣大的兩張 */
-const MEM={
- g2:()=>{const f=[['1 個百','10 個十'],['1 個十','10 個一'],['半小時','30 分鐘'],['1 小時','60 分鐘'],['4 個 5','5 × 4'],['3 個十、4 個一','34'],['5 ＋ 5 ＋ 5','15']];const s=new Set(),m=[];while(m.length<3){const a=rnd(2,9),b=rnd(2,9),p=a*b;if(s.has(p))continue;s.add(p);m.push([`${a} × ${b}`,`${p}`])}return[...m,...shuf(f).slice(0,3)]},
- g3:()=>{const f=[['1 公升','1000 毫升'],['1 公分','10 公釐'],['1 分鐘','60 秒'],['1 公斤','1000 公克'],['1 小時','60 分'],['1 公尺','100 公分'],['3/3','1']];const s=new Set(),m=[];while(m.length<3){const a=rnd(3,9),b=rnd(3,9),p=a*b;if(s.has(p))continue;s.add(p);m.push([`${a} × ${b}`,`${p}`])}return[...m,...shuf(f).slice(0,3)]},
- g4:()=>shuf([['0.5','1/2'],['0.25','1/4'],['0.75','3/4'],['2 又 1/2','5/2'],['1 公里','1000 公尺'],['1 平方公尺','10000 平方公分'],['0.07','7/100'],['1 又 3/4','7/4'],['2/4','1/2'],['36 萬','360000']]).slice(0,6),
- g5:()=>shuf([['3/4','75%'],['0.2','1/5'],['18/24','3/4'],['1 公頃','10000 平方公尺'],['25 × 4','100'],['12 的 3/4','9'],['0.3 × 0.2','0.06'],['3 ÷ 4','3/4'],['八折','原價的 80%'],['1 立方公尺','1000000 立方公分']]).slice(0,6),
- g6:()=>shuf([['6 ÷ 1/2','12'],['3 ： 2','6 ： 4'],['時速 60 公里','分速 1 公里'],['36','2×2×3×3'],['25%','90°（圓形圖）'],['直徑 10','半徑 5'],['3/4 ÷ 3/8','2'],['1 ： 1000','圖上 1 公分是 10 公尺'],['12 和 18 的最小公倍數','36']]).slice(0,6)};
-function memory(app){const g=playG,pairs=MEM[g](),cards=shuf(pairs.flatMap((p,i)=>[{t:p[0],k:i},{t:p[1],k:i}]));let open=[],done=0,moves=0,lock=false;const T0=Date.now();
- app.innerHTML=`<div class="col quiz">${gtop('點心翻翻樂',`翻 <span id="mv">0</span> 次`)}<p class="small" style="text-align:center">翻開兩張，數值一樣大的就配成一對！</p><div class="mgrid">${cards.map((c,i)=>`<button class="mcard" type="button" data-c="${i}" aria-label="第 ${i+1} 張牌"><span class="mf">🧁</span><span class="mb">${esc(c.t)}</span></button>`).join('')}</div></div>`;
+/* 翻翻樂：找出一樣大（或同一個意思）的兩張，內容在 gu2～gu6.js */
+function memory(app){const pairs=GC.pairs(GC.sel(S,playG),6),cards=shuf(pairs.flatMap((p,i)=>[{t:p[0],k:i},{t:p[1],k:i}]));let open=[],done=0,moves=0,lock=false;const T0=Date.now();
+ app.innerHTML=`<div class="col quiz">${gtop('點心翻翻樂',`翻 <span id="mv">0</span> 次`)}<p class="small" style="text-align:center">翻開兩張，一樣大或意思一樣的就配成一對！</p><div class="mgrid">${cards.map((c,i)=>`<button class="mcard${c.t.length>9?' sm':''}" type="button" data-c="${i}" aria-label="第 ${i+1} 張牌"><span class="mf">🧁</span><span class="mb">${esc(c.t)}</span></button>`).join('')}</div></div>`;
  app.onclick=e=>{const b=e.target.closest('[data-c]');if(!b||lock||b.classList.contains('up'))return;b.classList.add('up');open.push(b);if(open.length<2)return;moves++;$('#mv').textContent=moves;const[a,c]=open.map(x=>cards[+x.dataset.c]);
   if(a.k===c.k){open.forEach(x=>x.classList.add('got'));open=[];done++;track('prac');if(done===pairs.length){const sec=Math.round((Date.now()-T0)/1000),nb=!S.mem||moves<S.mem;if(nb)S.mem=moves;save();setTimeout(()=>$('.mgrid')&&gameEnd(app,nb?'新紀錄！':'全部配對完成！',`${moves} 次`,`花了 ${sec} 秒。最少翻牌紀錄：${S.mem} 次（越少越厲害）`,()=>memory(app)),600)}}
   else{lock=true;open.forEach(x=>x.classList.add('miss'));setTimeout(()=>{if(!document.body.contains(open[0]||document.body))return;open.forEach(x=>x.classList.remove('up','miss'));open=[];lock=false},900)}}}
 
-/* 數字泡泡：點符合規則的泡泡 */
-const BUB={
- g2:[['雙數',()=>{const n=rnd(10,99);return[n,n%2===0]}],['5 的乘法答案',()=>{const n=Math.random()<.5?rnd(1,9)*5:rnd(1,50);return[n,n%5===0&&n<=45]}],['比 100 大',()=>{const n=rnd(60,180);return[n,n>100]}]],
- g3:[['單數',()=>{const n=rnd(10,99);return[n,n%2===1]}],['5 的倍數',()=>{const n=Math.random()<.45?rnd(2,19)*5:rnd(10,99);return[n,n%5===0]}],['比 500 大',()=>{const n=rnd(300,700);return[n,n>500]}]],
- g4:[['3 的倍數',()=>{const n=Math.random()<.45?rnd(4,33)*3:rnd(10,99);return[n,n%3===0]}],['比 0.5 大',()=>{const n=rnd(5,95)/100;return[n,n>.5]}],['假分數',()=>{const d=rnd(2,9),n=rnd(1,2*d);return[`${n}/${d}`,n>=d]}]],
- g5:[['24 的因數',()=>{const n=Math.random()<.5?[1,2,3,4,6,8,12,24][Math.floor(Math.random()*8)]:rnd(1,30);return[n,24%n===0]}],['比 1/2 大',()=>{const d=rnd(3,12),n=rnd(1,d-1);return[`${n}/${d}`,n/d>.5]}],['可以約分',()=>{const d=rnd(4,12),n=rnd(1,d-1);return[`${n}/${d}`,gcd(n,d)>1]}]],
- g6:[['12 的因數',()=>{const n=Math.random()<.5?pick([1,2,3,4,6,12]):rnd(1,30);return[n,12%n===0]}],['質數',()=>{const n=rnd(2,60);return[n,isPrime(n)]}],['比 1 大',()=>{const a=rnd(1,9),b=rnd(1,9);return[`${a}/${b} ÷ 1/2`,a/b*2>1]}]]};
-function bubble(app){const[rule,gen]=pick(BUB[playG]);let score=0,miss=0,left=30,spawn;const T0=Date.now();
- app.innerHTML=`<div class="col quiz">${gtop(`點：<span style="color:var(--berry)">${rule}</span>`,'30')}<p class="small" style="text-align:center">只點「${rule}」的泡泡！點對 ＋1，點錯 －1。得分：<b id="bsc">0</b></p><div class="bubbox" id="bbox"></div></div>`;
- const box=$('#bbox');const add=()=>{if(!$('#bbox'))return;const[v,ok]=gen(),b=document.createElement('button');b.type='button';b.className='bub';b.textContent=v;b.dataset.ok=ok?1:0;b.style.left=rnd(2,78)+'%';b.style.animationDuration=(5+Math.random()*2.5)+'s';b.onanimationend=()=>b.remove();box.appendChild(b)};
+/* 數字泡泡：點符合規則的泡泡，規則在 gu2～gu6.js */
+function bubble(app){const RL=GC.rule(GC.sel(S,playG)),rule=RL.rule,gen=RL.next;curKeys=null;curG=playG;let score=0,miss=0,left=30,spawn;const T0=Date.now();
+ app.innerHTML=`<div class="col quiz">${gtop(`點：<span style="color:var(--berry)">${rule}</span>`,'30')}<p class="small" style="text-align:center">單元：${esc(GC.nameOf(RL.u))}<br>只點「${rule}」的泡泡！點對 ＋1，點錯 －1。得分：<b id="bsc">0</b></p><div class="bubbox" id="bbox"></div></div>`;
+ const box=$('#bbox');const add=()=>{if(!$('#bbox'))return;const[v,ok]=gen(),b=document.createElement('button');b.type='button';b.className='bub'+(v.length>7?' xl':v.length>4?' lg':'');b.innerHTML=`<span>${esc(v)}</span>`;b.dataset.ok=ok?1:0;b.style.left=rnd(2,v.length>4?66:76)+'%';b.style.animationDuration=(5+Math.random()*2.5)+'s';b.onanimationend=()=>b.remove();box.appendChild(b)};
  add();spawn=setInterval(add,650);
  const tick=setInterval(()=>{left=30-Math.floor((Date.now()-T0)/1000);const tm=$('#gtm');if(!tm){clearInterval(tick);clearInterval(spawn);return}tm.textContent=Math.max(0,left);if(left<=0){clearInterval(tick);clearInterval(spawn);end()}},250);
  box.onclick=e=>{const b=e.target.closest('.bub');if(!b||b.dataset.hit)return;b.dataset.hit=1;if(b.dataset.ok==='1'){score++;b.classList.add('ok');track('prac')}else{score=Math.max(0,score-1);miss++;b.classList.add('no')}$('#bsc').textContent=score;setTimeout(()=>b.remove(),350)};
- function end(){const nb=score>(S.bub||0);if(nb)S.bub=score;save();gameEnd(app,nb?'新紀錄！':'時間到！',`${score} 分`,`規則是「${rule}」，點錯 ${miss} 次。最高分 ${S.bub} 分。`,()=>bubble(app))}}
+ function end(){const nb=score>(S.bub||0);if(nb)S.bub=score;save();gameEnd(app,nb?'新紀錄！':'時間到！',`${score} 分`,`規則是「${rule}」，點錯 ${miss} 次。最高分 ${S.bub||0} 分。`,()=>bubble(app))}}
 
 /* 疊疊樂算到頂：答對疊一層，答錯會搖、掉一層，搖 3 次就倒 */
-function tower(app){const L=window.LZ.L,DGs=window.DIAG.filter(t=>t.g===playG),COL=['#f2d58a','#e8a09a','#9bb38a','#bcd9ea','#f6dcd8','#e9d8c4','#fbe7b0','#d8c4e8'],LH=22,BASE=236,MAXW=3;
+function tower(app){const L=window.LZ.L,IDS=GC.sel(S,playG),st=gst(),COL=['#f2d58a','#e8a09a','#9bb38a','#bcd9ea','#f6dcd8','#e9d8c4','#fbe7b0','#d8c4e8'],LH=22,BASE=236,MAXW=3;
  let layers=[],wob=0,streak=0,cherry=0,q,lock=false,raf=0;
  app.innerHTML=`<div class="col quiz">${gtop('疊疊樂算到頂','<span id="twob"></span>')}<div class="qcard" style="padding:10px 12px"><svg viewBox="0 0 400 260" id="tsvg" style="width:100%;display:block;border-radius:18px"></svg><p id="tmsg" class="small" style="text-align:center;min-height:26px;margin:6px 0 0"></p></div><div class="qcard" id="tq"></div></div>`;
  const svg=$('#tsvg');
@@ -334,8 +319,8 @@ function tower(app){const L=window.LZ.L,DGs=window.DIAG.filter(t=>t.g===playG),C
   if(o.drop)s+=lay(o.drop,o.dy);s+='</g></g>';svg.innerHTML=s};
  const hp=()=>{$('#twob').textContent='穩 '+'🟩'.repeat(MAXW-wob)+'🟥'.repeat(wob)};
  const run=(ms,f,done)=>{cancelAnimationFrame(raf);const t0=performance.now();const fr=now=>{if(!$('#tsvg'))return;const k=Math.min(1,(now-t0)/ms);f(k);if(k<1)raf=requestAnimationFrame(fr);else done&&done()};raf=requestAnimationFrame(fr)};
- const ask=()=>{if(!$('#tq'))return;const t=DGs[Math.floor(Math.random()*DGs.length)];q=t.f();pk([t.gen]);lock=false;
-  $('#tq').innerHTML=`<p class="qs">${t.label}</p><p class="qq" style="font-size:22px">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div>`};
+ const ask=()=>{if(!$('#tq'))return;q=GC.q(IDS,st);pk(q.key?[q.key]:null);curG=playG;lock=false;
+  $('#tq').innerHTML=`<p class="qs">${q.unit}</p><p class="qq" style="font-size:22px">${q.q}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" type="button" data-o="${k}">${o[0]}</button>`).join('')}</div>`};
  const MS={5:'疊到 5 層了，像一個生日蛋糕！',10:'10 層！比老師的桌子還高了！',15:'15 層！快要碰到黑板了！',20:'20 層！點心塔衝上天花板！',30:'30 層！你是點心塔大師！'};
  app.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||lock)return;lock=true;const k=+b.dataset.o,ok=!q.o[k][1];
   app.querySelectorAll('.opt').forEach((x,i)=>{if(!q.o[i][1])x.classList.add('on');else if(i===k)x.style.borderColor='var(--berry)'});
@@ -345,7 +330,7 @@ function tower(app){const L=window.LZ.L,DGs=window.DIAG.filter(t=>t.g===playG),C
   else{miss();streak=0;wob++;hp();const top=layers.length-1;$('#tmsg').innerHTML=`<b style="color:var(--berry)">答錯了，點心塔搖了一下！</b>${top>=0&&wob<MAXW?'最上面一層掉下去了。':''}`;
    if(wob>=MAXW){run(1300,k=>draw({rot:Math.sin(k*18)*8*(1-k),boom:k}),()=>setTimeout(end,300));return}
    run(800,k=>draw({rot:Math.sin(k*16)*7*(1-k),off:top,offx:k*180,offy:k*k*160,offr:k*70}),()=>{if(top>=0){if(layers[top].ch)cherry--;layers.pop()}draw();setTimeout(ask,700)})}};
- function end(){const sc=score(),nb=sc>(S.tower||0);if(nb)S.tower=sc;save();gameEnd(app,nb?'新紀錄！':'點心塔倒了！',`${sc} 分`,`疊了 ${layers.length} 層${cherry?`、${cherry} 顆櫻桃`:''}。最高分 ${S.tower} 分。<br>答對一題疊一層，連續答對 3 題加一顆櫻桃。`,()=>tower(app))}
+ function end(){const sc=score(),nb=sc>(S.tower||0);if(nb)S.tower=sc;save();gameEnd(app,nb?'新紀錄！':'點心塔倒了！',`${sc} 分`,`疊了 ${layers.length} 層${cherry?`、${cherry} 顆櫻桃`:''}。最高分 ${S.tower||0} 分。<br>答對一題疊一層，連續答對 3 題加一顆櫻桃。`,()=>tower(app))}
  hp();draw();ask()}
 
 /* ---------- 完整單元 ---------- */
