@@ -339,7 +339,7 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
 /* ---------- 首頁入口、點心會員、收合 ---------- */
 #chipSlot{margin-left:auto}.brand{white-space:nowrap}.nav-links a{white-space:nowrap}
 @media(max-width:1080px){#chipSlot{margin-right:10px}}
-.nav.wrap{max-width:1180px}@media(min-width:1081px){.nav-links{margin-left:10px;gap:0}.nav-links a{padding:4px 8px;font-size:16px}}
+.nav.wrap{max-width:1180px}@media(min-width:1081px){.nav-links{margin-left:10px;gap:0}.nav-links a{padding:4px 8px;font-size:16px}}@media(min-width:1081px) and (max-width:1179px){.nav-links a{padding:4px 3px}}
 .gates{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
 .gates a{text-decoration:none;text-align:center;border:2.5px solid var(--line);border-radius:24px 28px 22px 30px/28px 22px 30px 24px;padding:14px 8px 12px;box-shadow:3px 4px 0 rgba(201,170,140,.35)}
 .gates a:active{transform:translate(2px,3px);box-shadow:none}
@@ -440,6 +440,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
     <nav class="nav-links" onclick="this.classList.remove('open')">
       <a href="math-class/#kid">數學教室</a>
       <a href="daily-reading/">每日讀報</a>
+      <a href="english/">英文冒險</a>
       <a href="#member">點心會員</a>
       <a href="#resources">免費資源</a>
       <a href="#shop">教材購買</a>
