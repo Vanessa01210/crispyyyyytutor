@@ -152,7 +152,7 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 #print .cols2{columns:2;column-gap:20px;column-rule:1px solid #ddd}
 #print .cols2 p{margin:0 0 6px;text-align:justify}
 #print .cols2.one{columns:1}
-#print .cols2 p:first-child::first-letter{float:left;font-size:3em;line-height:.9;font-weight:900;margin:.06em .08em 0 0;color:#c8102e}
+#print:not(.pdf) .cols2 p:first-child::first-letter{float:left;font-size:3em;line-height:.9;font-weight:900;margin:.06em .08em 0 0;color:#c8102e}
 #print mark{background:linear-gradient(transparent 55%,#ffe066 55%);color:inherit;white-space:nowrap;display:inline-block;line-height:1.3}
 #print u{text-decoration-color:#c8102e;text-decoration-thickness:2px;text-underline-offset:3px}
 #print .ph{border:1px solid #1b1b1b;aspect-ratio:4/3}
@@ -295,8 +295,8 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 
 <div id="print" aria-hidden="true"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lib/html2canvas-1.4.1-ios.min.js"></script>
+<script src="lib/jspdf-2.5.1.umd.min.js"></script>
 <script>
 {
 /* 放上 GitHub Pages 後，把 Firebase 設定貼在這裡，就會改用雲端登入與成績紀錄。留空 = 成績只存在這台裝置。 */
@@ -6354,28 +6354,43 @@ function printImgs(){return Promise.all([...$("print").querySelectorAll("img")].
 // 列印時，每一頁內容超過一張 A4 就等比例縮小，避免一頁被拆成兩頁
 function fitPages(){$("print").querySelectorAll(".pg").forEach(p=>{p.style.zoom="";p.style.minHeight="0";const H=1115,h=p.scrollHeight;p.style.minHeight="";if(h>H)p.style.zoom=(H/h).toFixed(4)})}
 
+// 最多等 ms 毫秒：iPhone 上「字型載入完成」的訊號有時不會回來，不能一直等
+const atMost=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+const orFail=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms))]);
+const isPhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 async function makePdf(){
  if(!canUse()){memAsk("這一期的 PDF 是會員專屬。");return}
  const msg=$("pdfMsg"),btn=$("pdfBtn");
  if(!window.html2canvas||!window.jspdf){msg.textContent="PDF 工具還沒載入完成，請稍後再按一次。";return}
  btn.disabled=true;msg.textContent="正在製作 PDF，請稍等幾秒……";
  try{
-  buildPrint();await new Promise(r=>setTimeout(r,50));await document.fonts.ready;await printImgs();paginate();
+  buildPrint();$("print").classList.add("pdf");await new Promise(r=>setTimeout(r,50));await atMost(document.fonts.ready,4000);await atMost(printImgs(),8000);paginate();
   const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"});
   const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight();
-  const pgs=[...$("print").querySelectorAll(".pg")];
+  const root=$("print"),pgs=[...root.querySelectorAll(".pg")];
   for(let i=0;i<pgs.length;i++){
-   const c=await html2canvas(pgs[i],{scale:2,backgroundColor:"#ffffff",logging:false});
+   msg.textContent=`正在製作 PDF：第 ${i+1} / ${pgs.length} 頁……`;await new Promise(r=>setTimeout(r,30));
+   window.H2C_WAIT=i?1200:4000; // 第一頁等字型久一點，後面幾頁字型已經有了
+   const c=await orFail(html2canvas(pgs[i],{scale:2,backgroundColor:"#ffffff",logging:false,ignoreElements:e=>e.parentElement===document.body&&e!==root||e.parentElement===root&&e!==pgs[i]}),45000);
    let w=PW,h=c.height*PW/c.width;
    if(h>PH){w=w*PH/h;h=PH}
    if(i>0)pdf.addPage();
    pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",(PW-w)/2,0,w,h);
+   c.width=c.height=0;
   }
   const name=`每日讀報_${A.date}_${({zh:"中文國小版",zhj:"中文國中版",en:"英文版"})[lang]}${bpmf&&lang!=="en"?"_注音":""}.pdf`;
   const cl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
   if(cl){await cl.save({filename:name,data:pdf.output("blob")});msg.textContent="PDF 已準備好。"}
+  else if(isPhone){
+   // iPhone、iPad：做好以後讓使用者按一下，跳出分享選單（可存到檔案、傳 LINE、列印）
+   const blob=pdf.output("blob"),f=new File([blob],name,{type:"application/pdf"});
+   msg.innerHTML='PDF 做好了！ <button class="chip red" type="button" id="pdfSave">儲存或分享 PDF</button>';
+   $("pdfSave").onclick=async()=>{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+    pdf.save(name)};
+  }
   else{pdf.save(name);msg.textContent="PDF 已下載。"}
- }catch(e){msg.textContent="這次沒有存成功，可以再試一次。"}
+ }catch(e){msg.textContent="這次沒有做成功，可以再按一次；或是按旁邊的「列印」，在列印畫面存成 PDF。"}
  btn.disabled=false;
 }
 
@@ -6386,7 +6401,7 @@ $("bZj").addEventListener("click",()=>setLang("zhj"));
 $("bEn").addEventListener("click",()=>setLang("en"));
 $("pdfBtn").addEventListener("click",makePdf);
 $("bpmfBtn").addEventListener("click",()=>{$("pdfMsg").textContent="";bpmf=!bpmf;try{localStorage.setItem("dr-bpmf",bpmf?"1":"0")}catch(e){}render()});
-if(window.self===window.top){$("printBtn").hidden=false;$("printBtn").addEventListener("click",async()=>{if(!canUse()){memAsk("這一期的列印是會員專屬。");return}buildPrint();await document.fonts.ready;await printImgs();paginate();fitPages();window.print()})}
+if(window.self===window.top){$("printBtn").hidden=false;$("printBtn").addEventListener("click",async()=>{if(!canUse()){memAsk("這一期的列印是會員專屬。");return}buildPrint();$("print").classList.remove("pdf");await atMost(document.fonts.ready,4000);await printImgs();paginate();fitPages();window.print()})}
 
 document.addEventListener("click",e=>{
  const b=e.target.closest(".opts button");
