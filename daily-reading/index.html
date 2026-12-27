@@ -205,6 +205,9 @@ body.bpmf:not([data-lang=en]) :is(.idiom h3,.entry b,.sec,.sect>h2){font-weight:
 @media print{.homelink{display:none!important}}
 #qLock{margin:0 0 12px;padding:12px 14px;border:2px dashed var(--red,#c0392b);border-radius:12px;background:#fff8f0;color:#5a4033;text-align:center;font-size:15px}
 #qLock .bar{height:8px;border-radius:99px;background:#eee;overflow:hidden;margin-top:8px}#qLock .bar i{display:block;height:100%;background:#e08a6d;width:0;transition:width .5s}
+#memLock{border:2px dashed var(--red,#c0392b);border-radius:14px;background:#fff8f0;color:#5a4033;text-align:center;padding:22px 16px}
+#memLock p{margin:6px 0}#memLock .ttl{font-size:21px;font-weight:700}#memLock .actions{background:none;justify-content:center;margin-top:12px}#memLock a.btn{text-decoration:none;display:inline-flex;align-items:center}
+#pastList .free,#pastList .mem{display:inline-block;border-radius:99px;padding:0 9px;margin-left:6px;font-size:12px}#pastList .free{background:#e6f0dc;color:#3f5c2a}#pastList .mem{background:#fbe6cf;color:#7a4424}
 #quiz.locked{opacity:.35;pointer-events:none;filter:grayscale(.4);user-select:none}
 @media print{#qLock{display:none}#quiz.locked{opacity:1;filter:none}}
 </style>
@@ -852,7 +855,7 @@ const ARTICLES=[
   body:[
    "傍晚，天色慢慢暗下來，花蓮市區的大樹上，有一^2種動物正準備出門吃晚餐。牠的翅膀張開來將近一^2公尺寬，脖子^1和肩膀上有一^2圈金黃色或乳白色的短毛，眼睛又大又亮。牠就是全台灣體型最大的蝙蝠──臺灣狐蝠。",
    "臺灣狐蝠不吃蟲，主要吃果實、花朵和嫩葉，最常吃的是一^2種叫做稜果榕的植物。白天^1，牠們待在樹上休息，等到傍晚以後才出來找食物，是晝伏夜出的動物。狐蝠吃下果實，再把種子帶到別的地方，就像在幫森林種^1樹；在花朵之間飛來飛去，也能幫忙{傳播}花粉。",
-   "可是，臺灣狐蝠的數量非常少，已經{瀕臨絕種}，是政府公告的第一級保育類野生動物。很久以前，綠島住著一^1大群狐蝠，後來因為^1有人捕捉，加上森林被開發，數量越來越少，現在只剩零星幾隻。研究人員整理 2018 年到 2024 年的調^1查，估計全台灣大約只有 370 隻左右，大多住在宜蘭外海的龜山島和花蓮市一^1帶。花蓮市的這群狐蝠，是目前已知唯一穩定{棲息}在城市裡的一^2群。",
+   "可是，臺灣狐蝠的數量非常少，已經{瀕臨絕種}，是政府公告的第一級保育類野生動物。很久以前，綠島住著一^1大群狐蝠，後來因為^1有人捕捉，加上森林被開發，數量越來越少，現在只剩零星幾隻。2026 年 11 月的資料顯示，全台灣大約只有 600 隻，大多住在宜蘭外海的龜山島和花蓮市一^1帶。花蓮市大約有 210 隻，是台灣本島唯一穩定{棲息}的一^2群。",
    "狐蝠住在城市裡，學校的大樹也成了牠們休息和吃東西的地方。花蓮縣立國風國中的老師在校園裡發現臺灣狐蝠以後，從 2021 年開始，以「我的校園，牠的家」為主題，設計了一^1系列保育課程。後來，這所學校還得到林業及自然保育署頒發的獎項，肯定他們推動野生動物生命教育的努力。",
    "學生們做了哪些事呢？他們自己設計樹木健康調^1查表，仔細觀察樹根、枝葉、花果和土壤，再把資料上傳到網路上。他們也編寫護樹手冊，種^1下毛柿等狐蝠會吃的樹，還提醒大人修剪樹木時，要記得^1考慮狐蝠的需要。種^1樹讓校園更綠，也讓狐蝠多了食物，真是一^2舉兩得。",
    "花蓮縣政府教育處^1也從 2021 年起推動「公民科學家」研習活動，並和台灣蝙蝠學會一^2起建立網路回報表。公民科學家不一^1定是專業的科學家，只要細心觀察、老實記錄，一^2般人也能幫忙收集研究資料。學生跟著保育人員到河邊和公園做夜間觀察，學習從吃剩的果渣、糞便等{線索}，判斷狐蝠來過哪裡、吃了什麼。",
@@ -936,7 +939,7 @@ const ARTICLES=[
   body:[
    "The Formosan flying fox is the biggest {bat} in Taiwan. Its wings are almost one meter wide! It sleeps in trees during the day and looks for food in the evening.",
    "This bat does not eat bugs. It eats fruit, flowers and leaves. It carries seeds to new places, so it helps forests grow.",
-   "But the flying fox is {endangered}. Scientists think there are only about 370 in Taiwan. Many of them live in Hualien City.",
+   "But the flying fox is {endangered}. There are only about 600 in Taiwan. Many of them live in Hualien City.",
    "A few years ago, teachers at a junior high school in Hualien found flying foxes on their {campus}. They started a project {to protect} the bats. Students check the trees {to keep} them healthy. They plant fruit trees {to give} the bats more food.",
    "Students also go out in the evening {to watch} the bats. They write down what they see and {report} it online. From 2023 to 2026, people sent 383 reports.",
    "If you see a flying fox, stay quiet and don't get too close. We watch wild animals {to learn} about them, not {to bother} them."],
@@ -959,7 +962,7 @@ const ARTICLES=[
    {k:"mc",t:"Its wings are almost one meter wide.",o:["True","False"],a:0},
    {k:"mc",t:"The flying fox eats bugs.",o:["True","False"],a:1,why:"It eats fruit, flowers and leaves."},
    {k:"mc",t:"The flying fox helps forests grow.",o:["True","False"],a:0},
-   {k:"mc",t:"There are about 3,700 flying foxes in Taiwan.",o:["True","False"],a:1,why:"There are only about 370."},
+   {k:"mc",t:"There are about 6,000 flying foxes in Taiwan.",o:["True","False"],a:1,why:"There are only about 600."},
    {k:"mc",t:"Students plant fruit trees to give the bats more food.",o:["True","False"],a:0},
    {k:"mc",t:"If you see a flying fox, you should get very close to it.",o:["True","False"],a:1,why:"Stay quiet and don't get too close."},
    {k:"sec",t:"B. Vocabulary — Choose the word"},
@@ -3023,7 +3026,7 @@ const ARTICLES=[
    "在以色列的拉馬特甘野生動物園，住著一^2群西部低地大猩猩^1。牠們的活動區裡有一^2棵大樹，樹幹周圍裝了通電的圍欄，防止大猩猩^1爬上去^1。所以，樹上的葉子^1和樹皮看起來很好吃，卻一^2直拿不^1到。",
    "2024 年 9 月的一^2天，照顧牠們的工作人員發現，兩隻母猩猩^1阿梅莉亞和莉夏，竟然在吃一^2根大樹枝上的葉子^1和樹皮。那根樹枝原本長^1在大約 4.5 公尺高的地方，牠們是怎麼拿到的呢？",
    "大家調^1出{監視器}的畫面，答案揭曉了：阿梅莉亞先爬上樹下的一^1塊大石頭^1，莉夏也跟著上去^1，用四隻手腳穩穩撐在石頭^1上。接著，阿梅莉亞踩到莉夏的背上，站直身體，伸手折下高處^1的樹枝。兩隻大猩猩^1，就這樣疊成了一^1座「活梯子^1」。",
-   "以色列特拉維夫大學的研究人員，把這件事寫成研究報告，發表在一^2本研究{靈長^1類}動物的期刊上。他們發現，這不^1是第一次：2021 年和 2025 年，這對姊妹也用同樣的方法合作過，而且從來沒有人{訓練}過牠們。2025 年 6 月的影片裡，莉夏還{主動}走到阿梅莉亞面前，把背轉向她，好像在說：「來吧，踩上來^2！」",
+   "以色列特拉維夫大學的研究人員，把這件事寫成研究報告，發表在一^2本研究{靈長^1類}動物的期刊上。他們發現，這不^1是第一次：2021 年和 2025 年，這對姊妹也用同樣的方法合作過，而且從來沒有人{訓練}過牠們。2025 年 6 月的影片裡，莉夏還{主動}走到阿梅莉亞面前，把背轉向牠，好像在說：「來吧，踩上來^2！」",
    "研究人員說，這種情形很{難得}。動物會用石頭^1、樹枝當^1工具，並不稀奇；可是兩隻大猩猩^1清楚{分工}，一^2隻當梯子^1、一^2隻負責爬上去^1拿，為^1了同一^1個目標一^2起行動，這才是真正的合作。過去有人覺得^1大猩猩^1沒有黑猩猩^1那麼聰明，這個^1發現讓大家對牠們刮目相^1看。",
    "更有趣的是，這對姊妹平常感情並不^1特別好：牠們很少互相^1理毛，晚上^2也不^1睡在一^2起。2024 年那次，牠們拿到樹枝後一^2起吃；但 2025 年那次，只有阿梅莉亞自己吃。看來，就算不^1是最要好的朋友，也可能為^1了共同的目標合作。",
    "研究人員也提醒，目前只記錄到三次，而且監視器聽不^1到聲音，還不知道牠們事前有沒有用叫聲或手勢{溝通}。想知道更多，還需要更仔細的觀察。",
@@ -6253,9 +6256,9 @@ function render(){
   if(q.k==="open")b=`<textarea id="q${i}" aria-label="寫下你的想法" placeholder="${zh?"這題沒有標準答案，寫下你的想法":"Write your answer here"}"></textarea>`;
   return `<div class="q" id="box${i}"><p class="t">${i+1}. ${esc(q.t)}</p>${b}<div class="fb" id="fb${i}"></div></div>`;
  }).join("")+`<div class="actions"><button class="btn" type="submit">對答案</button><button class="btn ghost" type="button" id="reset">重新作答</button><span class="score" id="score" aria-live="polite"></span></div>`;
- $("pastList").innerHTML=ARTICLES.map(a=>`<a href="${a===LATEST?"./":"?a="+encodeURIComponent(a.id)}#story"${a===A?' aria-current="page"':""}><small>第 ${a.no} 期・${a.date.replace(/-/g,"/")}・${a.cat}${a===A?"・<span style=\"color:var(--red)\">正在讀</span>":""}</small><b>${esc(strip(a.zh.title))}</b><small>${esc(a.en.title)}</small></a>`).join("");
+ $("pastList").innerHTML=ARTICLES.map(a=>`<a href="${a===LATEST?"./":"?a="+encodeURIComponent(a.id)}#story"${a===A?' aria-current="page"':""}><small>第 ${a.no} 期・${a.date.replace(/-/g,"/")}・${a.cat}${a===A?"・<span style=\"color:var(--red)\">正在讀</span>":""}${isFree(a)?'<span class="free">全部免費</span>':'<span class="mem">🔒 練習・PDF</span>'}</small><b>${esc(strip(a.zh.title))}</b><small>${esc(a.en.title)}</small></a>`).join("");
  $("src").innerHTML="本期文章依下列報導改寫，未照搬原文："+A.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join("、");
- renderUser();buildPrint();gateInit();
+ renderUser();buildPrint();if(memLock())gateInit();else{clearInterval(Gate.timer);Gate.timer=null}
 }
 
 function renderUser(){
@@ -6352,6 +6355,7 @@ function printImgs(){return Promise.all([...$("print").querySelectorAll("img")].
 function fitPages(){$("print").querySelectorAll(".pg").forEach(p=>{p.style.zoom="";p.style.minHeight="0";const H=1115,h=p.scrollHeight;p.style.minHeight="";if(h>H)p.style.zoom=(H/h).toFixed(4)})}
 
 async function makePdf(){
+ if(!canUse()){memAsk("這一期的 PDF 是會員專屬。");return}
  const msg=$("pdfMsg"),btn=$("pdfBtn");
  if(!window.html2canvas||!window.jspdf){msg.textContent="PDF 工具還沒載入完成，請稍後再按一次。";return}
  btn.disabled=true;msg.textContent="正在製作 PDF，請稍等幾秒……";
@@ -6381,8 +6385,8 @@ $("bZh").addEventListener("click",()=>setLang("zh"));
 $("bZj").addEventListener("click",()=>setLang("zhj"));
 $("bEn").addEventListener("click",()=>setLang("en"));
 $("pdfBtn").addEventListener("click",makePdf);
-$("bpmfBtn").addEventListener("click",()=>{bpmf=!bpmf;try{localStorage.setItem("dr-bpmf",bpmf?"1":"0")}catch(e){}render()});
-if(window.self===window.top){$("printBtn").hidden=false;$("printBtn").addEventListener("click",async()=>{buildPrint();await document.fonts.ready;await printImgs();paginate();fitPages();window.print()})}
+$("bpmfBtn").addEventListener("click",()=>{$("pdfMsg").textContent="";bpmf=!bpmf;try{localStorage.setItem("dr-bpmf",bpmf?"1":"0")}catch(e){}render()});
+if(window.self===window.top){$("printBtn").hidden=false;$("printBtn").addEventListener("click",async()=>{if(!canUse()){memAsk("這一期的列印是會員專屬。");return}buildPrint();await document.fonts.ready;await printImgs();paginate();fitPages();window.print()})}
 
 document.addEventListener("click",e=>{
  const b=e.target.closest(".opts button");
@@ -6393,8 +6397,27 @@ document.addEventListener("click",e=>{
 /* ---------- 讀完才能作答：停留夠久＋滑到文章最底，題目才會打開（已經領過幣的文章不鎖） ---------- */
 const Gate=window.Gate={id:null,sec:0,need:30,bottom:false,timer:null};
 function gateNeed(){const t=($("body").innerText||"").replace(/\s+/g,"");const en=lang==="en";return Math.min(180,Math.max(30,Math.round(en?t.length/15:t.length/5)))}
+/* ---------- 會員鎖：最新 3 期全部免費；更早的期數，文章、注音、生詞、成語免費，練習題和 PDF 給點心會員、家教學生 ---------- */
+const FREE_ISSUES=3;
+function isFree(a){return ARTICLES.indexOf(a)<FREE_ISSUES}
+function canUse(){return isFree(A)||!!(window.SUSU?SUSU.acct():susuAcct())}
+function memAsk(t){const m=$("pdfMsg");m.innerHTML=`🔒 ${t}　<a href="#practice" style="color:var(--red)">看看怎麼打開</a>`}
+function memLock(){
+ let el=$("memLock");const ok=canUse(),q=$("quiz");
+ q.hidden=!ok;$("pdfBtn").textContent=ok?"下載 PDF":"🔒 下載 PDF";$("printBtn").textContent=ok?"列印":"🔒 列印";
+ if(ok){if(el)el.remove();return true}
+ const n=view(A[lang]).quiz.filter(x=>x.k!=="sec").length;
+ q.innerHTML="";const g=$("qLock");if(g)g.remove();
+ if(!el){el=document.createElement("div");el.id="memLock";q.parentNode.insertBefore(el,q)}
+ $("pSub").textContent="";{const h=$("pH").querySelector("span");if(h)h.remove()}
+ el.innerHTML=`<p class="ttl">🔒 這一期的練習題是會員專屬</p><p>這一期有 ${n} 題練習，還有可以印出來的 PDF。<br>點心會員和酥酥老師的家教學生，登入後就能使用。</p><div class="actions"><button class="btn" type="button" id="memLogin">我有代號，登入</button><a class="btn ghost" href="../#member">了解點心會員</a></div><p style="font-size:15px">最新 ${FREE_ISSUES} 期的練習題和 PDF 都免費：<a href="./#practice" style="color:var(--red)">去寫最新一期</a></p>`;
+ $("memLogin").onclick=()=>{if(window.SUSU)SUSU.openLogin();else openLogin()};
+ $("print").innerHTML=`<div class="pg"><h2>${esc(strip(A[lang].title))}</h2><p>這一期的 PDF 和列印是點心會員、家教學生專屬，登入後就能使用。</p></div>`;
+ return false;
+}
 function gateDone(){try{return window.SUSU&&SUSU.get("stats",{reads:[]}).reads.includes(A.id)}catch(e){return false}}
 function gatePaint(){
+ if(!canUse())return;
  let el=$("qLock");const q=$("quiz");
  const open=gateDone()||(Gate.sec>=Gate.need&&Gate.bottom);
  if(open){q.classList.remove("locked");if(el)el.remove();clearInterval(Gate.timer);Gate.timer=null;return}
