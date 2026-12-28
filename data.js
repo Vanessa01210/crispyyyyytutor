@@ -303,7 +303,8 @@ const PRODUCTS = [
   {
     id: "reading",
     name: "國語閱讀講義",
-    preview: "1SZx1wydmTMae7B5s4xsT_L7C9emFm-YM",   // 試閱版（整個商品共用）
+    preview: "1SZx1wydmTMae7B5s4xsT_L7C9emFm-YM",   // 試閱版（中年級）
+    previewFor: "reading-mid",
     tag: "中、高年級",
     desc: "循序練習閱讀理解策略，培養孩子抓重點、統整與表達的能力。",
     options: [
@@ -321,13 +322,13 @@ const PRODUCTS = [
     steps: ["選考試範圍", "選年級", "選科目與版本"],   // 分步驟點選（依選項名稱的「｜」和空白分段）
     stepNote: "請確認版本和孩子的課本一樣",
     options: [
-      { label: "上學期期末考｜二年級 國語（康軒）", code: "mid2-2-ch-k", price: 99 },
-      { label: "上學期期末考｜三年級 國語（南一）", code: "mid2-3-ch-n", price: 99 },
-      { label: "上學期期末考｜四年級 國語（南一）", code: "mid2-4-ch-n", price: 99 },
+      { label: "上學期期末考｜二年級 國語（康軒）", code: "mid2-2-ch-k", price: 99, preview: "trials/ch-2-final-trial.pdf" },
+      { label: "上學期期末考｜三年級 國語（南一）", code: "mid2-3-ch-n", price: 99, preview: "trials/ch-3-final-trial.pdf" },
+      { label: "上學期期末考｜四年級 國語（南一）", code: "mid2-4-ch-n", price: 99, preview: "trials/ch-4-final-trial.pdf" },
       { label: "上學期期末考｜五年級 國語（康軒）", code: "mid2-5-ch-k", price: 99, preview: "trials/review-chinese-trial.pdf" },
       { label: "上學期期末考｜五年級 社會（康軒）", code: "mid2-5-so-k", price: 99, preview: "trials/review-social-trial.pdf" },
-      { label: "上學期期末考｜六年級 國語（康軒）", code: "final-6-ch-k", price: 99 },
-      { label: "上學期期末考｜六年級 社會（康軒）", code: "mid2-6-so-k", price: 99 },
+      { label: "上學期期末考｜六年級 國語（康軒）", code: "final-6-ch-k", price: 99, preview: "trials/ch-6-final-trial.pdf" },
+      { label: "上學期期末考｜六年級 社會（康軒）", code: "mid2-6-so-k", price: 99, preview: "trials/so-6-final-trial.pdf" },
       { label: "上學期期末考｜三年級 自然（康軒）", code: "sci-3-final-k", price: 99, preview: "trials/sci-3-final-trial.pdf" },
       { label: "上學期期末考｜四年級 自然（康軒）", code: "sci-4-final-k", price: 99, preview: "trials/sci-4-final-trial.pdf" },
       { label: "上學期期末考｜三年級 社會（翰林）", code: "so-3-final-h", price: 99, preview: "trials/so-3-final-h-trial.pdf" },
