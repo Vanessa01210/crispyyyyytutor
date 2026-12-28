@@ -326,6 +326,17 @@ const PRODUCTS = [
     ],
   },
   {
+    id: "grammar",
+    name: "《國三上英文文法》",
+    tag: "紙本英文講義・國三",
+    paperOnly: true,    // 只賣紙本，不出現電子檔按鈕
+    paperPrice: 150,
+    desc: "現在完成式、被動語態、名詞子句、關係子句，一本整理好。每課都有重點、小試身手、進階題、會考和基測歷屆試題，書末附解析。整本 82 頁（含封面封底）。",
+    options: [
+      { label: "國三上學期　L1～L6", code: "eng-9a", price: 150, preview: "trial/#eng-9a" },
+    ],
+  },
+  {
     id: "reading",
     name: "國語閱讀講義",
     tag: "中、高年級",

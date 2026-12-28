@@ -728,7 +728,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=1230"></script>
+<script src="data.js?v=1231"></script>
 <script src="susu.js?v=1223h"></script>
 <script>
 /* 看更多：展開後按鈕消失 */
@@ -826,7 +826,7 @@ function priceText(p){
 let shopG = ""; try { shopG = localStorage.getItem("susu-shop-g") || ""; } catch(e) {}
 const SHOP_GRADES = ["二","三","四","五","六","國中"], ELEM = SHOP_GRADES.slice(0, 5), oneG = () => SHOP_GRADES.includes(shopG);
 const qty = code => cart.filter(c => c === code).length;
-const gradesOf = o => o.ver ? (o.ver === "j" ? ["國中"] : ELEM) : o.label.match(/[二三四五六](?=、|年級)/g) || ELEM;      // 從品項名稱看適合幾年級
+const gradesOf = o => /^國[一二三]/.test(o.label) ? ["國中"] : o.ver ? (o.ver === "j" ? ["國中"] : ELEM) : o.label.match(/[二三四五六](?=、|年級)/g) || ELEM;      // 從品項名稱看適合幾年級
 function setShopGrade(g){ shopG = g; try { localStorage.setItem("susu-shop-g", g); } catch(e) {} renderShop(); }
 function buyBtn(code, label, onLabel = label){
   const it = findOption(code), on = cart.includes(code), old = it.mem ? (it.paper ? (it.o.paperPrice || it.p.paperPrice) : it.orig) : it.sale != null ? it.orig : null;
@@ -844,12 +844,12 @@ function renderShop(){
     const subs = ["國語","社會","自然"].filter(x => p.steps && opts.some(o => o.label.includes(x)));
     const promo = opts.some(o => saleOf(p, o) != null) ? `<span class="pill promo">🎉 ${promoTag()}</span>` : "";
     const top = `<span class="tape ${tapes[k%3]}"></span>${promo ? `<div class="meta">${promo}</div>` : ""}<h3 style="margin:0">${oneG() && subs.length ? p.name.replace(/^國語、社會、自然/, subs.join("、")) : p.name}</h3>`;
-    if (!shopG) return `<div class="card product brief">${top}<p>${p.desc}</p><div class="price">${priceText(p)}${p.paperPrice ? `<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : ""}</div></div>`;
+    if (!shopG) return `<div class="card product brief">${top}<p>${p.desc}</p><div class="price">${p.paperOnly ? `紙本 NT$ ${p.paperPrice}` : priceText(p) + (p.paperPrice ? `<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : "")}</div></div>`;
     let last = "";
     const rows = opts.map(o => {
       const cut = o.label.split("｜"), group = cut.length > 1 ? cut[0] : "", name = oneG() ? (cut[1] || cut[0]).replace(/^[二三四五六]年級\s*/, "") : cut[1] || cut[0];
       const h = group && group !== last ? `<div class="pg">${group}</div>` : ""; last = group;
-      return h + `<div class="pi${p.paperPrice ? " two" : ""}"><div class="pn">${name}${trialLink(o.preview)}${o.range ? `<small>${o.range}</small>` : ""}</div>${p.paperPrice ? buyBtn(o.code, "電子檔") + buyBtn(o.code + "-paper", "紙本") : buyBtn(o.code, "")}</div>`;
+      return h + `<div class="pi${p.paperPrice && !p.paperOnly ? " two" : ""}"><div class="pn">${name}${trialLink(o.preview)}${o.range ? `<small>${o.range}</small>` : ""}</div>${p.paperOnly ? buyBtn(o.code + "-paper", "紙本") : p.paperPrice ? buyBtn(o.code, "電子檔") + buyBtn(o.code + "-paper", "紙本") : buyBtn(o.code, "")}</div>`;
     }).join("");
     return `<div class="card product">${top}
       <p>${p.desc}</p>
