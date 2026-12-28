@@ -295,7 +295,7 @@ function shopView(){
 }
 /* ---------- 使用狀況：讀每天的次數（stat.js 記的），只有次數，沒有個人資料 ---------- */
 let useD = null, useR = "week", useTest = "", shotKind = "";
-const SITEN = { home: "首頁", "math-class": "數學教室", english: "英文冒險", "daily-reading": "每日讀報", island: "蛻變小島", relax: "紓壓小屋", passport: "酥酥護照", "reading-book": "閱讀講義試閱" };
+const SITEN = { home: "首頁", "math-class": "數學教室", english: "英文冒險", "daily-reading": "每日讀報", island: "蛻變小島", relax: "紓壓小屋", passport: "酥酥護照", "reading-book": "閱讀講義試閱", trial: "教材試閱" };
 const CATS = [["g", "小遊戲"], ["l", "數學動畫課"], ["u", "英文故事"], ["r", "每日讀報"], ["w", "蛻變小島"], ["f", "其他功能"], ["b", "教材與購買"], ["d", "免費資源（預覽或下載）"]];
 const RULE = `    // 網站使用統計：訪客只能把次數往上加，只有老師能看
     match /artifacts/susu-reward-system/public/data/stats/{day} {

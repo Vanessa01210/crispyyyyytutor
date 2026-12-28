@@ -717,7 +717,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=1228s"></script>
+<script src="data.js?v=1229"></script>
 <script>SITE.ORDER_API_URL = "";</script>
 <script src="susu.js?v=1223h"></script>
 <script>
@@ -846,7 +846,7 @@ function renderShop(){
       ${p.id === "math" && !memberOn() ? `<p class="mem-note">🍰 點心會員購買享 9 折</p>` : ""}
       ${p.stepNote ? `<p class="notice" style="margin:0">📌 ${p.stepNote}${opts.length > 1 ? "，可以一次選好幾份" : ""}</p>` : ""}
       <div>${rows}</div>
-      ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
+      ${p.paperPrice ? `<p class="ship-note">紙本內頁是黑白印刷，以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
     </div>`; }).join("");
 }
 function setQty(code, n){

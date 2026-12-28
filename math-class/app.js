@@ -3,8 +3,8 @@
 const SITE='https://vanessa01210.github.io/crispyyyyytutor/',THREADS='https://www.threads.com/@crispyyyyy0121';
 /* ===== 可自行修改的設定 ===== */
 const LINE_OA='';   // 有 LINE 官方帳號的話，把加好友連結貼在這裡（例如 https://lin.ee/xxxx），結果頁會多一顆「加 LINE」按鈕
-const TRIAL={g3a:'1_5Ku41pqjLFLK5-t9FHDOC-LG50G9Z5_',g3b:'1R05LTmw8IJ3V_QwXdU_8JJCerwCFK3sX',g4a:'1ku6F8mZiKa6l1L6R2uScJVYG0RZNzU6i',g4b:'1k8yyzGPRId8HkCpJLi7FaW02IqjLwwUd',g5a:'1Cmw13a9vnlQdxuEIk1LqrwT6nL4v6pob',g5b:'1kr7XxwsIUo1oB0qfXMdflkthy7WR2GDA',g6a:'1YNhvYY3MqsZGampuMHGww-XiGtbEB6A8',g6b:'11ejop4rqEDuTh--BJ-vy0GNKkXVezfu6'};   // 《加點心》各冊試閱檔（Google 雲端檔案 ID）
-const trialURL=(g,sem)=>TRIAL[g+sem]?`https://drive.google.com/file/d/${TRIAL[g+sem]}/view`:SITE;
+const TRIAL={g3a:1,g3b:1,g4a:1,g4b:1,g5a:1,g5b:1,g6a:1,g6b:1};   // 有試閱的《加點心》各冊
+const trialURL=(g,sem)=>TRIAL[g+sem]?`${SITE}trial/#math-${g.slice(1)}${sem}`:SITE;
 const SEMN={a:'上學期',b:'下學期'};
 const D=window.ISLAND,DG=window.DIAG,GD=window.GUIDE,GR=window.GENREF,GEN=window.GEN,MU=window.MU;
 const app=document.getElementById('app');

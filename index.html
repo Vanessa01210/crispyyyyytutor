@@ -670,7 +670,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=1223w"></script>
+<script src="data.js?v=1229"></script>
 <script src="susu.js?v=1223h"></script>
 <script>
 /* 看更多：展開後按鈕消失 */
@@ -773,7 +773,7 @@ function renderShopCards(){
       <h3 style="margin:0">${p.name}</h3>${p.id === "math" ? (memberOn() ? `<p class="mem-note">🍰 你是會員，這本講義 9 折</p>` : `<p class="mem-note">🍰 點心會員購買享 9 折</p>`) : ""}
       <p>${p.desc}</p>
       <div class="price" id="price-${p.id}">${p.paperPrice ? `電子檔 NT$ ${p.options[0].price}${p.options.some(o => !o.hidden && saleOf(p, o) != null) ? `<span class="paper-price sale-note">下學期電子檔早鳥價 NT$ ${Math.min(...p.options.filter(o => !o.hidden && saleOf(p, o) != null).map(o => saleOf(p, o)))}</span>` : ""}<span class="paper-price">紙本 NT$ ${p.paperPrice}</span>` : priceText(p)}</div>
-      ${p.paperPrice ? `<p class="ship-note">紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
+      ${p.paperPrice ? `<p class="ship-note">紙本內頁是黑白印刷，以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
       ${p.preview ? `<a class="trial" target="_blank" rel="noopener" href="${viewUrl(p.preview)}">📖 免費試閱</a>` : ""}
       ${p.previews ? `<div class="trials">📖 免費試閱：${p.previews.map(([t,id]) => `<a target="_blank" rel="noopener" href="${viewUrl(id)}">${t}</a>`).join("")}</div>` : ""}
       ${!p.steps && p.options.some(o => o.preview && !o.hidden) ? `<div class="trials">📖 免費試閱：${p.options.filter(o => o.preview && !o.hidden).map(o => `<a target="_blank" rel="noopener" href="${viewUrl(o.preview)}">${o.short || o.label}</a>`).join("")}</div>` : ""}
