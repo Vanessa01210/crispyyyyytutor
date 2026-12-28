@@ -77,33 +77,34 @@ dialog button{position:fixed;right:14px;top:14px;min-height:46px;padding:6px 20p
     <h2 id="bt">國小版</h2>
     <p id="bd"></p>
     <ul>
-      <li>8 篇文章，都是真實的動物新聞</li>
-      <li>每篇 6 頁：讀文章、學方法、做題目、練習寫作</li>
+      <li>四個主題各一本：自然與動物、公民與平等、生活與文化、科學與環境</li>
+      <li>每本 8 篇文章，都從真實的新聞改寫</li>
+      <li id="bp"></li>
       <li>書末有每一題的解答和說明</li>
     </ul>
-    <p>紙本，整本 62 頁（含封面），<span style="white-space:nowrap">一本 120～150 元</span>。現在開放預購登記。</p>
-    <p>想要的話，到 Threads 的預購貼文留言「<span id="kw">國小</span>」，酥酥老師會私訊你價格和購買方式。</p>
+    <p>紙本，<span id="bn"></span>，彩色封面、內頁黑白印刷。現在開放預購。</p>
+    <ul id="pr"></ul>
     <div class="acts">
-      <a class="btn" href="https://www.threads.com/@crispyyyyy0121" target="_blank" rel="noopener">到 Threads 登記</a>
-      <a class="btn ghost" id="pdf" href="trial-elementary.pdf" target="_blank" rel="noopener">開啟試閱 PDF</a>
+      <a class="btn" id="buy" href="../#shop">到網站選書</a>
+      <a class="btn ghost" id="pdf" href="trial-elementary.pdf?v=1230" target="_blank" rel="noopener">開啟試閱 PDF</a>
     </div>
   </section>
 </main>
 <footer>試閱內容版權所有，請不要翻印或轉賣。<br>IG、Threads @crispyyyyy0121</footer>
 <dialog id="big" aria-label="放大的頁面"><button type="button" id="close">關閉</button><div class="sc"><img id="bigimg" alt=""></div></dialog>
-<script>
-const NAMES=['封面','怎麼用這本書','目錄','讀文章','讀文章','詞語和方法','練習題','練習題','寫作練習','解答和說明','封底'];
+<script>const BASE=['封面','怎麼用這本書','目錄','讀文章','讀文章','詞語和方法','練習題','練習題','寫作練習'];
+const PG={elementary:[...BASE,'解答和說明','封底'],junior:[...BASE,'進階挑戰','解答和說明','進階題解答','封底']};let NAMES=PG.elementary;
 const V={
-  elementary:{k:'e',t:'國小版',w:'國小',d:'文章比較短，生詞附注音，教孩子找原因、抓重點、看懂數字。'},
-  junior:{k:'j',t:'國中版',w:'國中',d:'文章比較長，多了圖表題，每篇還有一段古文，可以和文章互相比較。'}
+  elementary:{k:'e',t:'國小版',w:'國小',d:'文章比較短，生詞附注音，教孩子找原因、抓重點、看懂數字。',p:'每篇 6 頁：讀文章、學方法、做題目、練習寫作',n:'整本 62 頁（含封面）',r:['單本 180 元，運費 60 元','任選三本 500 元，運費 60 元','四本全套 680 元，免運費']},
+  junior:{k:'j',t:'國中版',w:'國中',d:'文章比較長，多了圖表題，每篇還有一段古文，可以和文章互相比較。',p:'每篇 7 頁：讀文章、學方法、做題目、練習寫作，再加深成語和國學',n:'整本 72 頁（含封面）',r:['單本 200 元，運費 60 元','任選三本 560 元，運費 60 元','四本全套 760 元，免運費']}
 };
 const $=i=>document.getElementById(i),track=$('track');let cur=0,n=NAMES.length;
 function show(v){
-  const b=V[v];document.body.className=v;
+  const b=V[v];NAMES=PG[v];n=NAMES.length;document.body.className=v;
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
-  track.innerHTML=NAMES.map((t,i)=>`<button type="button" aria-label="放大第 ${i+1} 頁：${t}"><img src="p/${b.k}${String(i+1).padStart(2,'0')}.jpg" alt="${b.t}${t}" width="1100" height="1556" ${i>1?'loading="lazy"':''}></button>`).join('');
+  track.innerHTML=NAMES.map((t,i)=>`<button type="button" aria-label="放大第 ${i+1} 頁：${t}"><img src="q/${b.k}${String(i+1).padStart(2,'0')}.jpg" alt="${b.t}${t}" width="1100" height="1556" ${i>1?'loading="lazy"':''}></button>`).join('');
   track.scrollLeft=0;cur=0;label();
-  $('bt').textContent=b.t;$('bd').textContent=b.d;$('kw').textContent=b.w;$('pdf').href='trial-'+v+'.pdf';
+  $('bt').textContent=b.t;$('bd').textContent=b.d;$('bp').textContent=b.p;$('bn').textContent=b.n;$('pr').innerHTML=b.r.map(x=>`<li>${x}</li>`).join('');$('pdf').href='trial-'+v+'.pdf?v=1230';
 }
 function label(){$('where').innerHTML=`${cur+1}／${n}<br>${NAMES[cur]}`;$('prev').disabled=cur===0;$('next').disabled=cur===n-1}
 function step(){return track.children[1].offsetLeft-track.children[0].offsetLeft}
@@ -116,6 +117,8 @@ $('close').onclick=()=>$('big').close();
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.v);show(b.dataset.v)});
 const fromHash=()=>show(location.hash==='#junior'?'junior':'elementary');addEventListener('hashchange',fromHash);fromHash();
 </script>
+
+<script>document.getElementById("buy").onclick=()=>{try{localStorage.setItem("susu-shop-g",document.body.className==="junior"?"國中":"all")}catch(e){}};</script>
 <script src="../stat.js?v=1228"></script>
 </body>
 </html>

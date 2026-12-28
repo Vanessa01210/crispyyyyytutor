@@ -92,7 +92,6 @@ const gradesOf=o=>o.label.match(/[二三四五六](?=、|年級)/g)||G;
 const ALL=PRODUCTS.flatMap(p=>p.options.filter(o=>!o.hidden&&T[o.code]).map(o=>({p,o,c:o.code,g:gradesOf(o)})));
 const short=x=>x.p.id==='math'?'數學 '+x.o.label.replace(/^.年級/,''):x.p.id==='reading'?'國語閱讀講義':x.o.label.replace(/^.*(期.考)）｜.年級\s*(..)（(.*)）$/,'$2（$3）$1');
 let g='',cur=0,code='',N=[];
-try{if(/preview\.html/.test(document.referrer))sessionStorage.setItem('susu-from','preview.html');}catch(e){}
 function show(c){
   const x=ALL.find(i=>i.c===c)||ALL[0];code=x.c;if(!x.g.includes(g))g=x.g[0];N=T[code].n;
   $('gs').innerHTML=G.map(k=>`<button type="button" data-g="${k}" aria-pressed="${k===g}">${k}年級</button>`).join('');
@@ -104,7 +103,6 @@ function show(c){
   $('bw').textContent=x.p.paperPrice?'紙本內頁是黑白印刷，試閱的內頁也用黑白呈現。':'試閱的內頁用黑白呈現。';
   $('bt').textContent=x.p.steps?short(x).replace(/）.*/,'）')+'考前複習包':x.p.name;$('bd').textContent=x.p.desc;
   $('pdf').href=`../trials/${T[code].pdf}.pdf?v=1229`;
-  let b='';try{b=sessionStorage.getItem('susu-from')||''}catch(e){}$('buy').href='../'+b+'#shop';
 }
 function label(){$('where').innerHTML=`${cur+1}／${N.length}<br>${N[cur]}`;$('prev').disabled=cur===0;$('next').disabled=cur===N.length-1}
 function step(){return track.children[1].offsetLeft-track.children[0].offsetLeft}
