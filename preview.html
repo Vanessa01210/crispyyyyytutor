@@ -451,6 +451,18 @@ section{padding:92px 0}.res-section{background:none;border:0}
 .sg-tip{text-align:center;margin:-14px 0 24px;font-size:16px;color:var(--sage-dark)}
 .pq{display:flex;align-items:center;justify-content:space-between;min-width:0;padding:3px;background:var(--pink-dark);border-color:var(--pink-dark);color:#fff;text-align:center;cursor:default}
 .pq button{width:36px;height:46px;padding:0;flex:none;border:0;border-radius:11px;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-size:22px;cursor:pointer}.pq span{white-space:nowrap;font-size:15px}.pq i{font-size:13px!important}
+.pn small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
+.bk-card{grid-column:1/-1}.shop-grid>.bk-card:only-child{max-width:none}
+.bk-vers{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px}.bk-vers button{font:inherit;font-size:18px;min-height:48px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);cursor:pointer}.bk-vers button[aria-pressed=true]{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff}
+.bk-info{font-size:16px}.bk-info b{font-weight:400;color:var(--sage-dark)}
+.bk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.bk{display:flex;flex-direction:column;gap:4px;text-align:center;border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--paper)}.bk.on{border-color:var(--pink-dark);background:var(--pink-soft)}
+.bk-c{border:0;padding:0;background:none;cursor:pointer;border-radius:6px;overflow:hidden}.bk img{width:100%;height:auto;aspect-ratio:210/297;object-fit:cover;display:block}
+.bk>b{font-weight:400;font-size:18px;line-height:1.4}.bk>small{font-size:14px;line-height:1.5;color:var(--muted);flex:1}.bk .pb{min-width:0;width:100%}
+.bk-rates{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px;font-size:16px}.bk-rates li{border:2px dashed var(--line);border-radius:12px;padding:4px 12px}.bk-rates li.on{border:2px solid var(--pink-dark);background:var(--pink-soft)}
+.bk-now{font-size:18px}.bk-now b{font-weight:400;font-size:24px;color:var(--pink-dark)}
+.upsell{background:var(--honey-soft);border-radius:14px;padding:10px 14px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:16px}.upsell button{font:inherit;font-size:16px;min-height:44px;padding:4px 16px;border-radius:99px;border:2px solid var(--pink-dark);background:var(--card);color:var(--pink-dark);cursor:pointer}
+@media(max-width:700px){.bk-grid{grid-template-columns:1fr 1fr;gap:14px 12px}.bk{padding:8px}}
 .pb s{color:var(--muted);font-size:14px;margin-left:5px}.pb small{display:block;font-size:13px;color:var(--muted)}
 .pb[aria-pressed=true]{background:var(--pink-dark);border-color:var(--pink-dark);color:#fff}.pb[aria-pressed=true] s,.pb[aria-pressed=true] small{color:#fff}
 .cart-fab{gap:10px}
@@ -642,7 +654,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
         <div><b>1</b>選年級<br>點選教材</div>
         <div><b>2</b>依畫面上的<br>帳號匯款</div>
         <div><b>3</b>填寫 Email<br>與匯款末五碼</div>
-        <div><b>4</b>確認入帳後<br>寄送檔案</div>
+        <div><b>4</b>確認入帳後<br>寄送檔案或紙本</div>
       </div>
     </div>
   </section>
@@ -717,7 +729,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=1229"></script>
+<script src="data.js?v=1230"></script>
 <script>SITE.ORDER_API_URL = "";</script>
 <script src="susu.js?v=1223h"></script>
 <script>
@@ -814,21 +826,21 @@ function priceText(p){
   return (lo === hi ? `NT$ ${lo}` : `NT$ ${lo}～${hi}`) + (allSale && lo === hi ? `<s class="orig">原價 ${orig}</s>` : "");
 }
 let shopG = ""; try { shopG = localStorage.getItem("susu-shop-g") || ""; } catch(e) {}
-const SHOP_GRADES = ["二","三","四","五","六"], oneG = () => SHOP_GRADES.includes(shopG);
+const SHOP_GRADES = ["二","三","四","五","六","國中"], ELEM = SHOP_GRADES.slice(0, 5), oneG = () => SHOP_GRADES.includes(shopG);
 const qty = code => cart.filter(c => c === code).length;
-const gradesOf = o => o.label.match(/[二三四五六](?=、|年級)/g) || SHOP_GRADES;      // 從品項名稱看適合幾年級
+const gradesOf = o => o.ver ? (o.ver === "j" ? ["國中"] : ELEM) : o.label.match(/[二三四五六](?=、|年級)/g) || ELEM;      // 從品項名稱看適合幾年級
 function setShopGrade(g){ shopG = g; try { localStorage.setItem("susu-shop-g", g); } catch(e) {} renderShop(); }
-function buyBtn(code, label){
+function buyBtn(code, label, onLabel = label){
   const it = findOption(code), on = cart.includes(code), old = it.mem ? (it.paper ? (it.o.paperPrice || it.p.paperPrice) : it.orig) : it.sale != null ? it.orig : null;
   const why = it.mem ? "會員 9 折" : "";
-  if (on && it.paper) return `<div class="pb pq" role="group" aria-label="${it.o.label} 紙本數量"><button type="button" data-code="${code}" onclick="setQty('${code}',${qty(code) - 1})" aria-label="少一本">−</button><span><i>${label}×${qty(code)}</i>$${it.price * qty(code)}</span><button type="button" data-plus="${code}" onclick="setQty('${code}',${qty(code) + 1})" aria-label="多一本">＋</button></div>`;
+  if (on && it.paper) return `<div class="pb pq" role="group" aria-label="${it.o.label} 紙本數量"><button type="button" data-code="${code}" onclick="setQty('${code}',${qty(code) - 1})" aria-label="少一本">−</button><span><i>${onLabel}×${qty(code)}</i>$${it.price * qty(code)}</span><button type="button" data-plus="${code}" onclick="setQty('${code}',${qty(code) + 1})" aria-label="多一本">＋</button></div>`;
   return `<button type="button" class="pb" aria-pressed="${on}" data-code="${code}" onclick="toggleItem('${code}')">${label ? `<i>${on ? "✓ " : ""}${label}</i>` : on ? "✓ " : ""}$${it.price}${old != null && old !== it.price ? `<s>$${old}</s>` : ""}${why ? `<small>${why}</small>` : ""}</button>`;
 }
 const trialLink = (id, t = "試閱") => id ? `<a target="_blank" rel="noopener" href="${viewUrl(id)}">${t}</a>` : "";
 function renderShop(){
-  document.getElementById("shopGrade").innerHTML = `<p class="sg-ask" id="sgAsk">孩子幾年級？</p><div class="sg" role="group" aria-labelledby="sgAsk">${SHOP_GRADES.map(g => { const n = cart.filter(c => gradesOf(findOption(c).o).includes(g)).length; return `<button type="button" aria-pressed="${shopG === g}" onclick="setShopGrade('${g}')">${g}年級${n ? `<em aria-label="已選 ${n} 份">${n}</em>` : ""}</button>`; }).join("")}<button type="button" aria-pressed="${shopG === "all"}" onclick="setShopGrade('all')">看全部</button></div>${cart.length ? `<p class="sg-tip">已選 ${cart.length} 份。要買其他年級，直接換年級再點，選好的會留著。</p>` : ""}`;
+  document.getElementById("shopGrade").innerHTML = `<p class="sg-ask" id="sgAsk">孩子幾年級？</p><div class="sg" role="group" aria-labelledby="sgAsk">${SHOP_GRADES.map(g => { const n = cart.filter(c => { const G = gradesOf(findOption(c).o); return G.length < 3 && G.includes(g); }).length; return `<button type="button" aria-pressed="${shopG === g}" onclick="setShopGrade('${g}')">${g === "國中" ? g : g + "年級"}${n ? `<em aria-label="已選 ${n} 份">${n}</em>` : ""}</button>`; }).join("")}<button type="button" aria-pressed="${shopG === "all"}" onclick="setShopGrade('all')">看全部</button></div>${cart.length ? `<p class="sg-tip">已選 ${cart.length} 份。要買其他年級，直接換年級再點，選好的會留著。</p>` : ""}`;
   const tapes = ["", "sage", "honey"];
-  document.getElementById("shopGrid").innerHTML = PRODUCTS.filter(p => !p.hidden).map((p,k) => {
+  document.getElementById("shopGrid").innerHTML = booksCard() + PRODUCTS.filter(p => !p.hidden).map((p,k) => {
     const all = p.options.filter(o => !o.hidden), opts = oneG() ? all.filter(o => gradesOf(o).includes(shopG)) : all;
     if (!opts.length) return "";
     const subs = ["國語","社會","自然"].filter(x => p.steps && opts.some(o => o.label.includes(x)));
@@ -839,7 +851,7 @@ function renderShop(){
     const rows = opts.map(o => {
       const cut = o.label.split("｜"), group = cut.length > 1 ? cut[0] : "", name = oneG() ? (cut[1] || cut[0]).replace(/^[二三四五六]年級\s*/, "") : cut[1] || cut[0];
       const h = group && group !== last ? `<div class="pg">${group}</div>` : ""; last = group;
-      return h + `<div class="pi${p.paperPrice ? " two" : ""}"><div class="pn">${name}${trialLink(o.preview || (p.previewFor === o.code ? p.preview : ""))}</div>${p.paperPrice ? buyBtn(o.code, "電子檔") + buyBtn(o.code + "-paper", "紙本") : buyBtn(o.code, "")}</div>`;
+      return h + `<div class="pi${p.paperPrice ? " two" : ""}"><div class="pn">${name}${trialLink(o.preview)}${o.range ? `<small>${o.range}</small>` : ""}</div>${p.paperPrice ? buyBtn(o.code, "電子檔") + buyBtn(o.code + "-paper", "紙本") : buyBtn(o.code, "")}</div>`;
     }).join("");
     return `<div class="card product">${top}
       <p>${p.desc}</p>
@@ -848,6 +860,50 @@ function renderShop(){
       <div>${rows}</div>
       ${p.paperPrice ? `<p class="ship-note">紙本內頁是黑白印刷，以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE} 另計（一筆訂單只收一次）</p>` : ""}
     </div>`; }).join("");
+}
+/* ---------- 《文章讀心術》：點封面選書，合購價自動算 ---------- */
+const MIND = PRODUCTS.find(p => p.books), cnt = (code, c = cart) => c.filter(x => x === code).length;
+let bkVer = "e";
+const verBooks = k => MIND.options.filter(o => o.ver === k && !o.hidden);
+/* 同版本 n 本怎麼算最便宜：四本不同的湊成全套，其餘每三本一組，剩下算單本 */
+function deal(k, c = cart){
+  const v = MIND.versions.find(x => x.key === k), bs = verBooks(k), q = bs.map(o => cnt(o.code + "-paper", c)), n = q.reduce((a, b) => a + b, 0), one = bs[0].price, sets = Math.min(...q);
+  let best = n * one;
+  for (let f = 0; f <= sets; f++) { const r = n - 4 * f; best = Math.min(best, f * v.bundle[4] + Math.floor(r / 3) * v.bundle[3] + r % 3 * one); }
+  return { v, n, one, full: n * one, total: best, set: sets > 0 };
+}
+const bundleOff = (c = cart) => MIND ? MIND.versions.reduce((s, v) => { const d = deal(v.key, c); return s + d.full - d.total; }, 0) : 0;
+const freeShip = (c = cart) => !!MIND && MIND.versions.some(v => deal(v.key, c).set);
+/* 訂單裡每一行的實收金額：合購價平均分給同版本的每一本 */
+function linePaid(code){
+  const it = findOption(code), n = qty(code); if (!it.p.books) return { price: it.price * n, note: "" };
+  const d = deal(it.o.ver), list = cart.filter(c => { const x = findOption(c); return x.p.books && x.o.ver === it.o.ver; }), base = Math.floor(d.total / d.n), more = d.total % d.n;
+  return { price: list.reduce((s, c, i) => s + (c === code ? base + (i < more ? 1 : 0) : 0), 0), note: d.total < d.full ? "（合購價）" : "" };
+}
+const PRE = () => MIND && MIND.preorder && MIND.preorder.open ? MIND.preorder : null;
+const shipWhen = () => PRE() ? `預購結束後統一印製${PRE().ship ? `，預計 ${PRE().ship} 起寄出` : "，再依序寄出"}。` : "";
+const preNote = () => PRE() && cart.some(c => findOption(c)?.p.books) ? `<br>《文章讀心術》是預購商品，${shipWhen()}` : "";
+const onlyPaper = () => cart.length > 0 && cart.every(c => /-paper$/.test(c));
+function setVer(k){ bkVer = k; renderShop(); }
+function booksCard(){
+  if (!MIND) return "";
+  const tag = PRE() ? `<div class="meta"><span class="pill promo">預購中${PRE().end ? `・到 ${PRE().end} 截止` : ""}</span></div>` : "", top = `<span class="tape"></span>${tag}<h3 style="margin:0">${MIND.name}</h3><p>${MIND.desc}</p>`;
+  if (!shopG) return `<div class="card product brief">${top}<div class="price">紙本 NT$ ${Math.min(...MIND.options.map(o => o.price))} 起</div></div>`;
+  const both = shopG === "all", k = both ? bkVer : shopG === "國中" ? "j" : "e", d = deal(k), v = d.v, rate = (on, t) => `<li class="${on ? "on" : ""}">${t}</li>`;
+  return `<div class="card product bk-card">${top}
+    ${both ? `<div class="bk-vers" role="group" aria-label="選擇版本">${MIND.versions.map(x => `<button type="button" aria-pressed="${x.key === k}" onclick="setVer('${x.key}')">${x.name}</button>`).join("")}</div>` : ""}
+    <p class="bk-info"><b>${v.name}</b>　${v.info}彩色封面，內頁黑白印刷。 <a class="trial" target="_blank" rel="noopener" href="${v.trial.replace("/#","/new.html#")}">📖 免費試閱一整篇</a></p>
+    <div class="bk-grid">${verBooks(k).map(o => { const c = o.code + "-paper", on = cart.includes(c); return `<div class="bk${on ? " on" : ""}"><button type="button" class="bk-c" onclick="${on ? `setQty('${c}',${qty(c) + 1})` : `toggleItem('${c}')`}" aria-label="${on ? "再加一本" : "選"}${v.name}《${o.topic}》"><img src="img/books/${o.code.replace("mind-", "")}.webp" alt="" width="420" height="594" loading="lazy"></button><b>${o.topic}</b><small>${o.hint}等 8 篇</small>${buyBtn(c, "", "已選")}</div>`; }).join("")}</div>
+    <ul class="bk-rates">${rate(d.n > 0 && d.total === d.full, `單本 ${d.one} 元`)}${rate(d.total < d.full && !d.set, `同版本任選三本 ${v.bundle[3]} 元`)}${rate(d.set, `四本全套 ${v.bundle[4]} 元，免運費`)}</ul>
+    ${d.n ? `<p class="bk-now" aria-live="polite">${v.name}已選 ${d.n} 本，<b>NT$ ${d.total}</b>${d.total < d.full ? `<s class="orig">原價 ${d.full}</s>` : ""}${freeShip() ? "，免運費" : ""}</p>` : ""}
+    <p class="ship-note">${shipWhen()}紙本以 7-11 店到店寄送，運費 NT$ ${SHIP_FEE}，一筆訂單只收一次。</p></div>`;
+}
+/* 差一本就是全套時，提醒再加多少元 */
+function upsell(){
+  if (!MIND) return "";
+  return MIND.versions.map(v => { const miss = verBooks(v.key).filter(o => !cart.includes(o.code + "-paper")); if (miss.length !== 1) return "";
+    const c = miss[0].code + "-paper", more = totalOf([...cart, c]) - total();
+    return `<div class="upsell"><span>再加 ${more} 元，就能帶走${v.name}全套四本（含免運費）</span><button type="button" onclick="cart=[...cart,'${c}'];saveCart();renderShop();renderModal()">加《${miss[0].topic}》</button></div>`; }).join("");
 }
 function setQty(code, n){
   if (n > 20) { toast("超過 20 本請私訊老師"); return; }
@@ -889,10 +945,11 @@ function resumeOrder(n){
   const p = pend(); if (!p) return updateFab();
   keptCart = cart; cart = p.cart; Object.assign(form, p.form); priceDay = p.day; showModal(n);
 }
-const subtotal = () => cart.reduce((s,c) => s + (findOption(c)?.price || 0), 0);
-const shipFee = () => hasPaper() ? SHIP_FEE : 0;
-const total = () => subtotal() + shipFee();
-const sumRows = () => `${hasPaper() ? `<div class="sub-row"><span>商品小計</span><span>NT$ ${subtotal()}</span></div><div class="sub-row"><span>7-11 店到店運費</span><span>NT$ ${shipFee()}</span></div>` : ""}<div class="total"><span>合計</span><span>NT$ ${total()}</span></div>`;
+const subOf = L => L.reduce((s,c) => s + (findOption(c)?.price || 0), 0);
+const shipOf = L => L.some(c => /-paper$/.test(c)) && !freeShip(L) ? SHIP_FEE : 0;
+const totalOf = L => subOf(L) - bundleOff(L) + shipOf(L);
+const subtotal = () => subOf(cart), shipFee = () => shipOf(cart), total = () => totalOf(cart);
+const sumRows = () => `${hasPaper() ? `<div class="sub-row"><span>商品小計</span><span>NT$ ${subtotal()}</span></div>${bundleOff() ? `<div class="sub-row"><span>《文章讀心術》合購優惠</span><span>－NT$ ${bundleOff()}</span></div>` : ""}<div class="sub-row"><span>7-11 店到店運費</span><span>${shipFee() ? `NT$ ${shipFee()}` : "免運費"}</span></div>` : ""}<div class="total"><span>合計</span><span>NT$ ${total()}</span></div>`;
 
 /* ---------- 點心會員：單獨結帳，不影響購物車裡的教材 ---------- */
 let memGrade = "", keptCart = null;
@@ -903,7 +960,7 @@ function joinMember(){ if (!memGrade) { toast("請先選孩子的年級"); retur
 function restoreCart(){ if (keptCart) { cart = memOrder() ? keptCart : [...keptCart.filter(c => !cart.includes(c)), ...cart]; keptCart = null; saveCart(); } }
 
 /* ---------- 結帳流程 ---------- */
-let step = 1, form = {name:"", email:"", last5:"", paidDate:"", note:"", shipName:"", shipPhone:"", shipStore:"", kid:"", acc:""}, lastMem = false, lastOrderId = "", lastHadPaper = false;
+let step = 1, form = {name:"", email:"", last5:"", paidDate:"", note:"", shipName:"", shipPhone:"", shipStore:"", kid:"", acc:""}, lastMem = false, lastOrderId = "", lastHadPaper = false, lastOnlyPaper = false, lastPre = "";
 function openCheckout(){ priceDay = null; showModal(1); }
 function showModal(n){ document.getElementById("toast").classList.remove("show"); step = n; renderModal(); document.getElementById("overlay").classList.add("open"); document.body.style.overflow="hidden"; }
 function closeCheckout(){ if (step === 2 || step === 3) savePend(); restoreCart(); priceDay = null; pendHide = false; updateFab(); renderShop(); document.getElementById("overlay").classList.remove("open"); document.body.style.overflow=""; }
@@ -916,21 +973,21 @@ function renderModal(){
     m.innerHTML = head("確認品項") + stepsBar() + (cart.length ? [...new Set(cart)].map(c => {
       const it = findOption(c);
       return it ? `<div class="line-item"><div>${it.p.name}<small>${it.o.label}${qty(c) > 1 ? ` × ${qty(c)} 本` : ""}${it.fmt ? `　<span class="pill ${it.paper ? "h" : "s"}">${it.fmt}</span>` : ""}</small></div><div>${it.mem ? `<span class="pill s">會員 9 折</span> <s class="orig-s">$${it.paper ? (it.o.paperPrice || it.p.paperPrice) * qty(c) : it.orig}</s> ` : it.sale != null ? `<s class="orig-s">$${it.orig}</s> ` : ""}$${it.price * qty(c)} ${it.p.single ? "" : `<button class="rm" onclick="removeItem('${c}')">移除</button>`}</div></div>` : "";
-    }).join("") + (cart.some(c => findOption(c)?.p.steps) ? `<p class="notice" style="margin:10px 0 0">📌 請再確認<b>年級、考試範圍和版本</b>，跟孩子的課本一樣喔！</p>` : "") + sumRows() + `
+    }).join("") + (cart.some(c => findOption(c)?.p.steps) ? `<p class="notice" style="margin:10px 0 0">📌 請再確認<b>年級、考試範圍和版本</b>，跟孩子的課本一樣喔！</p>` : "") + sumRows() + upsell() + `
       <div class="modal-actions"><button class="btn btn-ghost" onclick="closeCheckout()">繼續選購</button><button class="btn btn-primary" onclick="step=2;renderModal()">下一步：匯款</button></div>`
       : `<div class="empty">購物車是空的</div>`);
   }
   if (step === 2) {
     savePend();
     m.innerHTML = head("匯款資訊") + stepsBar() + `
-      <p style="margin:0 0 10px">請匯款 <span style="color:var(--pink-dark);font-size:24px">NT$ ${total()}</span> 至以下帳戶：${hasPaper() ? `<br><small style="color:var(--muted)">（含 7-11 店到店運費 NT$ ${shipFee()}）</small>` : ""}</p>
+      <p style="margin:0 0 10px">請匯款 <span style="color:var(--pink-dark);font-size:24px">NT$ ${total()}</span> 至以下帳戶：${hasPaper() ? `<br><small style="color:var(--muted)">${shipFee() ? `（含 7-11 店到店運費 NT$ ${shipFee()}）` : "（免運費）"}</small>` : ""}</p>
       <div class="bank"><dl>
         <dt>銀行</dt><dd>${b.bankName}</dd><dt>銀行代碼</dt><dd>${b.bankCode}<button class="copy" onclick="copyText('${b.bankCode}','已複製銀行代碼')">複製</button></dd><dt>分行</dt><dd>${b.branch}</dd>
         <dt>帳號</dt><dd>${b.account}<button class="copy" onclick="copyText('${b.account.replace(/\D/g,"")}')">複製</button></dd>
         ${b.holder ? `<dt>戶名</dt><dd>${b.holder}</dd>` : ""}
       </dl></div>
       <p class="keep-tip">🔖 去匯款沒關係，回到這個網站就可以接著填資料，不用重選。</p>
-      <p class="notice">${b.note}</p>
+      <p class="notice">${onlyPaper() ? "匯款後請填寫下一頁的表單，紙本會以 7-11 店到店寄出。" : b.note}${preNote()}</p>
       <div class="modal-actions"><button class="btn btn-ghost" onclick="step=1;renderModal()">上一步</button><button class="btn btn-primary" onclick="step=3;renderModal()">已匯款，填資料</button></div>`;
   }
   if (step === 3) {
@@ -963,8 +1020,8 @@ function renderModal(){
     m.innerHTML = head("訂單已送出") + `
       <div class="success"><svg width="56" height="56"><use href="#i-heart"/></svg>
         <p>謝謝你的購買！你的訂單編號是</p><div class="order-id">${lastOrderId}</div>
-        <p class="notice">確認入帳後，${lastMem ? "代號和密碼會在 1～2 天內" : lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br></p>
-        <div class="spam-tip"><b>📬 請注意：${lastMem ? "信件" : "電子檔"}可能被當成垃圾郵件</b>因為是第一次收到我們的信，信箱可能會把它歸到「垃圾郵件」或「促銷內容」。<br><b class="em">訂購超過 2 天還沒收到${lastMem ? "開通信" : "檔案"}，請務必到信箱的垃圾郵件匣找一找</b>，找到後可以按「這不是垃圾郵件」。還是找不到的話，請私訊 IG ${SITE.contact.handle}。</div>
+        <p class="notice">確認入帳後，${lastMem ? "代號和密碼會在 1～2 天內" : lastOnlyPaper ? "紙本會以 7-11 店到店寄出，通知信會" : lastHadPaper ? "紙本會以 7-11 店到店寄出，電子檔與出貨通知" : "檔案會在 1～2 天內"}寄到<br>${esc(form.email)}<br>${lastPre}</p>
+        <div class="spam-tip"${lastOnlyPaper ? " hidden" : ""}><b>📬 請注意：${lastMem ? "信件" : "電子檔"}可能被當成垃圾郵件</b>因為是第一次收到我們的信，信箱可能會把它歸到「垃圾郵件」或「促銷內容」。<br><b class="em">訂購超過 2 天還沒收到${lastMem ? "開通信" : "檔案"}，請務必到信箱的垃圾郵件匣找一找</b>，找到後可以按「這不是垃圾郵件」。還是找不到的話，請私訊 IG ${SITE.contact.handle}。</div>
         <button class="btn btn-primary" style="margin-top:16px" onclick="closeCheckout()">完成</button></div>`;
   }
 }
@@ -984,13 +1041,13 @@ async function submitOrder(e){
   const d = new Date(), pad = n => String(n).padStart(2,"0");
   lastOrderId = `SU${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
   const payload = { orderId: lastOrderId, name: fd.name.trim(), email: fd.email.trim(), last5: fd.last5.trim(), paidDate: fd.paidDate, note: (mem ? `【點心會員】暱稱：${fd.kid.trim()}｜${findOption(cart[0]).o.label}｜${fd.acc.trim() ? `續約 ${fd.acc.trim()}` : "新開通"}　` : "") + (memberOn() && cart.some(c => findOption(c)?.mem) ? `【會員 ${SUSU.acct().code}】` : "") + (cart.some(c => qty(c) > 1) ? `【紙本數量：${[...new Set(cart)].filter(c => qty(c) > 1).map(c => `${findOption(c).o.label} ${qty(c)} 本`).join("、")}】` : "") + fd.note.trim(),
-    items: [...new Set(cart)].map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}${it.mem ? "（會員價）" : it.sale != null ? "（早鳥價）" : ""}${qty(c) > 1 ? ` ×${qty(c)} 本` : ""}`, price: it.price * qty(c), qty: qty(c), paper: it.paper}; }),
+    items: [...new Set(cart)].map(c => { const it = findOption(c); return {code:c, name:`${it.p.name}｜${it.o.label}${it.fmt ? `（${it.fmt}）` : ""}${it.mem ? "（會員價）" : it.sale != null ? "（早鳥價）" : ""}${qty(c) > 1 ? ` ×${qty(c)} 本` : ""}${linePaid(c).note}`, price: linePaid(c).price, qty: qty(c), paper: it.paper}; }),
     shippingFee: shipFee(), total: total(),
     shipping: paper ? { method: "7-11 店到店", name: fd.shipName.trim(), phone: fd.shipPhone.trim(), store: fd.shipStore.trim() } : null };
   const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = "送出中…";
   try {
     if (SITE.ORDER_API_URL) await fetch(SITE.ORDER_API_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) });
-    lastHadPaper = paper; lastMem = mem; const sent = cart; cart = (keptCart || []).filter(c => !sent.includes(c)); keptCart = null; dropPend(); saveCart(); step = 4; renderModal();
+    lastHadPaper = paper; lastOnlyPaper = onlyPaper(); lastPre = preNote(); lastMem = mem; const sent = cart; cart = (keptCart || []).filter(c => !sent.includes(c)); keptCart = null; dropPend(); saveCart(); step = 4; renderModal();
   } catch(err) { btn.disabled = false; btn.textContent = "送出訂單"; toast("送出失敗，請稍後再試或私訊 IG"); }
 }
 
