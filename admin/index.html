@@ -27,6 +27,12 @@ h1{font-weight:400;font-size:26px;margin:4px 0 2px}h2{font-weight:400;font-size:
 .wk{font-size:13px;color:var(--muted);margin-top:3px}
 .ask{border-top:1.5px dashed var(--line);padding:10px 0}.ask textarea{width:100%;margin-top:6px}
 .empty{color:var(--muted);text-align:center;padding:20px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:inherit;font-size:15px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:3px 14px;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--honey);border-color:#d9a54a}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.nums div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}.nums b{display:block;font-weight:400;font-size:28px;line-height:1.3}.nums small{font-size:13px;color:var(--muted)}
+.rk{margin-top:9px}.rk>p{display:flex;justify-content:space-between;gap:10px;margin:0;line-height:1.5}.rk>p span:last-child{white-space:nowrap}.bar{height:9px;border-radius:99px;background:#f1e8db;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--sage)}.rk:first-of-type .bar i{background:var(--pink)}
+.days{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:10px}.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;height:100%;color:var(--muted)}.days i{display:block;width:100%;background:var(--sage);border-radius:5px 5px 0 0;min-height:2px}
+.rule{display:block;white-space:pre;overflow:auto;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px;font:13px/1.6 ui-monospace,Menlo,monospace;max-height:240px}.steps{padding-left:22px;line-height:1.9;margin:6px 0}
+#shot{width:100%;max-width:360px;display:block;margin:12px auto;border:2px solid var(--line);border-radius:10px}
 </style>
 </head>
 <body>
@@ -64,8 +70,8 @@ async function boot(){
   U.onAuthStateChanged(auth, u => {
     if (unsub) { unsub(); unsub = null; }
     if (!u || u.isAnonymous || (u.email || "").toLowerCase() !== ADMIN) return signInView(u);
-    shopListen();
-    unsub = F.onSnapshot(F.collection(fs, `${COL}/students`), s => { list = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, e => { console.error(e); $("app").innerHTML = `<div class="card"><p>讀不到資料，可能是 Firebase 規則還沒加上。</p></div>`; });
+    shopListen(); if (localStorage.getItem("susu-st-off") == null) localStorage.setItem("susu-st-off", "1");
+    unsub = F.onSnapshot(F.collection(fs, `${COL}/students`), s => { const first = !list.length; list = s.docs.map(d => ({ id: d.id, ...d.data() })); if (tab !== "use" || first) render(); }, e => { console.error(e); $("app").innerHTML = `<div class="card"><p>讀不到資料，可能是 Firebase 規則還沒加上。</p></div>`; });
   });
 }
 function signInView(u){
@@ -92,13 +98,14 @@ function render(){
   const nq = list.reduce((n, s) => n + unans(s), 0), ns = list.filter(soon).length, np = (stamps || []).filter(r => !r.done).length;
   $("app").innerHTML = `<div class="tabs" role="tablist">
     <button role="tab" data-t="acct" aria-selected="${tab === "acct"}">學生與會員（${list.length}）</button>
+    <button role="tab" data-t="use" aria-selected="${tab === "use"}">使用狀況</button>
     <button role="tab" data-t="ask" aria-selected="${tab === "ask"}">問老師${nq ? `<span class="badge">${nq}</span>` : ""}</button>
     <button role="tab" data-t="due" aria-selected="${tab === "due"}">到期提醒${ns ? `<span class="badge">${ns}</span>` : ""}</button>
     <button role="tab" data-t="stamp" aria-selected="${tab === "stamp"}">換章${np ? `<span class="badge">${np}</span>` : ""}</button>
     <button role="tab" data-t="shop" aria-selected="${tab === "shop"}">寶物和兌換</button>
     <button role="tab" data-t="out" aria-selected="false" style="margin-left:auto">登出</button></div><div id="body"></div>`;
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { if (b.dataset.t === "out") return U.signOut(auth); tab = b.dataset.t; render(); });
-  ({ acct: acctView, ask: askView, due: dueView, stamp: stampView, shop: shopView })[tab]();
+  ({ acct: acctView, ask: askView, due: dueView, stamp: stampView, shop: shopView, use: useView })[tab]();
 }
 
 /* ---------- 學生與會員 ---------- */
@@ -219,7 +226,7 @@ const toInt = (v, min = 0) => Math.max(min, Math.floor(Number(v) || 0));
 const onSale = it => it.kind !== "bag" && it.saleMonth === thisMonth() && Number(it.salePrice) > 0 && Number(it.salePrice) < Number(it.price);
 const fmtT = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const C = n => F.collection(db.fs, `${COL}/${n}`), D = (...p) => F.doc(db.fs, `${COL}/${p.join("/")}`);
-const rr = () => { if (tab !== "acct" && !editing) render(); };
+const rr = () => { if (tab !== "acct" && tab !== "use" && !editing) render(); };
 function shopListen(){
   F.onSnapshot(F.query(C("stampRequests"), F.orderBy("at", "desc"), F.limit(150)), s => { stamps = s.docs.map(d => ({ id: d.id, ...d.data() })); rr(); }, e => { console.error(e); stamps = "err"; rr(); });
   F.onSnapshot(C("rewards"), s => { rewards = s.docs.map(d => ({ id: d.id, ...d.data() })); if (tab === "shop" && !editing) render(); }, e => { console.error(e); rewards = []; });
@@ -285,6 +292,110 @@ function shopView(){
   $("ssave").onclick = async () => { const lines = t => t.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 12); try { await F.setDoc(D("settings", "main"), { perClass: toInt($("sp").value, 1), earnRules: lines($("se").value), bonusRules: lines($("sb").value), redeemNote: $("sn").value.trim() }); toast("規則已儲存"); } catch (e) { alert("儲存失敗"); } };
   if ($("pshow")) $("pshow").onclick = () => { const v = $("pv"); const sh = v.textContent === pinCur; v.textContent = sh ? "•".repeat(pinCur.length) : pinCur; $("pshow").textContent = sh ? "顯示" : "隱藏"; };
   $("psave").onclick = async () => { const v = $("pn").value.replace(/\D/g, ""); if (!/^\d{4,6}$/.test(v)) return alert("請輸入 4～6 位數字"); try { await F.setDoc(D("private", "pin"), { pin: v }); toast("兌換密碼已更新"); } catch (e) { alert("儲存失敗"); } };
+}
+/* ---------- 使用狀況：讀每天的次數（stat.js 記的），只有次數，沒有個人資料 ---------- */
+let useD = null, useR = "week", useTest = "", shotKind = "";
+const SITEN = { home: "首頁", "math-class": "數學教室", english: "英文冒險", "daily-reading": "每日讀報", island: "蛻變小島", relax: "紓壓小屋", passport: "酥酥護照", "reading-book": "閱讀講義試閱" };
+const CATS = [["g", "小遊戲"], ["l", "數學動畫課"], ["u", "英文故事"], ["r", "每日讀報"], ["w", "蛻變小島"], ["f", "其他功能"], ["b", "教材與購買"], ["d", "免費資源（預覽或下載）"]];
+const RULE = `    // 網站使用統計：訪客只能把次數往上加，只有老師能看
+    match /artifacts/susu-reward-system/public/data/stats/{day} {
+      allow read: if request.auth != null
+        && request.auth.token.email == '${ADMIN}'
+        && request.auth.token.email_verified == true;
+      allow create: if day.matches('^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$')
+        && request.resource.data.keys().hasOnly(['v','s','ud','uw','um','ua','r2','p','pu','i','iu','src'])
+        && request.resource.data.v is int
+        && request.resource.data.v >= 0
+        && request.resource.data.v <= 300;
+      allow update: if request.resource.data.keys().hasOnly(['v','s','ud','uw','um','ua','r2','p','pu','i','iu','src'])
+        && request.resource.data.v is int
+        && request.resource.data.v >= resource.data.v
+        && request.resource.data.v <= resource.data.v + 300;
+    }`;
+const shiftDay = (d, n) => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const monday = d => shiftDay(d, -((new Date(d + "T00:00:00Z").getUTCDay() + 6) % 7));
+async function useLoad(){
+  try { const s = await F.getDocs(C("stats")); useD = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => /^\d{4}-\d\d-\d\d$/.test(d.id)).sort((a, b) => a.id < b.id ? -1 : 1); }
+  catch(e){ console.error(e); useD = e.code === "permission-denied" ? "rule" : "err"; }
+  if (Array.isArray(useD)) await useCheck();
+  if (tab === "use") render();
+}
+/* 用訪客的方式試寫一次（全部加 0，不會改到數字），看權限通不通 */
+async function useCheck(){
+  const n = "projects/susu-reward-shop/databases/(default)/documents/" + COL + "/stats/" + ymd(new Date());
+  try { const r = await fetch(`https://firestore.googleapis.com/v1/projects/susu-reward-shop/databases/(default)/documents:commit?key=${FB.apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes: [{ update: { name: n, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: "v", increment: { integerValue: "0" } }] }] }) });
+    useTest = r.ok ? "ok" : r.status === 403 ? "rule" : "err" + r.status; } catch(e){ useTest = "net"; }
+}
+function useSum(from, to){
+  const o = { v: 0, s: 0, ud: 0, uw: 0, um: 0, ua: 0, r2: 0, p: {}, pu: {}, i: {}, iu: {}, src: {} };
+  (Array.isArray(useD) ? useD : []).filter(d => d.id >= from && d.id <= to).forEach(d => Object.keys(o).forEach(k => { if (typeof o[k] === "number") o[k] += Number(d[k]) || 0; else Object.entries(d[k] || {}).forEach(([n, c]) => o[k][n] = (o[k][n] || 0) + (Number(c) || 0)); }));
+  return o;
+}
+function useRange(){
+  const t = ymd(new Date());
+  if (useR === "day") return { a: t, b: t, u: "ud", pa: shiftDay(t, -1), pb: shiftDay(t, -1), n: "今天", pn: "昨天" };
+  if (useR === "week") { const m = monday(t); return { a: m, b: t, u: "uw", pa: shiftDay(m, -7), pb: shiftDay(m, -1), n: "本週", pn: "上週" }; }
+  if (useR === "month") { const m = t.slice(0, 8) + "01", e = shiftDay(m, -1); return { a: m, b: t, u: "um", pa: e.slice(0, 8) + "01", pb: e, n: "本月", pn: "上月" }; }
+  return { a: "2026-01-01", b: "2099-12-31", u: "ua", n: "累計" };
+}
+const topN = (o, n = 8) => Object.entries(o).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n);
+const nf = n => Number(n || 0).toLocaleString("en-US");
+const rankH = (L, lab, sub) => { const m = L.length ? L[0][1] : 1; return L.map(([k, n]) => `<div class="rk"><p><span>${esc(lab(k))}</span><span>${nf(n)} 次${sub && sub[k] ? `<span class="small muted">・${nf(sub[k])} 台</span>` : ""}</span></p><div class="bar"><i style="width:${Math.max(2, n / m * 100)}%"></i></div></div>`).join(""); };
+const itemsOf = (o, c) => Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith(c + "|")));
+const itemName = k => { const [c, s, ...n] = k.split("|"); return n.join("|") + (c === "g" || c === "f" ? `（${SITEN[s] || s}）` : ""); };
+function useSetup(){
+  return `<div class="card"><h2>還差一步：到 Firebase 貼上設定</h2><p class="small muted" style="margin:0">貼好以後才會開始統計。建議用電腦做，大約 3 分鐘。</p>
+   <ol class="steps"><li>按「複製設定」。</li><li>按「打開 Firebase 規則」，用妳的 Google 帳號登入。</li><li>找到 <b style="font-weight:400;color:var(--pink-d)">match /databases/{database}/documents {</b> 這一行，在它的<b style="font-weight:400;color:var(--pink-d)">下一行</b>貼上。原本的內容都不要刪。</li><li>按右上角「發布」。</li><li>等 1 分鐘，回來按「檢查好了沒」。</li></ol>
+   <div class="row"><button class="btn p" id="rcopy">複製設定</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/susu-reward-shop/firestore/rules">打開 Firebase 規則</a><button class="btn g" id="rchk">檢查好了沒</button></div>
+   <details style="margin-top:10px"><summary class="small muted">看設定的內容</summary><code class="rule">${esc(RULE)}</code></details></div>`;
+}
+function useView(){
+  const B = $("body");
+  if (useD === null) { B.innerHTML = `<div class="card"><p class="muted">讀取中…</p></div>`; useLoad(); return; }
+  const re = async () => { useD = null; render(); };
+  if (useD === "rule" || useTest === "rule") { B.innerHTML = useSetup(); $("rchk").onclick = re; $("rcopy").onclick = async () => { try { await navigator.clipboard.writeText(RULE + "\n"); toast("已複製"); } catch(e){ prompt("複製這段文字", RULE); } }; return; }
+  if (useD === "err") { B.innerHTML = `<div class="card"><p>讀不到資料，請確認網路後再試一次。</p><button class="btn" id="rchk">再試一次</button></div>`; $("rchk").onclick = re; return; }
+  const R = useRange(), o = useSum(R.a, R.b), p = R.pa ? useSum(R.pa, R.pb) : null, all = useR === "all", t = ymd(new Date()), u = o[R.u], back = all ? o.r2 : Math.max(0, u - o.ua);
+  const cmp = (x, y) => p ? `<small>${R.pn} ${nf(y)}</small>` : "";
+  const first = useD.find(d => d.v > 0), ds = Array.from({ length: 14 }, (_, i) => shiftDay(t, i - 13)), dv = ds.map(d => (useD.find(x => x.id === d) || {}).v || 0), mx = Math.max(1, ...dv), off = localStorage.getItem("susu-st-off") === "1";
+  B.innerHTML = `<div class="card"><div class="seg">${[["day", "今天"], ["week", "本週"], ["month", "本月"], ["all", "累計"]].map(([k, n]) => `<button data-r="${k}" aria-pressed="${useR === k}">${n}</button>`).join("")}<button id="ure" style="margin-left:auto">重新讀取</button></div>
+    <div class="nums"><div><small>瀏覽次數</small><b>${nf(o.v)}</b>${cmp(o.v, p && p.v)}</div><div><small>不同裝置</small><b>${nf(u)}</b>${cmp(u, p && p[R.u])}</div><div><small>${all ? "來過 2 天以上" : "以前來過的"}</small><b>${nf(back)}</b>${u ? `<small>佔 ${Math.round(back / u * 100)}%</small>` : ""}</div></div>
+    ${useTest === "ok" ? "" : `<p class="small" style="color:var(--seal);margin:10px 0 0">剛剛測試寫入沒有成功（${esc(useTest)}），晚一點再按「重新讀取」看看。</p>`}
+    ${first ? `<p class="small muted" style="margin:10px 0 0">從 ${md(first.id)} 開始統計。每位訪客大約 5 秒後才會算進來。</p>` : `<p class="empty">設定好了，等第一位訪客來就會有數字。</p>`}</div>
+   <div class="card"><h2>最近 14 天瀏覽次數</h2><div class="days">${ds.map((d, i) => `<div>${dv[i] ? nf(dv[i]) : ""}<i style="height:${dv[i] / mx * 78}%"></i>${i % 2 ? Number(d.slice(8)) : "&nbsp;"}</div>`).join("")}</div></div>
+   <div class="card"><h2>${R.n}・網站排行</h2>${rankH(topN(o.p, 9), k => SITEN[k] || k, all ? o.pu : null) || '<p class="empty">還沒有資料</p>'}</div>
+   <div class="card"><h2>${R.n}・從哪裡來</h2><p class="small muted" style="margin:0">從別的地方連過來才算，在網站裡面點來點去不算。</p>${rankH(topN(o.src), k => k) || '<p class="empty">還沒有資料</p>'}</div>
+   ${CATS.map(([c, n]) => { const L = topN(itemsOf(o.i, c), 8); return L.length ? `<div class="card"><h2>${R.n}・${n}</h2>${rankH(L, itemName, all ? o.iu : null)}</div>` : ""; }).join("")}
+   <div class="card"><h2>成長圖卡</h2><p class="small muted" style="margin:0">會用上面選的「${R.n}」數字做成圖，可以直接發 Threads。</p><div class="row" style="margin-top:8px"><button class="btn p" data-k="sum">網站成長紀錄</button><button class="btn p" data-k="game">小遊戲 TOP 5</button><button class="btn p" data-k="site">網站排行 TOP 5</button></div><div id="shotbox"></div></div>
+   <div class="card"><label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="uoff" ${off ? "checked" : ""}> 這台裝置不要算進統計（老師自己用的手機、電腦）</label><p class="small muted" style="margin:6px 0 0">「裝置」是大約的數字：同一個人用手機和電腦會算 2 台，從 LINE 裡面打開也會另外算。全部只記次數，沒有姓名、IP 和作答內容。</p></div>`;
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { useR = b.dataset.r; render(); });
+  $("ure").onclick = re; $("uoff").onchange = e => { localStorage.setItem("susu-st-off", e.target.checked ? "1" : ""); toast(e.target.checked ? "這台不算" : "這台會算進去"); };
+  document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => useCard(b.dataset.k, R, o, u, back, first));
+}
+async function useCard(kind, R, o, u, back, first){
+  const L = kind === "game" ? topN(itemsOf(o.i, "g"), 5).map(([k, n]) => [k.split("|").slice(2).join("|"), n, o.iu[k]]) : kind === "site" ? topN(Object.fromEntries(Object.entries(o.p).filter(([k]) => k !== "home" && k !== "passport")), 5).map(([k, n]) => [SITEN[k] || k, n, o.pu[k]]) : [];
+  if (kind !== "sum" && !L.length) return toast("還沒有資料可以做圖");
+  await Promise.all([document.fonts.load('60px "ToneOZ Tsuipita"', "網站成長紀錄排行瀏覽次數不同裝置" + L.map(x => x[0]).join(""))]).catch(() => {});
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const g = c.getContext("2d"), ink = "#5a4033", mu = "#8a7263";
+  const tx = (s, x, y, z, col = ink, al = "left", w) => { g.fillStyle = col; g.textAlign = al; g.font = `${z}px "ToneOZ Tsuipita","LXGW WenKai TC",sans-serif`; if (w) while (g.measureText(s).width > w && z > 20) { z -= 2; g.font = `${z}px "ToneOZ Tsuipita","LXGW WenKai TC",sans-serif`; } g.fillText(s, x, y); };
+  const box = (x, y, w, h, r, col, st) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = col; g.fill(); if (st) { g.strokeStyle = st; g.lineWidth = 3; g.stroke(); } };
+  g.fillStyle = "#fdf7ee"; g.fillRect(0, 0, 1080, 1350); g.fillStyle = "rgba(201,170,140,.12)"; for (let i = 54; i < 1350; i += 54) { g.fillRect(0, i, 1080, 2); if (i < 1080) g.fillRect(i, 0, 2, 1350); }
+  const from = first && first.id > R.a ? first.id : R.a, to = ymd(new Date()), per = from === to ? md(to) : `${md(from)}～${md(to)}`;
+  try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "../img/logo.webp"; }); g.save(); g.beginPath(); g.arc(912, 178, 104, 0, 7); g.clip(); g.drawImage(im, 808, 74, 208, 208); g.restore(); g.beginPath(); g.arc(912, 178, 104, 0, 7); g.strokeStyle = "#f3cfc8"; g.lineWidth = 7; g.stroke(); } catch(e){}
+  const title = { sum: "網站成長紀錄", game: "最多人玩的遊戲", site: "最多人用的網站" }[kind];
+  g.font = '82px "ToneOZ Tsuipita"'; g.fillStyle = "#f8d4ce"; g.fillRect(72, 168, g.measureText(title).width, 26); tx(title, 72, 184, 82); tx(per, 74, 262, 44, "#b5564b");
+  if (kind === "sum") {
+    [["瀏覽次數", o.v], ["不同裝置", u], [R.u === "ua" ? "來過 2 天以上" : "以前來過的", back]].forEach(([n, v], i) => { const x = 72 + i * 318; box(x, 330, 300, 250, 26, "#fffefb", "#ead9c5"); tx(n, x + 150, 396, 36, mu, "center", 270); tx(nf(v), x + 150, 510, 88, i ? ink : "#b5564b", "center", 260); });
+    const S = topN(Object.fromEntries(Object.entries(o.p).filter(([k]) => k !== "home" && k !== "passport")), 5), m = S.length ? S[0][1] : 1; tx("大家都在用哪一個", 72, 672, 50);
+    S.forEach(([k, n], i) => { const y = 726 + i * 96; tx(SITEN[k] || k, 72, y + 36, 40); tx(`${nf(n)} 次`, 1008, y + 36, 40, i ? ink : "#b5564b", "right"); box(72, y + 54, 936, 16, 8, "#f1e6d6"); box(72, y + 54, Math.max(16, 936 * n / m), 16, 8, i ? "#a9bf95" : "#eba59b"); });
+  } else {
+    const m = L[0][1];
+    L.forEach(([k, n, d], i) => { const y = 330 + i * 172; box(72, y, 936, 150, 26, "#fffefb", i ? "#ead9c5" : "#eba59b"); box(98, y + 36, 78, 78, 22, i ? "#f1e6d6" : "#eba59b"); tx(String(i + 1), 137, y + 91, 48, i ? ink : "#fff", "center"); tx(k, 208, y + 70, 48, ink, "left", 500); box(208, y + 96, 500, 18, 9, "#f1e6d6"); box(208, y + 96, Math.max(18, 500 * n / m), 18, 9, i ? "#a9bf95" : "#eba59b"); tx(`${nf(n)} 次`, 978, y + 84, 54, i ? ink : "#b5564b", "right", 240); if (R.u === "ua" && d) tx(`${nf(d)} 台裝置`, 978, y + 124, 30, mu, "right"); });
+  }
+  tx("裝置數是大約值，不含老師自己的裝置", 72, 1232, 30, mu); tx("酥酥老師家教　@crispyyyyy0121", 72, 1290, 38, ink);
+  const url = c.toDataURL("image/png"), name = `${title}.png`; $("shotbox").innerHTML = `<img id="shot" alt="${title}" src="${url}"><p class="small muted" style="text-align:center;margin:0">手機長按圖片就能存到相簿</p><div class="row" style="justify-content:center;margin-top:8px"><button class="btn g" id="sshare">儲存或分享</button></div>`;
+  $("sshare").onclick = async () => { try { const f = new File([await (await fetch(url)).blob()], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f] }); } catch(e){ if (e.name === "AbortError") return; } const x = document.createElement("a"); x.href = url; x.download = name; x.click(); };
+  $("shot").scrollIntoView({ block: "center", behavior: "smooth" });
 }
 boot();
 </script>

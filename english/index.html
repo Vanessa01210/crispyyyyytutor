@@ -3258,5 +3258,6 @@ paintSound(); paintChip(); route();
 (function () { const s = document.createElement("script"); s.src = SUSU_JS; s.onload = () => { if (!window.SUSU) return; $("chipSlot").querySelectorAll(".chip").forEach(x => x.remove()); if (demoCoins) { SUSU.earn(demoCoins, "", null, { quiet: true }); demoCoins = 0; } if (/^#u\d+/.test(location.hash) && SUSU.acct()) route(); }; document.body.append(s);
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://vanessa01210.github.io/crispyyyyytutor/fonts/tsuipita-more.css?v=2"; document.head.append(l); })();
 </script>
+<script src="../stat.js?v=1228"></script>
 </body>
 </html>

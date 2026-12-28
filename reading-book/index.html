@@ -116,5 +116,6 @@ $('close').onclick=()=>$('big').close();
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.v);show(b.dataset.v)});
 const fromHash=()=>show(location.hash==='#junior'?'junior':'elementary');addEventListener('hashchange',fromHash);fromHash();
 </script>
+<script src="../stat.js?v=1228"></script>
 </body>
 </html>
