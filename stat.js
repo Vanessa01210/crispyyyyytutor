@@ -118,6 +118,10 @@ const SITES = {
     watchHash(h => { if (!h) return; const [a, b] = h.split("-"); const p = PLACES.find(x => x.id === a);
       if (b) { const s = (SUB[a] || []).find(x => x[0] === b); return hit("w", s && s[1]); } hit("w", N[h] || p && p.name); });
   },
+  exam(){
+    const N = { q: "下載考卷", a: "下載答案卷", do: "線上寫考卷", send: "派卷", build: "自動配一份考卷" };
+    click(q => { const b = q("[data-pdf],[data-do]"), n = b && N[b.dataset.pdf || b.dataset.do]; if (n && !b.disabled) hit("f", "組卷：" + n); });
+  },
   relax(){ wrap("show", g => hit("g", INFO[g][0])); let once = 0; click(q => { if (!once && q("#g-bubble")) { once = 1; hit("g", INFO.bubble[0]); } }); },
   passport(){},
   "reading-book"(){ const N = () => location.hash === "#junior" ? "國中版" : "國小版"; watchHash(() => hit("b", "試閱：文章讀心術 " + N())); click(q => { if (q("#pdf")) hit("b", "開試閱 PDF：文章讀心術 " + N()); }); },

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-v="1229">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>酥酥老師組卷系統</title>
+<meta name="description" content="幫國小、國中孩子出一份練習卷：國語、數學、社會、自然，選年級、版本和單元就自動配題，可以換題，下載考卷和答案卷，也能線上寫。">
+<link rel="icon" href="../img/favicon.png?v=1224">
+<meta property="og:title" content="酥酥老師組卷系統">
+<meta property="og:description" content="選年級、版本和單元，自動配一份練習卷，附答案卷，也能線上寫。">
+<meta property="og:image" content="https://vanessa01210.github.io/crispyyyyytutor/img/go-exam.webp">
+<link rel="stylesheet" href="../daily-reading/fonts.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+/* 沿用酥酥數學教室的樣式：方格紙、虛線卡片、膠囊按鈕、曉聲通秋茄體 */
+:root{color-scheme:light;--paper:#faf3ea;--ink:#4d3d33;--mute:#7d6857;--card:#fffdf8;--line:#e0cfbd;--pink:#c9726b;--pink-d:#a9564f;--pink-l:#f8e2de;--sage:#6f8e5e;--sage-d:#526d43;--sage-l:#e6f0dd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper) linear-gradient(rgba(214,192,166,.22) 1px,transparent 1px) 0 0/26px 26px;background-image:linear-gradient(rgba(214,192,166,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(214,192,166,.22) 1px,transparent 1px);color:var(--ink);font:18px/1.7 "ToneOZ Tsuipita","LXGW WenKai TC","Kaiti TC","DFKai-SB",serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sage-d);outline-offset:2px}
+.col{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:3px dashed var(--line);background:var(--paper)}header .col{display:flex;align-items:center;gap:12px;padding-block:10px}
+header img{width:52px;height:52px;border-radius:50%;border:3px solid var(--pink);object-fit:cover}header b{font-weight:400;font-size:24px;letter-spacing:.05em;line-height:1.2}header small{display:block;font-size:15px;color:var(--mute);letter-spacing:0}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.25;margin:22px 0 4px;font-weight:700}h2{font-size:23px;line-height:1.35;margin:0 0 6px;font-weight:700}h3{font-size:17px;margin:16px 0 6px;font-weight:400;color:var(--mute)}
+h2 i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pink-l);color:var(--pink-d);margin-right:8px;font-size:19px}
+.lead{margin:0 0 16px}.quo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 18px;padding:12px 18px;border-radius:18px;background:var(--sage-l);line-height:1.6}.quo b{font-weight:400;color:var(--sage-d)}.quo b.n{font-size:26px;line-height:1}.qb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.quo a{color:var(--sage-d);padding:8px 0}footer .col{padding-block:20px 90px;text-align:center;font-size:15px;color:var(--mute)}footer a{color:var(--sage-d);display:inline-block;padding:8px 0}header a.hm{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}#chipSlot{margin-left:auto}.hint{font-size:15px;color:var(--mute);margin:8px 0 0}.warn{color:var(--pink-d)}.c{text-align:center}
+.card{background:var(--card);border:3px dashed var(--line);border-radius:26px;padding:20px clamp(16px,3vw,26px);margin:0 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.gap{width:10px}@font-face{font-family:"SusuZhuyin";src:url("zhuyin-zj.woff") format("woff");font-display:swap}.zy{font-family:"SusuZhuyin","ToneOZ Tsuipita",sans-serif;padding:0!important;text-indent:0!important;display:inline!important;border:0!important;background:none!important}.pg.k12,.pg.kz{font-family:"SusuNum","ToneOZ Tsuipita","LXGW WenKai TC",serif}.pg.k12{font-size:19px}.pg.k12 .rd,.pg.k12 .wb{font-size:18px}.emo{font-size:1.9em;line-height:1.2;vertical-align:-.18em}.k12 .qq,.k12 .os,.k12 .op,.k12 .rd,.k12 .wb,.k12 .key{line-height:1.95}.rg{align-items:center;margin-bottom:12px}.rg .hint{margin:0 0 0 4px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:5px 16px;min-height:44px;font-size:17px;text-align:left}.chip small{margin-left:6px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--sage);border-color:var(--sage-d);color:#fff}
+.btn{border:3px solid var(--pink-d);background:var(--pink);color:#fff;border-radius:999px;padding:8px 26px;box-shadow:0 5px 0 var(--pink-d);margin-bottom:5px;min-height:50px}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pink-d)}
+.btn.g{background:var(--sage);border-color:var(--sage-d);box-shadow:0 5px 0 var(--sage-d)}.btn.w{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.s{font-size:16px;padding:3px 16px;min-height:44px;border-width:2px;box-shadow:0 3px 0 var(--pink-d)}.btn.s.g{box-shadow:0 3px 0 var(--sage-d)}.btn.s.w{box-shadow:0 3px 0 var(--line)}.btn.big{font-size:21px;padding:10px 38px}
+.go{text-align:center;margin:4px 0 26px}
+.tx{border:0;background:none;padding:8px 6px;min-height:44px;color:var(--sage-d);text-decoration:underline;text-underline-offset:4px}h3 .tx{padding-block:0;margin-left:8px}
+.ic{border:2px solid var(--line);background:var(--card);border-radius:12px;width:44px;height:44px;padding:0;flex:none}
+input,select,textarea{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;min-height:44px;max-width:100%}textarea{width:100%;font-size:16px}
+.row{display:flex;gap:10px;align-items:center}.row input{flex:1}
+/* 題型表 */
+.tr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1.5fr) 56px;gap:8px;align-items:center;padding:6px 0;border-bottom:1.5px dashed var(--line)}.tr>b{text-align:right;font-weight:400;font-size:20px}.tr small{color:var(--mute);font-size:14px;margin-left:6px}.th{font-size:15px;color:var(--mute)}.th span:last-child{text-align:right}.tt{border:0;font-size:20px}.tt>b{font-size:28px;color:var(--sage-d)}b.no{color:var(--pink-d)!important}
+.st{display:flex;align-items:center;gap:4px}.st b{font-weight:400;min-width:1.7em;text-align:center;font-size:20px}.st button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);padding:0;font-size:20px;line-height:1;flex:none}
+.sv{list-style:none;margin:0;padding:0}.sv li{display:flex;align-items:center;gap:10px;border-bottom:1.5px dashed var(--line);padding:4px 0}.sv .tx{text-align:left}.sv small{color:var(--mute);margin-left:auto;flex:none}
+/* 編輯考卷 */
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:3px dashed var(--line);padding:8px 0}.bar .col{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.sum{margin:0;font-size:18px}.sum b{font-weight:400;font-size:30px;color:var(--sage-d);line-height:1}.sum span{color:var(--mute);margin-left:10px}.bs{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.bs.c{justify-content:center;margin:14px 0 0}.bar .hint{width:100%;margin:0}.bar .hint:empty{display:none}
+.opt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px 0 12px}fieldset{border:0;padding:0;margin:0;display:flex;gap:8px;align-items:center}legend{float:left;padding:0;margin-right:4px;color:var(--mute)}
+.sheet{background:#fff;border:2px solid var(--line);border-radius:10px;padding:clamp(16px,4vw,36px);margin-bottom:60px;font-family:"DFKai-SB","BiauKaiTC","BiauKai","標楷體","ToneOZ Tsuipita","LXGW WenKai TC",serif}
+.hd label{display:block;font-size:15px;color:var(--mute)}.hd input{display:block;width:100%;color:var(--ink);font-size:18px}.hd>label input{font-size:23px}.two{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;margin-top:8px}
+.sec{margin-top:30px}.sec h2{border-bottom:3px solid var(--ink);padding-bottom:4px;margin-bottom:0}.sec h2 small{font-weight:400;font-size:15px;color:var(--mute);margin-left:12px}
+.q{padding:12px 0 16px;border-bottom:1.5px dashed var(--line)}.tl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.no{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 9px;border-radius:16px;background:var(--ink);color:#fff;font-size:17px}
+.lv{font-size:14px;border-radius:8px;padding:0 9px}.l1{background:#e6f0da;color:#46602f}.l2{background:#fdebcd;color:#85520c}.l3{background:#f8dcd8;color:#97392f}.fx{background:#eee;color:#555}
+.pt{font-size:15px;color:var(--mute)}.pt input{width:62px;padding:2px 6px;text-align:center;margin:0 4px;min-height:44px}.tb{display:flex;gap:6px;margin-left:auto}.sw{border:2px solid var(--sage);background:var(--sage-l);color:var(--sage-d);border-radius:12px;min-height:44px;padding:0 14px;font-size:16px}
+.bd{font-size:19px;line-height:1.8}.add{width:100%;border:2px dashed var(--sage);background:none;color:var(--sage-d);border-radius:14px;min-height:46px;margin-top:12px}
+.key{background:var(--sage-l);border-radius:12px;padding:8px 14px;margin-top:8px;font-size:16px}.key b{font-weight:700}.key ul{margin:4px 0 0;padding:0;list-style:none}.cd{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--mute)}.wait{text-align:center;padding:80px 0;font-size:20px}.good{color:var(--sage-d);margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:6px 10px 6px 22px;display:flex;align-items:center;gap:12px;z-index:9;white-space:nowrap}.toast button{border:0;border-radius:999px;background:#fff;color:var(--ink);min-height:40px;padding:0 18px}
+/* 題目內容（編輯、線上寫、列印共用） */
+.os{display:grid;gap:2px 14px}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c1{grid-template-columns:minmax(0,1fr)}
+.ln{display:inline-block;border-bottom:1.6px solid currentColor;height:1.3em;margin:0 4px;vertical-align:-.2em}.nw{white-space:nowrap}.an{margin-top:4px}.an label{margin-right:12px}
+.wb{display:flex;flex-wrap:wrap;gap:2px 22px;border:1.6px solid currentColor;border-radius:8px;padding:4px 14px;margin-bottom:6px}.rd{border:1.6px solid currentColor;border-radius:8px;padding:10px 16px;margin:4px 0 10px}.rd b{display:block;text-align:center}.rd p{margin:4px 0;text-indent:2em}
+.fig,.qfig{margin:6px 0}span.qfig{display:block;text-indent:0}.fig svg,.qfig svg{display:block;max-width:100%;height:auto}.qt-t,.bd table{border-collapse:collapse;margin:6px 0;font-size:.92em}.qt-t th,.qt-t td{border:1.4px solid currentColor;padding:2px 12px;text-align:center;font-weight:400}
+sup{font-size:.68em;line-height:0;vertical-align:.55em}.wl{border-bottom:1.4px solid #777;height:36px}
+.fr{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 3px}.fs{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-size:.82em}.fs i{font-style:normal;padding:0 3px}.fs i:first-child{border-bottom:2px solid currentColor}
+.op{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:6px}.op.two{grid-template-columns:repeat(2,84px)}.op button{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:48px;padding:6px 14px;text-align:left}.op.two button{text-align:center;font-size:22px}.op button[aria-pressed=true]{border-color:var(--sage-d);background:var(--sage-l)}.op button:disabled{opacity:.8}
+.bx{padding:2px 8px;margin:0 4px;text-align:center}.sb{margin-top:10px}.score{font-size:64px;line-height:1.1;text-align:center;margin:0;color:var(--pink-d)}.score small{font-size:18px;color:var(--mute);margin-left:8px}.bars{max-width:460px;margin:12px auto 0}.bars div{display:grid;grid-template-columns:6em 1fr 4em;gap:10px;align-items:center}.bars i{height:14px;border-radius:9px;background:#efe6da;overflow:hidden}.bars u{display:block;height:100%;background:var(--sage)}.bars b{font-weight:400;text-align:right}
+/* 列印頁：雙欄題庫卷 */
+@font-face{font-family:"SusuNum";src:url("num.woff2") format("woff2");font-weight:400 800;unicode-range:U+30-39,U+41-5A,U+61-7A,U+D7,U+F7,U+2212,U+25,U+2E,U+28-29,U+2B,U+3C-3E}
+#print{position:fixed;left:-10000px;top:0}
+.pg{position:relative;overflow:hidden;background:#fff;color:#161616;font:17px/1.62 "SusuNum","ToneOZ Tsuipita","LXGW WenKai TC","DFKai-SB","BiauKaiTC","BiauKai","標楷體",serif;padding:40px 52px;text-autospace:no-autospace}.pg.b4{padding:34px 54px}.pg b{font-weight:700}
+.pg{color:#2b211b}.pg .hw{font-family:"ToneOZ Tsuipita","LXGW WenKai TC","DFKai-SB",serif;font-weight:400}.pg .pp,.pg .qn,.pg .mt,.pg .rh{font-family:"SusuNum","ToneOZ Tsuipita","LXGW WenKai TC",serif}
+.rh{display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:1.5;margin-bottom:8px;color:#6b5646;height:24px}.rh span{display:flex;align-items:center;gap:6px}
+.pn{position:relative;display:grid;grid-template-columns:128px minmax(0,1fr) 98px;gap:14px;padding:14px 18px 12px 12px;margin:22px 0 14px;align-items:center;min-height:128px}.pn>*{position:relative}.pn>.fm{position:absolute;left:0;top:0}
+.tc{align-self:end;height:118px;margin:-34px 0 -7px}.tc img{position:absolute;bottom:0;left:0;width:148px;height:auto;max-width:none}
+.ti b{display:block;font-size:29px;line-height:1.25}.b4 .ti b{font-size:33px}.ti p{margin:7px 0 0;font-size:13px;line-height:1.45;color:#4b3a2e}
+.nf{display:flex;align-items:flex-end;gap:16px;margin-top:9px}.nf span{white-space:nowrap}.nm{font-size:20px;line-height:1.3}.nf u{display:inline-block;width:140px;margin-left:6px;border-bottom:2px dashed #8a7362;text-decoration:none;height:1.1em;vertical-align:-.2em}.b4 .nf u{width:260px}.mt{font-size:12.5px;line-height:1.45;color:#4b3a2e}
+.sc{height:86px}.sc svg{display:block}.pg .sc span{position:absolute;left:0;right:0;top:15px;text-align:center;font-size:14px;color:#6b5646}
+.cs{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}.b4 .cs{gap:56px}.cs:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px dotted #dcbfa8}
+.it{padding:5px 0 6px}.tt{padding:9px 0 5px}.tb1{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;border-radius:21px 17px 22px 16px;padding:3px 14px 3px 44px;min-height:36px}.tb1 i{position:absolute;left:-1px;top:-1px;width:40px;height:40px;font-style:normal;text-align:center;font-size:17px;line-height:41px}.tb1 i svg{position:absolute;left:0;top:0}.tb1 i s{position:relative;text-decoration:none}.pg .tb1 b{font-size:20px;line-height:1.4;font-weight:400}.tb1 small{font-size:14px;margin:0 -6px;color:#4b3a2e}.tt em{display:flex;align-items:center;gap:6px;font-style:normal;font-size:14px;padding:4px 0 0 10px;line-height:1.4;color:#4b3a2e}
+.ro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px}.ro.pr{grid-template-columns:auto auto minmax(0,1fr)}.pa{white-space:pre;letter-spacing:0}.qn{font-weight:800;min-width:1.55em;text-align:right}.pp{font-size:14px}
+.pg .os{gap:1px 10px;margin-top:2px}.pg .os span{padding-left:1.45em;text-indent:-1.45em}.pg .os .fr,.pg .os .fr span{padding:0;text-indent:0}.pg .fs{font-size:.9em}.pg .fs i{font-weight:500}
+.pg .rd{font-size:16px;margin:2px 0;padding:8px 12px}.pg .wb{font-size:16px;gap:0 16px;padding:3px 10px}.pg .fig svg,.pg .qfig svg{max-height:190px;width:auto}.pg span.qfig{margin:4px 0 3px}.pg .qfig img{max-height:190px;width:auto!important}.pg table{font-size:15px}.pg table th,.pg table td{padding:1px 7px}
+.k{font-size:16px;line-height:1.5}.ex{font-size:14.5px;line-height:1.5}.b4 .it{line-height:1.6}
+.ft{position:absolute;left:52px;right:52px;bottom:20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:12.5px;color:#6b5646}.lg{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.08em}.pg .pno{justify-self:end;position:relative;width:34px;height:34px;text-align:center;line-height:35px;font-size:14px}.pno svg{position:absolute;left:0;top:0}.pno s{position:relative;text-decoration:none}
+.pg .rd{border:2px dashed #b99a83;border-radius:18px 15px 19px 14px;background:#fffaf1}.pg .rd b{font-family:"ToneOZ Tsuipita","LXGW WenKai TC",serif;font-weight:400;font-size:19px}.pg .wb{border:2px dashed #9db389;border-radius:16px 13px 17px 12px;background:#f8fbf4}.pg .ln{border-bottom:1.6px solid #2b211b}
+.bye{display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:14px 0 0}.bye p{position:relative;margin:0 0 30px;padding:9px 18px;font-size:16px;line-height:1.5;border:2px solid #5a463a;border-radius:18px 16px 19px 15px;background:#fff}
+@media(max-width:640px){body{font-size:17px}.tr{grid-template-columns:minmax(0,1fr) auto;row-gap:0}.tr>span:first-child{grid-column:1;grid-row:1}.tr>b{grid-column:2;grid-row:1;}.tr{position:relative}.tr.th{display:none}.st small{margin-left:2px}.tt>span:nth-child(n+2){display:none}.bs{margin-left:0;gap:6px}.btn.s{padding:3px 11px;font-size:15px}.bar{position:static}.two{grid-template-columns:1fr}.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .c4{grid-template-columns:repeat(4,minmax(0,1fr))}.row{flex-wrap:wrap}.row input{flex:1 1 100%}.sheet{margin-inline:-6px}.sv small{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="col"><img src="avatar.jpg" alt=""><b>酥酥老師組卷系統<small>國小國語、數學、社會、自然，國一數學</small></b><span id="chipSlot"></span></div></header>
+<main id="app"></main>
+<div id="print" aria-hidden="true"></div>
+<footer><div class="col"><p><a href="../">回酥酥老師的網站</a><br>題目由酥酥老師編寫，歡迎自己練習和上課使用，請勿轉售。<br>題目有問題，歡迎私訊 IG、Threads @crispyyyyy0121 告訴我。</p></div></footer>
+<script>
+{const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a},simp=(n,d)=>{const g=gcd(n,d)||1;return[n/g,d/g]},F=(n,d,w)=>`<span class="fr">${w?`<span>${w}</span>`:''}<span class="fs"><i>${n}</i><i>${d}</i></span></span>`;
+window.MU={gcd,simp,F,lcm:(a,b)=>a/gcd(a,b)*b,FM:(n,d)=>{[n,d]=simp(n,d);if(d===1)return`${n}`;const w=Math.floor(n/d);return w?F(n%d,d,w):F(n,d)},fmt:x=>String(+(+x).toFixed(6))}}
+</script>
+<script src="qbindex.js?v=1229"></script>
+<script src="zunits.js?v=1229"></script><script src="mrw.js?v=1229"></script><script src="art.js?v=1229"></script><script src="frac.js?v=1229"></script><script src="../susu.js?v=1223h"></script><script src="zujuan.js?v=1229"></script><script src="../stat.js?v=1229"></script>
+</body>
+</html>

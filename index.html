@@ -365,13 +365,13 @@ form input:focus,form textarea:focus,.product select:focus{outline:none;border-c
  .nm{display:grid;grid-template-columns:1fr 1fr;gap:8px}#nav .nm a{padding:11px 12px;border:1.500px solid var(--line);border-radius:14px;background:var(--card);font-size:17px;line-height:1.4}}
 /* ---------- 學習教室 ---------- */
 #learn{scroll-margin-top:16px}
-.rooms{display:grid;grid-template-columns:repeat(6,1fr);gap:44px 34px}.room-go{grid-column:span 2;text-decoration:none;color:var(--ink);display:block}.rg1,.rg2{grid-column:span 3}
+.rooms{display:grid;grid-template-columns:repeat(6,1fr);gap:44px 34px}.room-go{grid-column:span 2;text-decoration:none;color:var(--ink);display:block}
 .room-go .pic{display:block;background:#fffefb;padding:9px;box-shadow:var(--lift);transition:transform .3s}.room-go img{display:block;width:100%;height:auto;aspect-ratio:760/463;object-fit:cover}
-.rg1 .pic,.rg5 .pic{transform:rotate(-1deg)}.rg2 .pic,.rg3 .pic{transform:rotate(.9deg)}.rg4 .pic{transform:rotate(-.6deg)}.room-go:hover .pic,.room-go:focus-visible .pic{transform:translateY(-6px)}
+.rg1 .pic,.rg5 .pic,.rg6 .pic{transform:rotate(-1deg)}.rg2 .pic,.rg3 .pic{transform:rotate(.9deg)}.rg4 .pic{transform:rotate(-.6deg)}.room-go:hover .pic,.room-go:focus-visible .pic{transform:translateY(-6px)}
 .tx{display:block;padding:14px 6px 0;line-height:1.65}.tx b{font-weight:400;font-size:27px;line-height:1.35;margin-right:10px}.tx small{font-size:15px;color:var(--pink-dark);white-space:nowrap}.tx>span{display:block;color:var(--muted);font-size:17px;padding-left:52px;position:relative;margin-top:4px}.tx i{position:absolute;left:0;top:.18em;font-style:normal;font-size:14px;line-height:1.5;padding:0 7px;border-radius:7px;background:var(--sage-soft);color:#4f6a3d}.tx i.m{background:var(--pink-soft);color:#a4483d}
-.rg3 .tx b,.rg4 .tx b,.rg5 .tx b{font-size:24px}
+.room-go .tx b{font-size:24px}
 .passbar{display:flex;align-items:center;gap:16px;margin-top:44px;padding:14px 4px;border-top:2px dashed var(--line);border-bottom:2px dashed var(--line);text-decoration:none;color:var(--muted);line-height:1.6}.passbar img{width:58px;height:58px;border-radius:50%}.passbar span{flex:1}.passbar b{display:block;font-weight:400;font-size:22px;color:var(--ink)}.passbar em{font-style:normal;color:var(--pink-dark);border-bottom:2px solid var(--pink);white-space:nowrap}
-@media(max-width:820px){.rooms{display:block}.room-go{display:grid;grid-template-columns:142px 1fr;gap:14px;align-items:center;padding:11px 0}.room-go .pic{padding:5px}.tx{padding:0;line-height:1.5}.tx b,.rg3 .tx b,.rg4 .tx b,.rg5 .tx b{display:block;font-size:22px;margin:0}.tx small{font-size:14px;white-space:normal}.tx>span{font-size:15px;line-height:1.45;padding-left:45px;margin-top:3px}.tx i{font-size:13px;padding:0 6px;top:.05em}
+@media(max-width:820px){.rooms{display:block}.room-go{display:grid;grid-template-columns:142px 1fr;gap:14px;align-items:center;padding:11px 0}.room-go .pic{padding:5px}.tx{padding:0;line-height:1.5}.room-go .tx b{display:block;font-size:22px;margin:0}.tx small{font-size:14px;white-space:normal}.tx>span{font-size:15px;line-height:1.45;padding-left:45px;margin-top:3px}.tx i{font-size:13px;padding:0 6px;top:.05em}
  .passbar{margin-top:14px;padding:12px 0;gap:12px}.passbar img{width:48px;height:48px}.passbar span{font-size:14px}.passbar b{font-size:19px}.passbar em{font-size:15px}
  .d4,.d5{display:none}.day:last-of-type{margin-bottom:0!important}
  .mem-shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px}.mem-shots figure,.mem-shots figure:last-child{flex:0 0 84%;width:auto;margin:0;scroll-snap-align:center}.mem-list{margin-top:26px}}
@@ -512,7 +512,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
       <div class="ng"><button type="button" aria-expanded="false">認識老師</button><div class="nm">
         <a href="#about">關於我</a><a href="#daily">課堂日常</a><a href="#voices">家長回饋</a><a href="#contact">找老師上課</a></div></div>
       <div class="ng"><button type="button" aria-expanded="false">孩子學習</button><div class="nm">
-        <a href="math-class/#kid">數學教室</a><a href="english/">英文冒險</a><a href="daily-reading/">每日讀報</a><a href="island/">蛻變小島｜性教育</a><a href="relax/">紓壓小屋</a><a href="passport/">酥酥護照</a></div></div>
+        <a href="exam/">組卷系統</a><a href="math-class/#kid">數學教室</a><a href="english/">英文冒險</a><a href="daily-reading/">每日讀報</a><a href="island/">蛻變小島｜性教育</a><a href="relax/">紓壓小屋</a><a href="passport/">酥酥護照</a></div></div>
       <div class="ng"><button type="button" aria-expanded="false">家長專區</button><div class="nm">
         <a href="#member">點心會員</a><a href="#resources">免費資源</a><a href="#shop">教材購買</a></div></div>
     </nav>
@@ -587,10 +587,11 @@ section{padding:92px 0}.res-section{background:none;border:0}
   </section>
   <section id="learn">
     <div class="wrap">
-      <div class="sec-title"><h2 class="ul">我做的學習網站</h2><p>這五個網站都是我自己做的，點進去就能用。數學和英文加入會員，還會多出更多功能</p></div>
+      <div class="sec-title"><h2 class="ul">我做的學習網站</h2><p>這六個網站都是我自己做的，點進去就能用。數學、英文和組卷系統加入會員，還會多出更多功能</p></div>
       <div class="rooms">
       <a class="room-go rg1" href="math-class/#kid"><span class="pic"><img src="img/go-math.webp" width="760" height="463" loading="lazy" alt="五格乘三格的長方形，教長方形面積"></span><span class="tx"><b>數學教室</b><small>二～六年級</small><span><i>免費</i>動畫課、練習題、依單元玩遊戲</span><span><i class="m">會員</i>段考模擬卷、練習卷、錯題本</span></span></a>
       <a class="room-go rg2" href="english/"><span class="pic"><img src="img/go-english.webp" width="760" height="463" loading="lazy" alt="手繪故事插圖：街上的兩個孩子和一隻白貓"></span><span class="tx"><b>英文冒險</b><small>兩冊 36 課</small><span><i>免費</i>原創故事、單字、文法重點</span><span><i class="m">會員</i>文法練習題、小遊戲、學習單</span></span></a>
+      <a class="room-go rg6" href="exam/"><span class="pic"><img src="img/go-exam.webp" width="760" height="463" loading="lazy" alt="組好的考卷：手繪風的抬頭，有是非題和選擇題"></span><span class="tx"><b>組卷系統</b><small>國小四科、國一數學</small><span><i>免費</i>選年級和單元，自動配考卷附答案，每月 300 題</span><span><i class="m">會員</i>每月 500 題</span></span></a>
       <a class="room-go rg3" href="daily-reading/"><span class="pic"><img src="img/go-read.webp" width="760" height="463" loading="lazy" alt="每日讀報的報紙版面"></span><span class="tx"><b>每日讀報</b><small>國小、國中、英文版</small><span><i>免費</i>每天一篇時事，附生詞和練習題</span></span></a>
       <a class="room-go rg4" href="island/"><span class="pic"><img src="img/go-island.webp" width="760" height="463" loading="lazy" alt="手繪小島地圖：湖、彩虹、小房子和帆船"></span><span class="tx"><b>蛻變小島｜性教育</b><small>大人可以陪孩子一起看</small><span><i>免費</i>認識身體、情緒、界線，學會保護自己</span></span></a>
       <a class="room-go rg5" href="relax/"><span class="pic"><img src="img/go-relax.webp" width="760" height="463" loading="lazy" alt="一顆一顆的泡泡紙，有幾顆已經捏破"></span><span class="tx"><b>紓壓小屋</b><small>寫累了休息一下</small><span><i>免費</i>捏泡泡、敲鍵盤、轉扭蛋</span></span></a>
@@ -600,7 +601,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
   </section>
   <section id="member">
     <div class="wrap">
-      <div class="sec-title"><h2 class="ul">點心會員</h2><p>數學教室和英文冒險的進階功能（國小三～六年級）。考前不用再找考卷，孩子哪裡不會也看得到</p></div>
+      <div class="sec-title"><h2 class="ul">點心會員</h2><p>數學教室、英文冒險和組卷系統的進階功能（國小三～六年級）。考前不用再找考卷，孩子哪裡不會也看得到</p></div>
       <div class="mem-shots">
         <figure><img src="img/member-exam.webp" width="1433" height="1012" loading="lazy" alt="段考模擬卷的列印畫面：雙欄考卷，有是非題和選擇題"><figcaption>段考模擬卷：五大題 100 分，線上寫或印出來</figcaption></figure>
         <figure><div class="crop"><img src="img/member-report.webp" width="560" height="844" loading="lazy" alt="交卷後的分析報告：各大題得分和難度分析"></div><figcaption>交卷馬上看到分析報告（示範畫面）</figcaption></figure>
@@ -608,6 +609,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
       <ul class="mem-list">
         <li><i>📋</i><span><b>數學段考模擬卷</b>自己勾範圍，每次出的題目都不一樣</span></li>
         <li><i>📝</i><span><b>數學練習卷產生器</b>選單元、題數和難度，附答案</span></li>
+        <li><i>✂️</i><span><b>組卷系統每月 500 題</b>國語、數學、社會、自然都能出卷，免費版是 300 題</span></li>
         <li><i>📕</i><span><b>錯題本</b>做錯的題目自動收集，訂正到會</span></li>
         <li><i>🔤</i><span><b>英文冒險練習區</b>兩冊共 36 課的文法練習題、小遊戲和學習單</span></li>
         <li><i>📈</i><span><b>家長週報</b>弱點雷達圖和歷次模擬考成績</span></li>

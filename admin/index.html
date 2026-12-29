@@ -92,6 +92,8 @@ function weekOf(s){
     return o;
   } catch(e){ return null; }
 }
+/* 組卷系統這個月出了幾題（會員每月 500 題，家教學生不限也不記） */
+const examOf = s => { try { const m = JSON.parse((s.data || {})["susu-relax-zj"] || "{}")[ymd(new Date()).slice(0, 7)] || {}; return Object.values(m).reduce((a, n) => a + n, 0); } catch(e){ return 0; } };
 const unans = s => (s.ask || []).filter(x => !x.a).length;
 
 function render(){
@@ -112,7 +114,7 @@ function render(){
 function acctView(){
   const rows = list.filter(s => filter === "all" || (filter === "m" ? isM(s) : !isM(s))).sort((a, b) => (a.name || "").localeCompare(b.name || "", "zh-Hant"));
   const msg = made ? (made.member
-    ? `【酥酥老師網站・點心會員】\n${made.name}（${gname(made.grade)}）\n代號：${made.code}\n密碼：${made.pin}\n第一次登入後可以使用 ${made.days} 天：段考模擬卷、練習卷、錯題本、複習計畫、家長週報和問老師，換手機、換平板都看得到紀錄。\n請打開網站，在「點心會員」區按「我有代號，登入」：${SITE}`
+    ? `【酥酥老師網站・點心會員】\n${made.name}（${gname(made.grade)}）\n代號：${made.code}\n密碼：${made.pin}\n第一次登入後可以使用 ${made.days} 天：段考模擬卷、練習卷、錯題本、複習計畫、家長週報和問老師，組卷系統每個月可以出 500 題；換手機、換平板都看得到紀錄。\n請打開網站，在「點心會員」區按「我有代號，登入」：${SITE}`
     : `【酥酥老師網站帳號】\n${made.name}（${gname(made.grade)}）\n代號：${made.code}\n密碼：${made.pin}\n登入後換手機也看得到酥酥幣，還可以換章！\n${SITE}`) : "";
   $("body").innerHTML = `<div class="card"><h2>新增帳號</h2>
     <div class="row"><select id="nk"><option value="tutor">家教學生</option><option value="member">點心會員</option></select>
@@ -142,6 +144,7 @@ function stHTML(s){
     <span class="tag ${isM(s) ? (s.exp && s.exp < Date.now() ? "x" : "m") : ""}">${isM(s) ? `點心會員・${st}` : "家教學生"}</span>${unans(s) ? `<span class="badge">${unans(s)} 題待回</span>` : ""}</span>
     <span class="small muted">最近來：${last}</span></div>
     <div class="wk">🪙 ${(m.coins || 0).toLocaleString()}　📰 讀報 ${m.reads || 0} 份　🧮 數學答對 ${m.math || 0} 題${w ? `　｜本週：來 ${w.days} 天、讀報 ${w.r}、動畫課 ${w.l}、練習 ${w.p} 題${w.p ? `（答對 ${Math.round(w.pc / w.p * 100)}%）` : ""}` : ""}</div>
+    ${isM(s) ? `<div class="wk">📋 組卷：這個月出了 ${examOf(s)} / 500 題</div>` : ""}
     ${wu ? `<div class="wk" style="color:var(--seal)">📕 錯題待訂正：${esc(wu)}</div>` : ""}
     ${pays ? `<div class="wk">💰 收款：${esc(pays)}</div>` : ""}
     <div class="row small" style="margin-top:4px">年級 <select data-gr="${s.id}">${GRADES.map(([v, t]) => `<option value="${v}" ${s.grade === v ? "selected" : ""}>${t}</option>`).join("")}</select>
@@ -295,7 +298,7 @@ function shopView(){
 }
 /* ---------- 使用狀況：讀每天的次數（stat.js 記的），只有次數，沒有個人資料 ---------- */
 let useD = null, useR = "week", useTest = "", shotKind = "";
-const SITEN = { home: "首頁", "math-class": "數學教室", english: "英文冒險", "daily-reading": "每日讀報", island: "蛻變小島", relax: "紓壓小屋", passport: "酥酥護照", "reading-book": "閱讀講義試閱", trial: "教材試閱" };
+const SITEN = { home: "首頁", "math-class": "數學教室", english: "英文冒險", "daily-reading": "每日讀報", island: "蛻變小島", exam: "組卷系統", relax: "紓壓小屋", passport: "酥酥護照", "reading-book": "閱讀講義試閱", trial: "教材試閱" };
 const CATS = [["g", "小遊戲"], ["l", "數學動畫課"], ["u", "英文故事"], ["r", "每日讀報"], ["w", "蛻變小島"], ["f", "其他功能"], ["b", "教材與購買"], ["d", "免費資源（預覽或下載）"]];
 const RULE = `    // 網站使用統計：訪客只能把次數往上加，只有老師能看
     match /artifacts/susu-reward-system/public/data/stats/{day} {
