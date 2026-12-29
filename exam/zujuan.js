@@ -19,8 +19,10 @@ const ITEMS={};let qi=0,bi=0;const bc={},jc={},OFF=new Set(window.QBOFF||[]),TT=
 /* 代碼規則和題庫試算表一樣，兩邊可以互相對照 */
 const RW=(id,f)=>f&&(()=>window.RWQ(id,f()));
 function reg(){const QB=window.QB||[],BANK=window.BANK||[];
+ /* 已停用題目的編號起點（bc0.js），讓其他題目的代碼不變 */
+ if(window.BC0){Object.entries(window.BC0).forEach(([k,n])=>bc[k]=(bc[k]||0)+n);window.BC0=null}
  for(;qi<QB.length;qi++){const x=QB[qi],k=`JM-7A-K-${x.u.replace('-','')}-${TT[x.t]}`;jc[k]=(jc[k]||0)+1;const id=`${k}-${p3(jc[k])}`;if(!OFF.has(id))ITEMS[id]={...x,id,secs:[x.t],f:RW(id,x.f)}}
- for(;bi<BANK.length;bi++){const b=BANK[bi],k=`MA-${b.g[1]}${b.sem.toUpperCase()}-0-${String(b.hu).padStart(2,'0')}-${TT[b.type]}${b.fixed?'H':''}`;bc[k]=(bc[k]||0)+1;const id=`${k}-${p3(bc[k])}`;if(!OFF.has(id))ITEMS[id]={id,s:'em',g:b.g,sem:b.sem,u:String(b.hu),lv:b.lv||1,fixed:b.fixed,sc:b.sc,f:b.fixed?b.f:RW(id,b.f),raw:b}}}
+ for(;bi<BANK.length;bi++){const b=BANK[bi],k=`MA-${b.g[1]}${b.sem.toUpperCase()}-0-${String(b.hu).padStart(2,'0')}-${TT[b.type]}${b.nb?'N':b.fixed?'H':''}`;bc[k]=(bc[k]||0)+1;const id=`${k}-${p3(bc[k])}`;if(!OFF.has(id))ITEMS[id]={id,s:'em',g:b.g,sem:b.sem,u:String(b.hu),lv:b.lv||1,fixed:b.fixed,sc:b.sc,part:b.part,f:b.fixed?b.f:RW(id,b.f),raw:b}}}
 /* 試算表匯入的固定題目 */
 const tx=t=>esc(t).replace(/\n/g,'<br>');
 const figOf=n=>{const f=n&&window.FIGS&&window.FIGS[n];return f?`<span class="qfig">${f}</span>`:''};
@@ -39,7 +41,7 @@ const SH={};window.QBSHARE=(k,M)=>{const m=SH[k]={};Object.entries(M).forEach(([
 const keyO=o=>({ec:'CH',es:'SO',en:'SC'}[o.s]||'')+o.g[1]+o.sem.toUpperCase()+({康軒:'K',翰林:'H',南一:'N'}[o.ver]||'');
 const EM={},emOf=o=>{const k=o.g+o.sem+o.ver;if(!EM[k]){const m=EM[k]={};((ZU.em.order||{})[k]||[]).forEach(([c,n,src])=>(src||[c]).forEach(r=>{r=String(r);const kk=r.includes(':')?r:o.g[1]+o.sem+':'+r;(m[kk]=m[kk]||[]).push(String(c))}))}return EM[k]};
 /* 這一題在目前選的版本裡屬於哪個單元；沒有就是空的 */
-const uIn=(x,o)=>x.s!==o.s?[]:x.s==='em'?['',...((ZU.em.part||{})[x.id]||'')].flatMap(p=>emOf(o)[x.g[1]+x.sem+':'+x.u+p]||[]):x.g===o.g&&x.sem===o.sem&&x.ver===o.ver?[x.u]:(SH[keyO(o)]||{})[x.id]||[];
+const uIn=(x,o)=>x.s!==o.s?[]:x.s==='em'?['',...((ZU.em.part||{})[x.id]||x.part||'')].flatMap(p=>emOf(o)[x.g[1]+x.sem+':'+x.u+p]||[]):x.g===o.g&&x.sem===o.sem&&x.ver===o.ver?[x.u]:(SH[keyO(o)]||{})[x.id]||[];
 /* 選到哪一科才載入哪一科的題庫 */
 const VER=document.documentElement.dataset.v?'?v='+document.documentElement.dataset.v:'';const LOADED={};const low=o=>o.g==='g1'||o.g==='g2';
 const filesOf=o=>{const F=ZU.files[o.s],L=Array.isArray(F)?F:(F&&F[o.g+o.sem+o.ver])||[];return low(o)?['zy-1',...L]:o.s==='ec'&&o.g==='g3'?['zy-3',...L]:L};
@@ -80,7 +82,7 @@ const pool=(o,sec)=>Object.values(ITEMS).filter(x=>uIn(x,o).some(u=>o.us.include
 
 /* ---------- 配題 ---------- */
 function draw(o,sec,lv,qs,not){const L=pool(o,sec);if(!L.length)return null;const used={},un={},fu={},keys=new Set(qs.map(keyOf));qs.forEach(q=>{used[q.id]=(used[q.id]||0)+1;if(q.sec===sec){const u=uIn(ITEMS[q.id]||{},o)[0]||q.u;un[u]=(un[u]||0)+1}if(q.fig)fu[q.fig]=1});const nf=Object.keys(fu).length,sg=new Set(qs.map(q=>(ITEMS[q.id]||{}).sg).filter(Boolean));const gz=sec==='zy'?new Set(pool(o,'gz').map(x=>x.sg)):null;/* 留給改錯字用的句子，國字注音後選 */if(not){used[not.id]=(used[not.id]||0)+50;keys.add(keyOf(not))}
- /* 排序：難度接近 → 沒出過的題型 → 出得少的單元 → 講義原題放後面；社會、自然每卷大約放 4 題附圖題，同一張圖不重複 */
+ /* 排序：難度接近 → 沒出過的題型 → 出得少的單元；社會、自然每卷大約放 4 題附圖題，同一張圖不重複 */
  const rank=x=>Math.abs(x.lv-lv)*4+(used[x.id]||0)*6+(un[uIn(x,o)[0]]||0)*2+(x.fixed?1:0)+(gz&&gz.has(x.sg)?3:0)+Math.random()+(x.fig?(fu[x.fig]?14:nf<4?-9:3):0);
  for(const x of L.map(x=>[rank(x),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]))if(!x.sg||!sg.has(x.sg))for(let t=0;t<6;t++){const q=gen(x.id,rnd(2**31),sec);if(q&&!keys.has(keyOf(q)))return q}
  return null}
