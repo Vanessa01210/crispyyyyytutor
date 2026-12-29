@@ -132,7 +132,11 @@ function acctView(){
   $("nadd").onclick = create;
   if (made) { $("mcopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); toast("已複製"); } catch(e){ prompt("複製這段文字", msg); } }; $("mmail").onclick = () => { const to = $("mto").value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return alert("請先貼上家長的 Email（訂單試算表裡有）");
     const body = made.member ? `您好：\n\n已收到您的款項，謝謝您的支持！以下是孩子的會員帳號，一個孩子使用一組。\n\n${msg}\n\n到期不會自動扣款，想續約再到網站加入就可以，紀錄都會留著。\n有問題歡迎私訊 IG／Threads @crispyyyyy0121。\n\n酥酥老師` : `您好：\n\n${msg}\n\n酥酥老師`;
-    location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(made.member ? "【酥酥老師】點心會員開通通知" : "【酥酥老師】網站帳號")}&body=${encodeURIComponent(body)}`; }; $("mclose").onclick = () => { made = null; render(); }; }
+    const sub = encodeURIComponent(made.member ? "【酥酥老師】點心會員開通通知" : "【酥酥老師】網站帳號"), bd = encodeURIComponent(body), who = encodeURIComponent(to);
+    // 手機開郵件 App；電腦多半沒有設定郵件程式，直接開 Gmail 寫信視窗
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) { location.href = `mailto:${who}?subject=${sub}&body=${bd}`; return; }
+    const w = window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${who}&su=${sub}&body=${bd}`, "_blank");
+    if (w) { w.opener = null; toast("Gmail 已開啟，檢查後按傳送"); } else toast("Gmail 被瀏覽器擋住了，請允許這個網站開新視窗，或按「複製訊息」"); }; $("mclose").onclick = () => { made = null; render(); }; }
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b.dataset.a, list.find(s => s.id === b.dataset.id), b));
   document.querySelectorAll("[data-gr]").forEach(sel => sel.onchange = () => sdoc(sel.dataset.gr).update({ grade: sel.value }).catch(e => alert("改年級失敗")));
 }
