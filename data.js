@@ -293,8 +293,8 @@ const PRODUCTS = [
     desc: "用真實的新聞，教孩子讀懂作者在想什麼。每篇都有文章、方法、題目和寫作，書末有每一題的解答和說明。",
     preorder: { open: true, end: "", ship: "" },   // 預購：end 截止日、ship 預計寄出日（例 "1/12"，留空就不顯示）；結束預購改成 open: false
     versions: [
-      { key: "e", name: "國小版", trial: "reading-book/#elementary", info: "整本 62 頁（含封面）。文章較短，生詞附注音，每篇 6 頁。", bundle: { 3: 500, 4: 680 } },
-      { key: "j", name: "國中版", trial: "reading-book/#junior", info: "整本 72 頁（含封面）。多了圖表題和古今對讀，每篇再加一頁成語、國學和進階題。", bundle: { 3: 560, 4: 760 } },
+      { key: "e", name: "國小版", fit: "四～六年級", grades: ["四","五","六"], trial: "reading-book/#elementary", info: "整本 62 頁（含封面）。文章較短，生詞附注音，每篇 6 頁。", bundle: { 3: 500, 4: 680 } },
+      { key: "j", name: "國中版", fit: "國中", grades: ["國中"], trial: "reading-book/#junior", info: "整本 72 頁（含封面）。多了圖表題和古今對讀，每篇再加一頁成語、國學和進階題。", bundle: { 3: 560, 4: 760 } },
     ],
     freeShipAt: 4,      // 同版本買滿四本（全套）免運
     options: [

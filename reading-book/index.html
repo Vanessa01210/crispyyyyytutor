@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>《文章讀心術》試閱｜酥酥老師的閱讀講義</title>
-<meta name="description" content="教孩子讀懂作者在想什麼的閱讀講義。國小版、國中版都可以免費試閱一整篇，含練習題、寫作和解答。">
+<meta name="description" content="教孩子讀懂作者在想什麼的閱讀講義。國小版（適合四～六年級）、國中版都可以免費試閱一整篇，含練習題、寫作和解答。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="《文章讀心術》試閱｜酥酥老師的閱讀講義">
-<meta property="og:description" content="國小版、國中版都可以免費試閱一整篇，含練習題、寫作和解答。">
+<meta property="og:description" content="國小版（適合四～六年級）、國中版都可以免費試閱一整篇，含練習題、寫作和解答。">
 <meta property="og:url" content="https://vanessa01210.github.io/crispyyyyytutor/reading-book/">
 <meta property="og:image" content="https://vanessa01210.github.io/crispyyyyytutor/reading-book/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -64,7 +64,7 @@ dialog button{position:fixed;right:14px;top:14px;min-height:46px;padding:6px 20p
   <h1>《文章讀心術》試閱</h1>
   <p class="lead">教孩子讀懂作者在想什麼</p>
   <div class="tabs" role="group" aria-label="選擇版本">
-    <button type="button" data-v="elementary" aria-pressed="true">國小版</button>
+    <button type="button" data-v="elementary" aria-pressed="true">國小版<small style="margin-left:6px;font-size:14px">四～六年級</small></button>
     <button type="button" data-v="junior" aria-pressed="false">國中版</button>
   </div>
   <div class="view">
@@ -74,7 +74,7 @@ dialog button{position:fixed;right:14px;top:14px;min-height:46px;padding:6px 20p
   <p class="hint">左右滑動可以翻頁，點一下頁面可以放大。</p>
 
   <section class="box">
-    <h2 id="bt">國小版</h2>
+    <h2 id="bt">國小版（適合四～六年級）</h2>
     <p id="bd"></p>
     <ul>
       <li>四個主題各一本：自然與動物、公民與平等、生活與文化、科學與環境</li>
@@ -95,7 +95,7 @@ dialog button{position:fixed;right:14px;top:14px;min-height:46px;padding:6px 20p
 <script>const BASE=['封面','怎麼用這本書','目錄','讀文章','讀文章','詞語和方法','練習題','練習題','寫作練習'];
 const PG={elementary:[...BASE,'解答和說明','封底'],junior:[...BASE,'進階挑戰','解答和說明','進階題解答','封底']};let NAMES=PG.elementary;
 const V={
-  elementary:{k:'e',t:'國小版',w:'國小',d:'文章比較短，生詞附注音，教孩子找原因、抓重點、看懂數字。',p:'每篇 6 頁：讀文章、學方法、做題目、練習寫作',n:'整本 62 頁（含封面）',r:['單本 180 元，運費 60 元','任選三本 500 元，運費 60 元','四本全套 680 元，免運費']},
+  elementary:{k:'e',t:'國小版',f:'（適合四～六年級）',w:'國小',d:'文章比較短，生詞附注音，教孩子找原因、抓重點、看懂數字。',p:'每篇 6 頁：讀文章、學方法、做題目、練習寫作',n:'整本 62 頁（含封面）',r:['單本 180 元，運費 60 元','任選三本 500 元，運費 60 元','四本全套 680 元，免運費']},
   junior:{k:'j',t:'國中版',w:'國中',d:'文章比較長，多了圖表題，每篇還有一段古文，可以和文章互相比較。',p:'每篇 7 頁：讀文章、學方法、做題目、練習寫作，再加深成語和國學',n:'整本 72 頁（含封面）',r:['單本 200 元，運費 60 元','任選三本 560 元，運費 60 元','四本全套 760 元，免運費']}
 };
 const $=i=>document.getElementById(i),track=$('track');let cur=0,n=NAMES.length;
@@ -104,7 +104,7 @@ function show(v){
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
   track.innerHTML=NAMES.map((t,i)=>`<button type="button" aria-label="放大第 ${i+1} 頁：${t}"><img src="q/${b.k}${String(i+1).padStart(2,'0')}.jpg" alt="${b.t}${t}" width="1100" height="1556" ${i>1?'loading="lazy"':''}></button>`).join('');
   track.scrollLeft=0;cur=0;label();
-  $('bt').textContent=b.t;$('bd').textContent=b.d;$('bp').textContent=b.p;$('bn').textContent=b.n;$('pr').innerHTML=b.r.map(x=>`<li>${x}</li>`).join('');$('pdf').href='trial-'+v+'.pdf?v=1230';
+  $('bt').textContent=b.t+(b.f||'');$('bd').textContent=b.d;$('bp').textContent=b.p;$('bn').textContent=b.n;$('pr').innerHTML=b.r.map(x=>`<li>${x}</li>`).join('');$('pdf').href='trial-'+v+'.pdf?v=1230';
 }
 function label(){$('where').innerHTML=`${cur+1}／${n}<br>${NAMES[cur]}`;$('prev').disabled=cur===0;$('next').disabled=cur===n-1}
 function step(){return track.children[1].offsetLeft-track.children[0].offsetLeft}

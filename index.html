@@ -452,7 +452,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
 .pq button{width:36px;height:46px;padding:0;flex:none;border:0;border-radius:11px;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-size:22px;cursor:pointer}.pq span{white-space:nowrap;font-size:15px}.pq i{font-size:13px!important}
 .pn small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
 .bk-card{grid-column:1/-1}.shop-grid>.bk-card:only-child{max-width:none}
-.bk-vers{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px}.bk-vers button{font:inherit;font-size:18px;min-height:48px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);cursor:pointer}.bk-vers button[aria-pressed=true]{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff}
+.bk-vers{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px}.bk-vers button{font:inherit;font-size:18px;min-height:48px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);cursor:pointer}.bk-vers small{font-size:14px;margin-left:6px}.bk-vers button[aria-pressed=true]{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff}
 .bk-info{font-size:16px}.bk-info b{font-weight:400;color:var(--sage-dark)}
 .bk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .bk{display:flex;flex-direction:column;gap:4px;text-align:center;border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--paper)}.bk.on{border-color:var(--pink-dark);background:var(--pink-soft)}
@@ -728,7 +728,7 @@ section{padding:92px 0}.res-section{background:none;border:0}
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeCheckout()"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=1231"></script>
+<script src="data.js?v=1232"></script>
 <script src="susu.js?v=1223h"></script>
 <script>
 /* 看更多：展開後按鈕消失 */
@@ -826,7 +826,7 @@ function priceText(p){
 let shopG = ""; try { shopG = localStorage.getItem("susu-shop-g") || ""; } catch(e) {}
 const SHOP_GRADES = ["二","三","四","五","六","國中"], ELEM = SHOP_GRADES.slice(0, 5), oneG = () => SHOP_GRADES.includes(shopG);
 const qty = code => cart.filter(c => c === code).length;
-const gradesOf = o => /^國[一二三]/.test(o.label) ? ["國中"] : o.ver ? (o.ver === "j" ? ["國中"] : ELEM) : o.label.match(/[二三四五六](?=、|年級)/g) || ELEM;      // 從品項名稱看適合幾年級
+const gradesOf = o => /^國[一二三]/.test(o.label) ? ["國中"] : o.ver ? MIND.versions.find(v => v.key === o.ver).grades : o.label.match(/[二三四五六](?=、|年級)/g) || ELEM;      // 從品項名稱看適合幾年級
 function setShopGrade(g){ shopG = g; try { localStorage.setItem("susu-shop-g", g); } catch(e) {} renderShop(); }
 function buyBtn(code, label, onLabel = label){
   const it = findOption(code), on = cart.includes(code), old = it.mem ? (it.paper ? (it.o.paperPrice || it.p.paperPrice) : it.orig) : it.sale != null ? it.orig : null;
@@ -884,13 +884,13 @@ const preNote = () => PRE() && cart.some(c => findOption(c)?.p.books) ? `<br>《
 const onlyPaper = () => cart.length > 0 && cart.every(c => /-paper$/.test(c));
 function setVer(k){ bkVer = k; renderShop(); }
 function booksCard(){
-  if (!MIND) return "";
+  if (!MIND || (oneG() && !MIND.versions.some(v => v.grades.includes(shopG)))) return "";   // 國小版適合四～六年級，二、三年級不列
   const tag = PRE() ? `<div class="meta"><span class="pill promo">預購中${PRE().end ? `・到 ${PRE().end} 截止` : ""}</span></div>` : "", top = `<span class="tape"></span>${tag}<h3 style="margin:0">${MIND.name}</h3><p>${MIND.desc}</p>`;
-  if (!shopG) return `<div class="card product brief">${top}<div class="price">紙本 NT$ ${Math.min(...MIND.options.map(o => o.price))} 起</div></div>`;
+  if (!shopG) return `<div class="card product brief">${top}<p>國小版適合四～六年級，另外有國中版。</p><div class="price">紙本 NT$ ${Math.min(...MIND.options.map(o => o.price))} 起</div></div>`;
   const both = shopG === "all", k = both ? bkVer : shopG === "國中" ? "j" : "e", d = deal(k), v = d.v, rate = (on, t) => `<li class="${on ? "on" : ""}">${t}</li>`;
   return `<div class="card product bk-card">${top}
-    ${both ? `<div class="bk-vers" role="group" aria-label="選擇版本">${MIND.versions.map(x => `<button type="button" aria-pressed="${x.key === k}" onclick="setVer('${x.key}')">${x.name}</button>`).join("")}</div>` : ""}
-    <p class="bk-info"><b>${v.name}</b>　${v.info}彩色封面，內頁黑白印刷。 <a class="trial" target="_blank" rel="noopener" href="${v.trial}">📖 免費試閱一整篇</a></p>
+    ${both ? `<div class="bk-vers" role="group" aria-label="選擇版本">${MIND.versions.map(x => `<button type="button" aria-pressed="${x.key === k}" onclick="setVer('${x.key}')">${x.name}${x.fit !== "國中" ? `<small>${x.fit}</small>` : ""}</button>`).join("")}</div>` : ""}
+    <p class="bk-info"><b>${v.name}</b>${v.fit !== "國中" ? `（適合${v.fit}）` : ""}　${v.info}彩色封面，內頁黑白印刷。 <a class="trial" target="_blank" rel="noopener" href="${v.trial}">📖 免費試閱一整篇</a></p>
     <div class="bk-grid">${verBooks(k).map(o => { const c = o.code + "-paper", on = cart.includes(c); return `<div class="bk${on ? " on" : ""}"><button type="button" class="bk-c" onclick="${on ? `setQty('${c}',${qty(c) + 1})` : `toggleItem('${c}')`}" aria-label="${on ? "再加一本" : "選"}${v.name}《${o.topic}》"><img src="img/books/${o.code.replace("mind-", "")}.webp" alt="" width="420" height="594" loading="lazy"></button><b>${o.topic}</b><small>${o.hint}等 8 篇</small>${buyBtn(c, "", "已選")}</div>`; }).join("")}</div>
     <ul class="bk-rates">${rate(d.n > 0 && d.total === d.full, `單本 ${d.one} 元`)}${rate(d.total < d.full && !d.set, `同版本任選三本 ${v.bundle[3]} 元`)}${rate(d.set, `四本全套 ${v.bundle[4]} 元，免運費`)}</ul>
     ${d.n ? `<p class="bk-now" aria-live="polite">${v.name}已選 ${d.n} 本，<b>NT$ ${d.total}</b>${d.total < d.full ? `<s class="orig">原價 ${d.full}</s>` : ""}${freeShip() ? "，免運費" : ""}</p>` : ""}
