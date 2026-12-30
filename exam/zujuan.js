@@ -111,18 +111,30 @@ const tier=()=>{if(!window.SUSU)return'none';const a=acct();if(!a)return'free';i
 const monthK=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,7);
 let usedMem={};
 const usedAll=t=>{if(t==='member')return window.SUSU.get('zj',{})||{};try{return JSON.parse(localStorage.getItem(FREEK)||'null')||usedMem}catch(e){return usedMem}};
-const usedNow=()=>usedAll(tier())[monthK()]||{},sumN=o=>Object.values(o).reduce((a,n)=>a+n,0);
-const leftN=()=>{const t=tier();return QUOTA[t]?Math.max(0,QUOTA[t]-sumN(usedNow())):Infinity};
+/* 免費用戶：ZQ 開啟後，登入 Google 的題數記在雲端 */
+const zq=()=>tier()==='free'&&window.ZQ&&window.ZQ.on()?window.ZQ:null,gUser=()=>{const z=zq();return z&&z.user()?z:null};
+const tried=()=>{try{return sumN(Object.assign({},...Object.values(JSON.parse(localStorage.getItem(FREEK)||'null')||usedMem)))>0}catch(e){return false}};
+const needIn=()=>!!(zq()&&!gUser()&&tried());
+const usedNow=()=>gUser()?gUser().used():usedAll(tier())[monthK()]||{},sumN=o=>Object.values(o).reduce((a,n)=>a+n,0);
+const leftN=()=>{const t=tier();if(gUser())return gUser().left();return QUOTA[t]?Math.max(0,QUOTA[t]-sumN(usedNow())):Infinity};
 const qKey=q=>{let h=0x811c9dc5;for(const c of q.id+'|'+q.seed)h=Math.imul(h^c.charCodeAt(0),0x01000193);return(h>>>0).toString(36)};
 const newQs=()=>{const u=usedNow();return P.qs.filter(q=>!u[qKey(q)])},needN=()=>newQs().reduce((a,q)=>a+cntOf(q),0);
 /* 夠用就記下來並回傳 true；不夠就說明還差多少 */
 function charge(){const t=tier();if(!QUOTA[t])return true;const L=newQs(),n=needN(),left=leftN();if(!n)return true;
+ if(needIn()){msg='第一份考卷不用登入。要繼續出題，請先用 Google 登入（免費），每個月可以出 300 題。';askIn=true;window.ZQ.prep().then(()=>render());return false}
  if(n>left){msg=left?`這份考卷要用 ${n} 題，這個月只剩 ${left} 題。可以刪掉幾題，或下個月 1 號再出。`:`這個月的 ${QUOTA[t]} 題已經用完了，下個月 1 號會重新計算。`;if(t==='free')msg+=`加入點心會員，每個月可以出 ${QUOTA.member} 題。`;window.SUSU_STAT&&window.SUSU_STAT.hit('b',`組卷題數不夠（${t==='free'?'免費':'會員'}）`);return false}
  const o={[monthK()]:{...usedNow()}},u=o[monthK()];L.forEach(q=>u[qKey(q)]=cntOf(q));/* 只留這個月的 */
- if(t==='member')window.SUSU.set('zj',o);else{usedMem=o;try{localStorage.setItem(FREEK,JSON.stringify(o))}catch(e){}}return true}
+ if(t==='member')window.SUSU.set('zj',o);else if(gUser())gUser().add(Object.fromEntries(L.map(q=>[qKey(q),cntOf(q)])));else{usedMem=o;try{localStorage.setItem(FREEK,JSON.stringify(o))}catch(e){}}return true}
+let askIn=false,inBusy=false;
+const IOS=/iPhone|iPad/.test(navigator.userAgent);
+const gBox=()=>{const z=zq();if(!z)return'';if(z.user())return`<button type="button" class="tx" data-do="gout">登出 Google</button>`;
+ if(INAPP)return`<span class="hint">這個瀏覽器不能用 Google 登入。請按右上角的選單，改用 ${IOS?'Safari':'Chrome'} 打開這一頁。</span>`;
+ return`<button type="button" class="btn s" data-do="gin"${z.ready()&&!inBusy?'':' disabled'}>${inBusy?'登入中……':'用 Google 登入'}</button>`};
+const gNote='登入只用來計算每月題數，換手機或電腦都會接著算。系統會留下你的 Google 名稱和 Email，不會公開。';
 const quotaBox=()=>{const t=tier();if(t==='none')return'';const a=acct();if(t==='tutor')return`<p class="quo"><span><b>${esc(a.name||'家教學生')}</b>，家教學生出題不限題數。</span></p>`;
+ if(zq()){const L=needIn(),u=gUser();return`<div class="quo"><span>${u?`已用 Google 登入。免費使用，每個月可以出 ${QUOTA.free} 題，這個月還有 <b class="n">${leftN()}</b> 題。`:L?`免費用戶每個月可以出 ${QUOTA.free} 題，請先用 Google 登入。`:`第一份考卷不用登入，直接試試看。之後用 Google 登入，每個月免費出 ${QUOTA.free} 題。`}</span><span class="qb">${gBox()}<button type="button" class="btn s w" data-do="login">我有會員代號</button><a href="../#member">加入點心會員，每個月 ${QUOTA.member} 題</a></span>${u||INAPP?'':`<span class="hint">${gNote}</span>`}</div>`}
  const left=leftN(),all=QUOTA[t];return`<div class="quo"><span>${t==='member'?`<b>${esc(a.name||'點心會員')}</b>，點心會員每個月可以出 ${all} 題`:`免費使用，每個月可以出 ${all} 題`}，這個月還有 <b class="n">${left}</b> 題。</span>${t==='free'?`<span class="qb"><button type="button" class="btn s" data-do="login">我有代號，登入</button><a href="../#member">加入點心會員，每個月 ${QUOTA.member} 題</a></span>`:''}</div>`};
-const quotaLine=()=>{if(!QUOTA[tier()])return'';const n=needN();return`<p class="hint" data-nofrac>${n?`這份考卷會用掉 ${n} 題，這個月還有 ${leftN()} 題。按下載、線上寫或派卷時才會扣，在那之前換題都不扣。`:`這份考卷已經算過了，再下載不會重複扣。這個月還有 ${leftN()} 題。`}</p>`};
+const quotaLine=()=>{if(!QUOTA[tier()])return'';const n=needN();if(needIn()&&n)return`<div class="quo"><span>${askIn?'登入後就能繼續，這份考卷會留著。':`這份考卷有 ${n} 題，下載、線上寫或派卷前，請先用 Google 登入。`}</span><span class="qb">${gBox()}<button type="button" class="btn s w" data-do="login">我有會員代號</button></span><span class="hint">${gNote}</span></div>`;if(zq()&&!gUser()&&n)return'<p class="hint" data-nofrac>第一份考卷不用登入，可以直接下載、線上寫或派卷。</p>';return`<p class="hint" data-nofrac>${n?`這份考卷會用掉 ${n} 題，這個月還有 ${leftN()} 題。按下載、線上寫或派卷時才會扣，在那之前換題都不扣。`:`這份考卷已經算過了，再下載不會重複扣。這個月還有 ${leftN()} 題。`}</p>`};
 
 /* ---------- 儲存、代碼 ---------- */
 const KEY='susu-zujuan-v1';const store=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}},put=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}};
@@ -260,6 +272,8 @@ const copy=(t,el,ok)=>{const bad=()=>{el.innerHTML='沒辦法自動複製，請�
 /* 換科目或年級時，先帶入學校用書的版本，沒有題目才換別的 */
 const pickU=(s,g)=>{const K=Object.keys(ZU[s].units),v=stdV({s,g});return K.find(x=>x.startsWith(g)&&x.endsWith(v))||K.find(x=>x.startsWith(g))||K[0]};
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;let say=document.getElementById('say');if(d.do==='login')return window.SUSU.openLogin();
+ if(d.do==='gin'){inBusy=true;const lo=usedAll('free')[monthK()]||{},p=window.ZQ.login(lo);render();p.then(()=>{msg='登入好了，可以繼續出題。';askIn=false},e=>{const c=e&&e.code||'';console.warn(e);msg=/popup-closed|cancelled-popup/.test(c)?'還沒登入完成，可以再按一次。':/popup-blocked/.test(c)?'登入視窗被擋住了，請允許這個網站開新視窗，再按一次。':'登入沒有成功，請檢查網路後再試一次。'}).then(()=>{inBusy=false;render()});return}
+ if(d.do==='gout'){b.disabled=true;window.ZQ.logout().catch(()=>{}).then(()=>{msg='已經登出 Google。';render()});return}
  if(view==='set'){msg='';const re=()=>{S.us=null;render()};
   if(d.s){S.s=d.s;const D=ZU[S.s],k=pickU(S.s,S.g);S.g=k.slice(0,2);S.sem=k[2];if(D.vers)S.ver=k.slice(3);return re()}
   if(d.g){S.g=d.g;const k=pickU(S.s,S.g);S.sem=k[2];if(k.length>3)S.ver=k.slice(3);return re()}if(d.sem){S.sem=d.sem;return re()}if(d.ver){S.ver=d.ver;return re()}
@@ -291,6 +305,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
 app.addEventListener('change',e=>{const t=e.target;if(view!=='paper')return;if(t.dataset.p!=null){P.qs[+t.dataset.p].p=Math.max(0,Math.min(50,Math.round(+t.value)||0));render()}else if(t.id==='mins'){P.mins=Math.max(5,Math.min(120,+t.value||40));keep()}});
 app.addEventListener('input',e=>{const t=e.target;if(view!=='paper')return;if(t.id==='title')P.title=t.value;else if(t.id==='range')P.range=t.value;else return;keep()});
 window.ZJ={rngOf,conf0,need,numbers,build,gen,ITEMS,pool,draw,layout,judge,setP:p=>P=p,getP:()=>P,enc,dec,pack,unpack,ansText,secsOf};
+if(window.ZQ)window.ZQ.init(()=>{if(view==='set'||view==='paper'){if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}}).then(()=>{if(zq()&&!gUser()&&!INAPP)window.ZQ.prep().then(()=>{if((view==='set'||view==='paper')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()})});
 (async()=>{const m=/^#p=(.+)$/.exec(location.hash);let x=null;if(m)try{x=dec(m[1])}catch(e){msg='這個考卷連結讀不出來。'}
  if(x)return open(x,{paper:'A4',edit:false},'do','這個考卷連結讀不出來。');
  try{const d=JSON.parse(sessionStorage.getItem(DRAFT)||'null');if(d)return open(d,{paper:d.pp||'A4',edit:true},'paper','')}catch(e){}
