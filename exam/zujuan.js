@@ -11,7 +11,7 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j
 function seeded(seed,f){const o=Math.random;let a=seed>>>0;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};try{return f()}catch(e){return null}finally{Math.random=o}}
 const plain=q=>String(q.q).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table[\s\S]*?<\/table>/g,'表').replace(/<[^>]+>/g,'');
 const cjk=q=>(plain(q).match(/[\u4e00-\u9fff]/g)||[]).length,hasFig=q=>/<svg|<table|<img/.test(q.q);
-const isCalc=q=>{const t=plain(q).replace(/^[^：:]{0,40}[：:]/,'').replace(/（[^）]{0,12}）$/,'');return!hasFig(q)&&(t.match(/[\u4e00-\u9fff]/g)||[]).length<=3&&/[×÷＋−+\-]/.test(t)};
+const isCalc=q=>{if(/^看圖列式/.test(q.q))return true;const t=plain(q).replace(/^[^：:]{0,40}[：:]/,'').replace(/（[^）]{0,12}）$/,'');return!hasFig(q)&&(t.match(/[\u4e00-\u9fff]/g)||[]).length<=3&&/[×÷＋−+\-]/.test(t)};
 const nb=q=>q.fields?q.fields.length:1;
 const FIT={mc:q=>q.kind==='mc'&&!q._tf,fill:q=>q.kind!=='mc'&&nb(q)<=2&&cjk(q)<60&&!isCalc(q),calc:q=>q.kind!=='mc'&&nb(q)<=2&&isCalc(q),app:q=>q.kind!=='mc'&&!isCalc(q)&&(cjk(q)>=18||hasFig(q)),tf:q=>!!q._tf};
 /* 國小數學沿用數學教室的題庫，轉成同一種格式；一種題型可以放進哪些大題，出一次看看就知道 */
@@ -81,9 +81,10 @@ const stdV=o=>(ZU.std[o.s]||{})[o.g]||'';
 const pool=(o,sec)=>Object.values(ITEMS).filter(x=>uIn(x,o).some(u=>o.us.includes(u))&&secsOf(x).includes(sec));
 
 /* ---------- 配題 ---------- */
-function draw(o,sec,lv,qs,not){const L=pool(o,sec);if(!L.length)return null;const used={},un={},fu={},keys=new Set(qs.map(keyOf));qs.forEach(q=>{used[q.id]=(used[q.id]||0)+1;if(q.sec===sec){const u=uIn(ITEMS[q.id]||{},o)[0]||q.u;un[u]=(un[u]||0)+1}if(q.fig)fu[q.fig]=1});const nf=Object.keys(fu).length,sg=new Set(qs.map(q=>(ITEMS[q.id]||{}).sg).filter(Boolean));const gz=sec==='zy'?new Set(pool(o,'gz').map(x=>x.sg)):null;/* 留給改錯字用的句子，國字注音後選 */if(not){used[not.id]=(used[not.id]||0)+50;keys.add(keyOf(not))}
+/* old 是這一大題換掉過的題目：換題時先給沒看過的題型，全部看過才從最早換掉的開始重複 */
+function draw(o,sec,lv,qs,not,old=[]){const L=pool(o,sec);if(!L.length)return null;const used={},un={},fu={},keys=new Set(qs.map(keyOf));qs.forEach(q=>{used[q.id]=(used[q.id]||0)+1;if(q.sec===sec){const u=uIn(ITEMS[q.id]||{},o)[0]||q.u;un[u]=(un[u]||0)+1}if(q.fig)fu[q.fig]=1});const nf=Object.keys(fu).length,sg=new Set(qs.map(q=>(ITEMS[q.id]||{}).sg).filter(Boolean));const gz=sec==='zy'?new Set(pool(o,'gz').map(x=>x.sg)):null;/* 留給改錯字用的句子，國字注音後選 */const past={},nu=not?uIn(ITEMS[not.id]||{},o)[0]:null;if(not)[...old,not].forEach((q,i)=>{past[q.id]=60+i;keys.add(keyOf(q))});
  /* 排序：難度接近 → 沒出過的題型 → 出得少的單元；社會、自然每卷大約放 4 題附圖題，同一張圖不重複 */
- const rank=x=>Math.abs(x.lv-lv)*4+(used[x.id]||0)*6+(un[uIn(x,o)[0]]||0)*2+(x.fixed?1:0)+(gz&&gz.has(x.sg)?3:0)+Math.random()+(x.fig?(fu[x.fig]?14:nf<4?-9:3):0);
+ const rank=x=>(past[x.id]||0)+(not?(used[x.id]?30:0)-(uIn(x,o)[0]===nu?3:0):0)+Math.abs(x.lv-lv)*4+(used[x.id]||0)*6+(un[uIn(x,o)[0]]||0)*2+(x.fixed?1:0)+(gz&&gz.has(x.sg)?3:0)+Math.random()+(x.fig?(fu[x.fig]?14:nf<4?-9:3):0);
  for(const x of L.map(x=>[rank(x),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]))if(!x.sg||!sg.has(x.sg))for(let t=0;t<6;t++){const q=gen(x.id,rnd(2**31),sec);if(q&&!keys.has(keyOf(q)))return q}
  return null}
 function build(o,cf){const qs=[],short=[];let note='';
@@ -274,7 +275,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
   return}
  if(view==='paper'){const old=undo;undo=null;msg='';
   if(d.pdf){undo=old;if(!P.qs.length)return;if(INAPP){msg='這個瀏覽器不能下載檔案。請按右上角的選單，改用 Safari 或 Chrome 打開，再下載一次。';return render()}if(!charge())return render();render();return pdf(d.pdf,app.querySelector(`[data-pdf=${d.pdf}]`))}if(d.paper){P.paper=d.paper;return render()}
-  if(d.sw!=null){const i=+d.sw,q=P.qs[i],n=draw(P.o,q.sec,q.lv,P.qs.filter((_,j)=>j!==i),q);if(!n)msg='這個範圍沒有其他題目可以換了。';else{n.p=q.p;P.qs[i]=n}return render()}
+  if(d.sw!=null){const i=+d.sw,q=P.qs[i],H=P.old||(P.old={}),h=H[q.sec]||(H[q.sec]=[]),n=draw(P.o,q.sec,q.want||(q.want=q.lv),P.qs.filter((_,j)=>j!==i),q,h);if(n){n.want=q.want;h.push({...q})}if(!n)msg='這個範圍沒有其他題目可以換了。';else{n.p=q.p;P.qs[i]=n}return render()}
   if(d.mv){const[i,v]=d.mv.split(',').map(Number);if(P.qs[i+v]&&P.qs[i+v].sec===P.qs[i].sec)[P.qs[i],P.qs[i+v]]=[P.qs[i+v],P.qs[i]];return render()}
   if(d.rm!=null){const i=+d.rm;undo={i,q:P.qs[i]};P.qs.splice(i,1);return render()}
   if(d.add){const L=P.qs.filter(q=>q.sec===d.add),n=draw(P.o,d.add,2,P.qs);if(!n){msg='這個範圍的題目都用完了。';return render()}n.p=L.length?L[L.length-1].p:ZU.secs[P.o.s].find(x=>x[0]===d.add)[5];const ord=ZU.secs[P.o.s].map(x=>x[0]);let at=P.qs.length;for(let i=0;i<P.qs.length;i++)if(ord.indexOf(P.qs[i].sec)>ord.indexOf(d.add)){at=i;break}P.qs.splice(at,0,n);return render()}
