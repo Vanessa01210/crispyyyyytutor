@@ -58,7 +58,7 @@ function zyq(q,it){const full=low(it),M=full?window.ZY1:it.s==='ec'&&it.g==='g3'
  if(q.opts)r.opts=ask?q.opts.map(x=>f(x,1).replace(/^(<span class="zy">)([^<]*)(<\/span>)$/,(m,a,b)=>b.replace(VS,''))):q.opts.map(x=>f(x));
  if(q.words)r.words=q.words.map(x=>f(x));if(q.steps)r.steps=q.steps.map(x=>f(x));if(q.ref)r.ref=f(q.ref);
  if(q.kind==='read'){r.title=f(q.title);r.ps=q.ps.map(x=>f(x));r.subs=q.subs.map(x=>({...x,q:f(x.q),opts:x.opts.map(y=>f(y)),why:f(x.why)}))}
- if(q.kind==='multi')r.fields=q.fields.map(x=>({...x,u:f(x.u)}));return r}
+ if(q.kind==='multi')r.fields=q.fields.map(x=>({...x,l:x.l==='答案'?x.l:f(x.l),u:f(x.u)}));return r}
 function gen(id,seed,sec){const it=ITEMS[id];if(!it)return null;for(let i=0;i<60;i++){const sd=(seed+i*7919)>>>0,q=seeded(sd,it.f);if(q&&(it.s!=='em'||it.sc||FIT[sec](q)))return zyq({...q,id,seed:sd,sec,lv:it.lv,u:it.u,fixed:it.fixed},it)}return null}
 const keyOf=q=>q.kind==='read'?q.title:plain(q)+(q.kind==='mc'&&!q._tf?[...q.opts].sort().join():'')+((/<svg[\s\S]*?<\/svg>/.exec(q.q)||[''])[0].length);
 const cntOf=q=>q.kind==='read'?q.subs.length:1;/* 這一題占幾個題號 */
