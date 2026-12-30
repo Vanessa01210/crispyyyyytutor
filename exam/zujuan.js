@@ -236,7 +236,7 @@ function layout(kind){const vt=!!P.vert,b4=P.paper==='B4',key=kind==='a',root=do
  const vpanel=()=>`<div class="pn"><div class="vi v"><b class="hw">${esc(P.title)}${key?'　解答':''}</b><div class="nm hw">姓名<u></u></div><div class="mt">共 ${qTotal()} 題，滿分 ${total()} 分，${P.mins} 分鐘</div><p>${esc(P.range)}</p></div><div class="sc">${A.cloud}<span class="hw">得分</span></div><div class="tc"><img src="teacher.png" alt=""></div></div>`;
  let pg,col;const page=()=>{const n=pages.length+1,odd=n%2;pg=document.createElement('div');pg.className='pg'+(vt?' vt':'')+(b4?' b4':'')+(low(P.o)?' k12':P.o.s==='ec'&&P.o.g==='g3'?' kz':'');pg.style.cssText=`width:${W}px;height:${H}px`;
   pg.innerHTML=`<div class="rh"><span>${A.bud(n-1)}<span class="hw">酥酥老師組卷系統</span></span><span>${n===1?'版權所有・翻印必究':book}${A.bud(n)}</span></div>${vt?`<div class="vb">${n===1?vpanel():''}<div class="cs"><div class="cl v"></div><div class="cl v"></div></div></div>`:`${n===1?panel():''}<div class="cs"><div class="cl"></div><div class="cl"></div></div>`}<div class="ft"><span>編號 ${code}</span><span class="lg hw">${A.sprig(0)}酥酥老師家教${A.sprig(1)}</span><span class="pno">${A.flower(n-1,34)}<s>${n}</s></span></div>`;
-  root.appendChild(pg);if(vt){const vb=pg.querySelector('.vb');vb.style.height=(pg.querySelector('.ft').offsetTop-vb.offsetTop-10)+'px';const vi=pg.querySelector('.vi');if(vi)tcy(vi)}const pn=pg.querySelector('.pn');if(pn)pn.insertAdjacentHTML('afterbegin',A.frame(pn.offsetWidth,pn.offsetHeight,key?'#f3f8ec':'#fff8ee'));const cs=pg.querySelector('.cs');if(!vt)cs.style.height=(pg.querySelector('.ft').offsetTop-cs.offsetTop-10)+'px';pages.push(pg);col=0};page();
+  root.appendChild(pg);if(vt)vfix(pg,W);const pn=pg.querySelector('.pn');if(pn)pn.insertAdjacentHTML('afterbegin',A.frame(pn.offsetWidth,pn.offsetHeight,key?'#f3f8ec':'#fff8ee'));const cs=pg.querySelector('.cs');if(!vt)cs.style.height=(pg.querySelector('.ft').offsetTop-cs.offsetTop-10)+'px';pages.push(pg);col=0};page();
  const cols=()=>pg.querySelectorAll('.cl'),fits=()=>vt?cols()[col].scrollWidth<=cols()[col].clientWidth+1:cols()[col].scrollHeight<=pg.querySelector('.cs').clientHeight+1;
  const next=()=>{if(col<1)col++;else page()};
  const add=(html,cls)=>{const d=document.createElement('div');d.className='it '+(cls||'');d.innerHTML=html;window.FRACFIX&&window.FRACFIX(d);if(vt)tcy(d);const put=()=>{const c=cols()[col];c.appendChild(d);return fits()||c.children.length===1};
@@ -250,6 +250,11 @@ function layout(kind){const vt=!!P.vert,b4=P.paper==='B4',key=kind==='a',root=do
  /* 最後有空位才放小兔子，不為了它多一頁 */
  const by=document.createElement('div');by.className='bye';by.innerHTML=`<p class="hw">${key?'錯的題目圈起來，<br>再想一次就會了！':'寫完了嗎？<br>從頭檢查一次吧！'}</p>${A.bunny}`;cols()[col].appendChild(by);if(!fits())by.remove();
  return{pages,b4,vt,W,H}}
+/* 直式的每一塊都給固定的位置和大小：iPhone 會把直書區塊的寬度算錯，不能讓瀏覽器自己決定 */
+function vfix(pg,W){const px=(e,o)=>{for(const k in o)e.style[k]=o[k]+'px'},vb=pg.querySelector('.vb'),w=W-88,h=pg.querySelector('.ft').offsetTop-vb.offsetTop-10,pn=pg.querySelector('.pn'),cs=pg.querySelector('.cs');px(vb,{width:w,height:h});let pw=0;
+ if(pn){const vi=pn.querySelector('.vi'),H=h-20-8-84-8-114-7;tcy(vi);px(vi,{width:420,height:H});const R=document.createRange();R.selectNodeContents(vi);const L=[...R.getClientRects()].filter(b=>b.width&&b.height),x=Math.min(...L.map(b=>b.left)),y=vi.getBoundingClientRect().right;const iw=Math.max(132,Math.ceil(y-x)+4);pw=iw+30;
+  px(vi,{width:iw,right:15,top:20});px(pn,{width:pw,height:h});const c=pn.querySelector('.sc'),t=pn.querySelector('.tc');px(c,{left:Math.round((pw-98)/2),top:20+H+8});px(t,{left:Math.round((pw-148)/2),top:h-7-114});pw+=18}
+ const ch=Math.floor((h-30)/2);px(cs,{width:w-pw,height:h});pg.querySelectorAll('.cl').forEach((c,i)=>px(c,{width:w-pw,height:ch,top:i?h-ch:0}))}
 /* ---------- 直式考卷 ----------
    html2canvas 不會畫直書，所以框線和圖交給它，直書的字由 vpaint 依瀏覽器排好的位置一個一個畫 */
 const TX=(d,c)=>`<span class="tcy${c?' '+c:''}">${d}</span>`;
