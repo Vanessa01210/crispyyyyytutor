@@ -34,11 +34,13 @@ function mk0(id,u,t,lv,q,a,w,why,ln,subs){const st=why?[tx(why)]:[],opt=(a,w)=>{
  if(t==='sh')return{q:tx(q),kind:'hand',ref:tx(a),lines:ln,steps:st};
  if(t==='rd'){const[ti,...ps]=q.split('\n');return{q:'',kind:'read',title:tx(ti),ps:ps.map(tx),subs:(subs||[]).map(([q,a,w,why])=>({q:tx(q),...opt(a,w),why:tx(why)})),steps:[]}}return null}
 /* 同一句話挖不同的空格，不能放在同一份考卷（會互相洩漏答案） */
-const sgOf=x=>x[2]==='zy'?String(x[4]).replace(/「([^」]*)」/g,(m,a)=>/[ㄅ-ㄩ]/.test(a)?x[5]:a):x[2]==='gz'?String(x[4]).split(String(x[5]).split('→')[0]).join(String(x[5]).split('→')[1]):'';
+const sgOf=x=>x[2]==='sh'&&/造一個句子/.test(x[4])?String(x[5]):x[2]==='mc'&&/寫成哪一個字/.test(x[4])?String(x[4]).split('　')[0].replace(/「[ㄅ-ㄩˊˇˋ˙]+」/,x[5]):x[2]==='zy'?String(x[4]).replace(/「([^」]*)」/g,(m,a)=>/[ㄅ-ㄩ]/.test(a)?x[5]:a):x[2]==='gz'?String(x[4]).split(String(x[5]).split('→')[0]).join(String(x[5]).split('→')[1]):'';
 /* 國語選擇題的問法（部首、讀音、錯字……）和考的字：同一份考卷不要一直問同一種、考同一個字 */
-const akOf=x=>{const q=String(x[4]);if(x[2]==='zy')return q.length<16&&!/[。，！？]/.test(q)?'zp':'zs';if(x[2]==='gz')return q.length<6?'gp':'';if(x[2]!=='mc')return'';return/部首/.test(q)?'b':/筆畫|幾畫/.test(q)?'n':/讀音|注音/.test(q)?'r':/錯字|寫錯|寫對|用字/.test(q)?'w':/意思最(接近|相近|像)|意思相[同反近]/.test(q)?'m':/標點|哪一個符號|符號/.test(q)?'p':/修辭|寫法|用了什麼/.test(q)?'f':''};
+const akOf=x=>{const q=String(x[4]);if(x[2]==='zy')return q.length<16&&!/[。，！？]/.test(q)?'zp':'zs';if(x[2]==='gz')return q.length<6?'gp':'';if(x[2]==='sh')return/^用「[^…」]{2,4}」造一個句子/.test(q)?'cj':'';if(x[2]!=='mc')return'';if(/哪一組.*讀音/.test(q))return'q';if(/句子.*錯字/.test(q))return's';if(/寫成哪一個字/.test(q))return'h';if(/第.聲/.test(q))return't';if(/注音裡有/.test(q))return'y';return/部首/.test(q)?'b':/筆畫|幾畫/.test(q)?'n':/讀音|注音/.test(q)?'r':/錯字|寫錯|寫對|用字/.test(q)?'w':/意思最(接近|相近|像)|意思相[同反近]/.test(q)?'m':/標點|哪一個符號|符號/.test(q)?'p':/修辭|寫法|用了什麼/.test(q)?'f':''};
 const chOf=x=>x[2]==='zy'?((/「([\u4e00-\u9fff])」/.exec(x[4])||[])[1]||x[5]):x[2]==='gz'?String(x[5]).split('→')[1]:'';
-window.QBLOAD=(k,L)=>{const S={CH:'ec',SO:'es',SC:'en'}[k.slice(0,2)],V={K:'康軒',H:'翰林',N:'南一'}[k[4]];L.forEach(x=>ITEMS[x[0]]={id:x[0],s:S,g:'g'+k[2],sem:k[3].toLowerCase(),ver:V,u:x[1],t:x[2],lv:x[3],secs:[x[2]],fig:x[10],sg:sgOf(x),...(S==='ec'?{ak:akOf(x),ch:chOf(x)}:{}),f:()=>mk(x)})};
+/* 同樣內容的題目（不同版本也算）只有一個內容碼，用來記這個月出過沒有 */
+const hs=t=>{let h=0x811c9dc5;for(const c of t)h=Math.imul(h^c.codePointAt(0),0x01000193);return(h>>>0).toString(36)};
+window.QBLOAD=(k,L)=>{const S={CH:'ec',SO:'es',SC:'en'}[k.slice(0,2)],V={K:'康軒',H:'翰林',N:'南一'}[k[4]];L.forEach(x=>ITEMS[x[0]]={id:x[0],s:S,g:'g'+k[2],sem:k[3].toLowerCase(),ver:V,u:x[1],t:x[2],lv:x[3],secs:[x[2]],fig:x[10],sg:sgOf(x),ck:hs([x[2],x[4],x[5],...[...(x[6]||[])].sort()].join('|')),...(S==='ec'?{ak:akOf(x),ch:chOf(x),sgs:akOf(x)==='s'?[x[5],...x[6]].map(String):0}:{}),f:()=>mk(x)})};
 /* 共用題：同一題可以給不同版本用，SH[科目年級學期版本][題目代碼]＝那個版本的單元 */
 const SH={};window.QBSHARE=(k,M)=>{const m=SH[k]={};Object.entries(M).forEach(([u,L])=>L.forEach(id=>m[id]=[u]))};
 const keyO=o=>({ec:'CH',es:'SO',en:'SC'}[o.s]||'')+o.g[1]+o.sem.toUpperCase()+({康軒:'K',翰林:'H',南一:'N'}[o.ver]||'');
@@ -47,7 +49,8 @@ const EM={},emOf=o=>{const k=o.g+o.sem+o.ver;if(!EM[k]){const m=EM[k]={};((ZU.em
 const uIn=(x,o)=>x.s!==o.s?[]:x.s==='em'?['',...((ZU.em.part||{})[x.id]||x.part||'')].flatMap(p=>emOf(o)[x.g[1]+x.sem+':'+x.u+p]||[]):x.g===o.g&&x.sem===o.sem&&x.ver===o.ver?[x.u]:(SH[keyO(o)]||{})[x.id]||[];
 /* 選到哪一科才載入哪一科的題庫 */
 const VER=document.documentElement.dataset.v?'?v='+document.documentElement.dataset.v:'';const LOADED={};const low=o=>o.g==='g1'||o.g==='g2';
-const filesOf=o=>{const F=ZU.files[o.s],L=Array.isArray(F)?F:(F&&F[o.g+o.sem+o.ver])||[];return low(o)?['zy-1',...L]:o.s==='ec'&&o.g==='g3'?['zy-3',...L]:L};
+const oS=o=>({...o,sem:o.sem==='a'?'b':'a'});
+const filesOf=o=>{const F=ZU.files[o.s],one=q=>(F&&F[q.g+q.sem+q.ver])||[],L=Array.isArray(F)?F:o.s==='ec'?[...new Set([...one(o),...one(oS(o))])]:one(o);return low(o)?['zy-1',...L]:o.s==='ec'&&o.g==='g3'?['zy-3',...L]:L};
 const ready=o=>filesOf(o).every(f=>LOADED[f]);
 async function need(o){for(const f of filesOf(o))if(!LOADED[f]){await js(f+'.js'+VER);LOADED[f]=1}reg()}
 function secsOf(it){if(it.secs)return it.secs;if(it.raw.type==='tf')return it.secs=['tf'];const q=seeded(7,it.f)||seeded(99,it.f);if(!q)return it.secs=[];if(it.sc)return it.secs=['app'];return it.secs=['mc','fill','calc','app'].filter(s=>FIT[s](q))}
@@ -83,25 +86,39 @@ const same=(a,b)=>a.length===b.length&&b.every(x=>a.includes(x));
 const stdV=o=>(ZU.std[o.s]||{})[o.g]||'';
 /* 國語的閱讀、填空、句型和語文常識放在每半學期的「綜合練習」；只選幾課時也從同一半學期借來用 */
 const usX=o=>{if(o.s!=='ec')return o.us;const U=unitsOf(o).map(u=>u[0]).filter(Boolean),C=U.filter(u=>/-9$/.test(u)),nu=u=>parseInt(u),r=new Set(o.us);let a=0;for(const c of C){if(U.some(u=>!/-9$/.test(u)&&nu(u)>a&&nu(u)<=nu(c)&&o.us.includes(u)&&!(o.g==='g1'&&o.sem==='a'&&nu(u)<10)))r.add(c);a=nu(c)}if(C.length&&o.us.some(u=>nu(u)>a))r.add(C[C.length-1]);return[...r]};
-const pool=(o,sec)=>{const us=usX(o);return Object.values(ITEMS).filter(x=>uIn(x,o).some(u=>us.includes(u))&&secsOf(x).includes(sec))};
+/* 國語的閱讀、填空、句型和語文常識，這個範圍用完了，再借同年級其他「綜合練習」的；bw 是借來的題目要往後排多少 */
+let pc={},pn=0;const BWS=['cl','rd','sh','mc'],nIt=()=>Object.keys(LOADED).length*1e5+qi+bi;
+function poolB(o,sec){if(pn!==nIt()){pc={};pn=nIt()}const k=[o.s,o.g,o.sem,o.ver,sec,...o.us].join();if(pc[k])return pc[k];
+ const us=new Set(usX(o)),b=o.s==='ec'&&BWS.includes(sec),o2=b?oS(o):null,h1=o.g==='g1'&&o.sem==='a'&&!o.us.some(u=>parseInt(u)>9),L=[],bw=new Map();
+ for(const x of Object.values(ITEMS)){if(x.s!==o.s||!secsOf(x).includes(sec))continue;const u=uIn(x,o);if(u.some(v=>us.has(v)))L.push(x);
+  else if(b&&u.some(v=>/-9$/.test(v))){L.push(x);bw.set(x,h1?14:8)}else if(b&&uIn(x,o2).some(v=>/-9$/.test(v))){L.push(x);bw.set(x,h1?20:11)}}
+ return pc[k]={L,bw}}
+const pool=(o,sec)=>poolB(o,sec).L;
+/* 這個月已經出過（下載、線上寫、派卷）的題目，配題和換題都不會再出現 */
+const usedM=()=>QUOTA[tier()]?usedNow():{},fresh=(o,sec,U=usedM())=>pool(o,sec).filter(x=>!(x.ck&&U[x.ck]));
 
 /* ---------- 配題 ---------- */
 /* 最近幾份考卷出過的題目排後面，連續出卷才不會一直重複；記在這台裝置，最多 600 題 */
 let recL=null;const RECK='susu-zj-rec',rec=()=>{if(!recL){try{recL=JSON.parse(localStorage.getItem(RECK)||'[]')}catch(e){recL=[]}if(!Array.isArray(recL))recL=[]}return recL};
 const recAdd=qs=>{recL=[...rec(),...qs.map(q=>q.id)].slice(-600);try{localStorage.setItem(RECK,JSON.stringify(recL))}catch(e){}};
 /* old 是這一大題換掉過的題目：換題時先給沒看過的題型，全部看過才從最早換掉的開始重複 */
-function draw(o,sec,lv,qs,not,old=[]){const L=pool(o,sec);if(!L.length)return null;const used={},un={},fu={},kc={},chs=new Set(),nk=not?(ITEMS[not.id]||{}).ak:'',keys=new Set(qs.map(keyOf));qs.forEach(q=>{used[q.id]=(used[q.id]||0)+1;const I=ITEMS[q.id]||{};if(I.ak)kc[I.ak]=(kc[I.ak]||0)+1;if(I.ch)chs.add(I.ch);if(q.sec===sec){const u=uIn(ITEMS[q.id]||{},o)[0]||q.u;un[u]=(un[u]||0)+1}if(q.fig)fu[q.fig]=1});const nf=Object.keys(fu).length,sg=new Set(qs.map(q=>(ITEMS[q.id]||{}).sg).filter(Boolean));const gz=sec==='zy'?new Set(pool(o,'gz').map(x=>x.sg)):null;/* 留給改錯字用的句子，國字注音後選 */const past={},nu=not?uIn(ITEMS[not.id]||{},o)[0]:null;if(not)[...old,not].forEach((q,i)=>{past[q.id]=60+i;keys.add(keyOf(q))});
+function draw(o,sec,lv,qs,not,old=[]){const U=usedM(),L=fresh(o,sec,U),bw=poolB(o,sec).bw;if(!L.length)return null;const used={},un={},fu={},kc={},chs=new Set(),nk=not?(ITEMS[not.id]||{}).ak:'',keys=new Set(qs.map(keyOf));qs.forEach(q=>{used[q.id]=(used[q.id]||0)+1;const I=ITEMS[q.id]||{};if(I.ak)kc[I.ak]=(kc[I.ak]||0)+1;if(I.ch)chs.add(I.ch);if(q.sec===sec){const u=uIn(ITEMS[q.id]||{},o)[0]||q.u;un[u]=(un[u]||0)+1}if(q.fig)fu[q.fig]=1});const nf=Object.keys(fu).length,sg=new Set(qs.flatMap(q=>{const I=ITEMS[q.id]||{};return[I.sg,...(I.sgs||[])]}).filter(Boolean));const gz=sec==='zy'?new Set(pool(o,'gz').map(x=>x.sg)):null;/* 留給改錯字用的句子，國字注音後選 */const past={},nu=not?uIn(ITEMS[not.id]||{},o)[0]:null;if(not)[...old,not].forEach((q,i)=>{past[q.id]=60+i;keys.add(keyOf(q))});
  /* 排序：難度接近 → 沒出過的題型 → 出得少的單元；社會、自然每卷大約放 4 題附圖題，同一張圖不重複 */
- const rc={};rec().forEach(id=>rc[id]=(rc[id]||0)+1);const rank=x=>(past[x.id]||0)+Math.min(rc[x.id]||0,6)*(not?2:6)+(not?(used[x.id]?30:0)-(uIn(x,o)[0]===nu?3:0):0)+Math.abs(x.lv-lv)*4+(used[x.id]||0)*6+(un[uIn(x,o)[0]]||0)*2+(x.fixed?1:0)+(gz&&gz.has(x.sg)?(gz.size<14?15:3):0)+(x.ak==='gp'&&(kc.gp||0)*3+2||0)+Math.random()+(x.ak&&x.ak!=='gp'?(x.ak[0]==='z'?(kc[x.ak]||0)*1.2:(kc[x.ak]||0)>1?14:(kc[x.ak]||0)*3+(x.ak===nk?2:0)):0)+(x.ch&&chs.has(x.ch)?12:0)+(x.fig?(fu[x.fig]?14:nf<4?-9:3):0);
- for(const x of L.map(x=>[rank(x),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]))if(!x.sg||!sg.has(x.sg))for(let t=0;t<6;t++){const q=gen(x.id,rnd(2**31),sec);if(q&&!keys.has(keyOf(q)))return q}
+ const rc={};rec().forEach(id=>rc[id]=(rc[id]||0)+1);const rank=x=>(past[x.id]||0)+(bw.get(x)||0)+Math.min(rc[x.id]||0,6)*(not?2:6)+(not?(used[x.id]?30:0)-(uIn(x,o)[0]===nu?3:0):0)+Math.abs(x.lv-lv)*4+(used[x.id]||0)*6+(un[uIn(x,o)[0]]||0)*2+(x.fixed?1:0)+(gz&&gz.has(x.sg)?(gz.size<14?15:3):0)+(x.ak==='gp'&&(kc.gp||0)*3+2||0)+Math.random()+(x.ak&&x.ak!=='gp'?(x.ak[0]==='z'?(kc[x.ak]||0)*1.2:(kc[x.ak]||0)>1?14:(kc[x.ak]||0)*3+(x.ak===nk?2:0)):0)+(x.ch&&chs.has(x.ch)?12:0)+(x.fig?(fu[x.fig]?14:nf<4?-9:3):0);
+ for(const x of L.map(x=>[rank(x),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]))if((!x.sg||!sg.has(x.sg))&&!(x.sgs&&x.sgs.some(t=>sg.has(t))))for(let t=0;t<(x.ck?1:12);t++){const q=gen(x.id,rnd(2**31),sec);if(q&&!keys.has(keyOf(q))&&(x.ck||!U[qKey(q)]))return q}
  return null}
-function build(o,cf){const qs=[],short=[];let note='';
+function build(o,cf){const qs=[],short=[],miss=[];let note='',D=0;
  /* 有些範圍（例如比例尺、圓周長）沒有純計算題，把計算題的題數和分數併到應用題，總分不變 */
  const N=ZU.secs[o.s].map(x=>x[0]),ci=N.indexOf('calc'),ai=N.indexOf('app');if(ci>=0&&cf[ci].n&&!pool(o,'calc').length){const n=cf[ci].n+cf[ai].n,t=cf[ci].n*cf[ci].p+cf[ai].n*cf[ai].p;if(t%n===0){cf=cf.map((c,i)=>i===ci?{...c,n:0}:i===ai?{n,p:t/n}:c);note='這個範圍沒有單純的計算題，已經換成應用題。'}}
  /* 注音首冊還沒有改錯字，改成多考幾題注音 */
  if(o.s==='ec'&&cf[1].n&&!pool(o,'gz').length){const t=cf[0].n*cf[0].p+cf[1].n*cf[1].p,n=[cf[0].n+cf[1].n,cf[0].n,20].find(n=>t%n===0);if(n){cf=cf.map((c,i)=>i===1?{...c,n:0}:i===0?{n,p:t/n}:c);note='注音首冊沒有改錯字，已經換成國字注音。'}}
  ZU.secs[o.s].forEach((sc,i)=>{const{n,p}=cf[i],m=LVMIX[o.mix];const lvs=[];for(let k=0;k<n;k++){const r=(k+.5)/n;lvs.push(r<m[0]?1:r<m[0]+m[1]?2:3)}
-  let got=0;lvs.forEach(lv=>{const q=draw(o,sc[0],lv,qs);if(q){q.p=p;qs.push(q);got++}});if(got<n)short.push(`${sc[1]}只有 ${got} ${sc[3]}`)});
+  let got=0;lvs.forEach(lv=>{const q=draw(o,sc[0],lv,qs);if(q){q.p=p;qs.push(q);got++}});if(got<n){miss.push(sc[1]);D+=(n-got)*p*sc[6];short.push(`${sc[1]}只有 ${got} ${sc[3]}`)}});
+ /* 某個題型不夠，用同一份考卷裡其他題型補到一樣的分數 */
+ if(D){const F=ZU.secs[o.s].map((x,i)=>({k:x[0],n:x[1],p:cf[i].p,on:cf[i].n>0&&x[6]===1&&x[0]!=='sh'&&!miss.includes(x[1])})).filter(f=>f.on&&f.p>0).sort((a,b)=>(b.k==='mc')-(a.k==='mc')||b.p-a.p),add=new Set();
+  const can=(d,L)=>d===0||L.some((f,i)=>f.p<=d&&can(d-f.p,L.slice(i)));let L=F;
+  while(D>0){const f=L.find(f=>f.p<=D&&can(D-f.p,L))||L.find(f=>f.p<=D);if(!f)break;const q=draw(o,f.k,2,qs);if(!q){L=L.filter(x=>x!==f);continue}q.p=f.p;qs.push(q);D-=f.p;add.add(f.n)}
+  if(!D){short.length=0;note+=`這個範圍${Object.keys(usedM()).length?'還沒出過的':'的'}${miss.join('、')}不夠，不足的分數已經改用${[...add].join('、')}補滿。`}}
  sortQ(o.s,qs);recAdd(qs);return{qs,short,note}}
 function sortQ(s,qs){const ord=ZU.secs[s].map(x=>x[0]);qs.forEach((q,i)=>q._i=i);qs.sort((a,b)=>ord.indexOf(a.sec)-ord.indexOf(b.sec)||a.lv-b.lv||a._i-b._i)}
 const total=()=>P.qs.reduce((a,q)=>a+q.p*parts(q),0);
@@ -125,7 +142,8 @@ const tried=()=>{try{return sumN(Object.assign({},...Object.values(JSON.parse(lo
 const needIn=()=>!!(zq()&&!gUser()&&tried());
 const usedNow=()=>gUser()?gUser().used():usedAll(tier())[monthK()]||{},sumN=o=>Object.values(o).reduce((a,n)=>a+n,0);
 const leftN=()=>{const t=tier();if(gUser())return gUser().left();return QUOTA[t]?Math.max(0,QUOTA[t]-sumN(usedNow())):Infinity};
-const qKey=q=>{let h=0x811c9dc5;for(const c of q.id+'|'+q.seed)h=Math.imul(h^c.charCodeAt(0),0x01000193);return(h>>>0).toString(36)};
+/* 題庫題看內容，出程式的數學題看題目文字（數字不同才算不同題） */
+const qKey=q=>(ITEMS[q.id]||{}).ck||hs(q.id+'|'+keyOf(q));
 const newQs=()=>{const u=usedNow();return P.qs.filter(q=>!u[qKey(q)])},needN=()=>newQs().reduce((a,q)=>a+cntOf(q),0);
 /* 夠用就記下來並回傳 true；不夠就說明還差多少 */
 function charge(){const t=tier();if(!QUOTA[t])return true;const L=newQs(),n=needN(),left=leftN();if(!n)return true;
@@ -141,7 +159,7 @@ const gBox=()=>{const z=zq();if(!z)return'';if(z.user())return`<button type="but
 const gNote='登入只用來計算每月題數，換手機或電腦都會接著算。系統會留下你的 Google 名稱和 Email，不會公開。';
 const quotaBox=()=>{const t=tier();if(t==='none')return'';const a=acct();if(t==='tutor')return`<p class="quo"><span><b>${esc(a.name||'家教學生')}</b>，家教學生出題不限題數。</span></p>`;
  if(zq()){const L=needIn(),u=gUser();return`<div class="quo"><span>${u?`已用 Google 登入。免費使用，每個月可以出 ${QUOTA.free} 題，這個月還有 <b class="n">${leftN()}</b> 題。`:L?`免費用戶每個月可以出 ${QUOTA.free} 題，請先用 Google 登入。`:`第一份考卷不用登入，直接試試看。之後用 Google 登入，每個月免費出 ${QUOTA.free} 題。`}</span><span class="qb">${gBox()}<button type="button" class="btn s w" data-do="login">我有會員代號</button><a href="../#member">加入點心會員，每個月 ${QUOTA.member} 題</a></span>${u||INAPP?'':`<span class="hint">${gNote}</span>`}</div>`}
- const left=leftN(),all=QUOTA[t];return`<div class="quo"><span>${t==='member'?`<b>${esc(a.name||'點心會員')}</b>，點心會員每個月可以出 ${all} 題`:`免費使用，每個月可以出 ${all} 題`}，這個月還有 <b class="n">${left}</b> 題。</span>${t==='free'?`<span class="qb"><button type="button" class="btn s" data-do="login">我有代號，登入</button><a href="../#member">加入點心會員，每個月 ${QUOTA.member} 題</a></span>`:''}</div>`};
+ const left=leftN(),all=QUOTA[t];return`<div class="quo"><span>${t==='member'?`<b>${esc(a.name||'點心會員')}</b>，點心會員每個月可以出 ${all} 題`:`免費使用，每個月可以出 ${all} 題`}，這個月還有 <b class="n">${left}</b> 題。${t==='member'?'當月出過的題目不會再出現。':''}</span>${t==='free'?`<span class="qb"><button type="button" class="btn s" data-do="login">我有代號，登入</button><a href="../#member">加入點心會員，每個月 ${QUOTA.member} 題</a></span>`:''}</div>`};
 const quotaLine=()=>{if(!QUOTA[tier()])return'';const n=needN();if(needIn()&&n)return`<div class="quo"><span>${askIn?'登入後就能繼續，這份考卷會留著。':`這份考卷有 ${n} 題，下載、線上寫或派卷前，請先用 Google 登入。`}</span><span class="qb">${gBox()}<button type="button" class="btn s w" data-do="login">我有會員代號</button></span><span class="hint">${gNote}</span></div>`;if(zq()&&!gUser()&&n)return'<p class="hint" data-nofrac>第一份考卷不用登入，可以直接下載、線上寫或派卷。</p>';return`<p class="hint" data-nofrac>${n?`這份考卷會用掉 ${n} 題，這個月還有 ${leftN()} 題。按下載、線上寫或派卷時才會扣，在那之前換題都不扣。`:`這份考卷已經算過了，再下載不會重複扣。這個月還有 ${leftN()} 題。`}</p>`};
 
 /* ---------- 儲存、代碼 ---------- */
@@ -184,7 +202,7 @@ const steps=(q,n=1)=>(q.kind==='read'?q.subs.map((x,i)=>`${n+i}. ${x.why}`):q.st
 const chip=(k,v,on,t,off)=>`<button type="button" class="chip" data-${k}="${v}" aria-pressed="${!!on}"${off?' disabled':''}>${t}${off?'<small>準備中</small>':''}</button>`;
 function setView(){const D=ZU[S.s],U=unitsOf(S),ok=U.filter(u=>u[0]).map(u=>u[0]);if(!S.us)S.us=defU(S);const RG=rngOf(S);const cf=conf(),SC=ZU.secs[S.s],FX=!['em','jm'].includes(S.s);
  const has=(g,sem,v)=>Object.keys(D.units).some(k=>k.startsWith(g+(sem||''))&&(!v||k.endsWith(v)));
- const tot=SC.reduce((a,x,i)=>a+cf[i].n*cf[i].p*x[6],0),cnt=x=>S.us.length?pool(S,x).length:0;const sv=store();
+ const tot=SC.reduce((a,x,i)=>a+cf[i].n*cf[i].p*x[6],0),UM=usedM(),usedAny=Object.keys(UM).length>0,cnt=x=>S.us.length?fresh(S,x,UM).length:0;const sv=store();
  app.innerHTML=`<div class="col"><h1>組一份考卷</h1><p class="lead">選好範圍，先自動配一份，再把不喜歡的題目換掉。</p>${quotaBox()}
  <section class="card"><h2><i>1</i>考什麼</h2>
   <h3>科目</h3><div class="chips">${ZU.subs.map(([k,n])=>chip('s',k,S.s===k,n,ZU.soon.includes(k))).join('')}</div>
@@ -194,7 +212,7 @@ function setView(){const D=ZU[S.s],U=unitsOf(S),ok=U.filter(u=>u[0]).map(u=>u[0]
  </section>
  <section class="card"><h2><i>2</i>怎麼配題</h2>
   <h3>難度</h3><div class="chips">${[['easy','偏簡單'],['std','標準'],['hard','偏難']].map(([k,n])=>chip('mix',k,S.mix===k,n)).join('')}</div><p class="hint" data-nofrac>基礎 ${LVMIX[S.mix][0]*100}%、進階 ${LVMIX[S.mix][1]*100}%、挑戰 ${LVMIX[S.mix][2]*100}%</p>
-  <h3>題型、題數和配分</h3><div class="tbl"><div class="tr th"><span>題型</span><span>數量</span><span>每${FX?'題（格）':'題'}幾分</span><span>小計</span></div>${SC.map((x,i)=>`<div class="tr"><span>${x[1]}<small>${S.us.length?`${FX?"題庫 "+cnt(x[0])+" "+x[3]:cnt(x[0])+" 種題型"}`:''}</small></span>${step('n',i,cf[i].n,x[3],x[1]+'數量')}${step('p',i,cf[i].p,'分',x[1]+'配分')}<b>${cf[i].n*cf[i].p*x[6]}</b></div>`).join('')}<div class="tr tt"><span>總分</span><span></span><span></span><b class="${tot===100?'':'no'}">${tot}</b></div></div>
+  <h3>題型、題數和配分</h3><div class="tbl"><div class="tr th"><span>題型</span><span>數量</span><span>每${FX?'題（格）':'題'}幾分</span><span>小計</span></div>${SC.map((x,i)=>`<div class="tr"><span>${x[1]}<small>${S.us.length?`${FX?(usedAny?"沒出過的 ":"題庫 ")+cnt(x[0])+" "+x[3]:cnt(x[0])+" 種題型"}`:''}</small></span>${step('n',i,cf[i].n,x[3],x[1]+'數量')}${step('p',i,cf[i].p,'分',x[1]+'配分')}<b>${cf[i].n*cf[i].p*x[6]}</b></div>`).join('')}<div class="tr tt"><span>總分</span><span></span><span></span><b class="${tot===100?'':'no'}">${tot}</b></div></div>
   ${FX?'<p class="hint">填空每組 5 格，閱讀和探究題組每篇 4 題，配分是每格、每題的分數。</p>':''}${tot===100?'':`<p class="hint warn">現在總分是 ${tot} 分，不是 100 分。可以照樣出卷，之後再逐題改配分。<button type="button" class="tx" data-do="reset">恢復預設配分</button></p>`}
  </section>
  <div class="go"><button type="button" class="btn big" data-do="build">自動配一份考卷</button><p class="hint warn" role="status">${msg}</p></div>
@@ -312,7 +330,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
   if(d.del!=null){const a=store();a.splice(+d.del,1);put(a);return render()}
   if(d.do==='all'){const ok=unitsOf(S).filter(u=>u[0]).map(u=>u[0]);S.us=S.us.length===ok.length?[]:ok;return render()}
   if(d.do==='reset'){delete S.conf[ck()];return render()}
-  if(d.do==='build'){if(!S.us.length){msg=`請至少選一個${S.s==='ec'?'課次':'單元'}。`;return render()}const o={s:S.s,g:S.g,sem:S.sem,ver:S.ver,us:[...S.us],mix:S.mix},{qs,short,note}=build(o,conf());if(!qs.length){msg='請至少設定一種題型的數量。';return render()}P={o,qs,title:autoTitle(o),range:autoRange(o),mins:ZU.mins[o.s],paper:'A4',space:low(o)&&o.s==='em',vert:o.s==='ec',edit:true};view='paper';undo=null;showAns=false;msg=note+(short.length?`題庫題目不夠：${short.join('、')}。`:'');return render(1)}
+  if(d.do==='build'){if(!S.us.length){msg=`請至少選一個${S.s==='ec'?'課次':'單元'}。`;return render()}const o={s:S.s,g:S.g,sem:S.sem,ver:S.ver,us:[...S.us],mix:S.mix},{qs,short,note}=build(o,conf());if(!qs.length){msg=short.length?'這個範圍的題目，這個月都出過了。請多選幾課（單元），或換別的範圍。':'請至少設定一種題型的數量。';return render()}P={o,qs,title:autoTitle(o),range:autoRange(o),mins:ZU.mins[o.s],paper:'A4',space:low(o)&&o.s==='em',vert:o.s==='ec',edit:true};view='paper';undo=null;showAns=false;msg=note+(short.length?`${Object.keys(usedM()).length?'這個月還沒出過的題目不夠了':'這個範圍的題目不夠'}：${short.join('、')}。可以多選幾課（單元），或換別的範圍。`:'');return render(1)}
   if(d.do==='code'){let x;try{x=dec(document.getElementById('code').value)}catch(_){msg='這個代碼讀不出來，請確認有整段複製。';return render()}return void open(x,{paper:'A4',edit:false},'do','這個代碼讀不出來，請確認有整段複製。')}
   return}
  if(view==='paper'){const old=undo;undo=null;msg='';
@@ -332,7 +350,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
   if(d.do==='undo-do'){view=P.edit?'paper':'set';return render(1)}}});
 app.addEventListener('change',e=>{const t=e.target;if(view!=='paper')return;if(t.dataset.p!=null){P.qs[+t.dataset.p].p=Math.max(0,Math.min(50,Math.round(+t.value)||0));render()}else if(t.id==='mins'){P.mins=Math.max(5,Math.min(120,+t.value||40));keep()}});
 app.addEventListener('input',e=>{const t=e.target;if(view!=='paper')return;if(t.id==='title')P.title=t.value;else if(t.id==='range')P.range=t.value;else return;keep()});
-window.ZJ={rngOf,conf0,need,numbers,build,gen,ITEMS,pool,draw,layout,vpaint,judge,setP:p=>P=p,getP:()=>P,enc,dec,pack,unpack,ansText,secsOf};
+window.ZJ={qKey,MK:()=>monthK(),rngOf,conf0,need,numbers,build,gen,ITEMS,pool,draw,layout,vpaint,judge,setP:p=>P=p,getP:()=>P,enc,dec,pack,unpack,ansText,secsOf};
 if(window.ZQ)window.ZQ.init(()=>{if(view==='set'||view==='paper'){if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}}).then(()=>{if(zq()&&!gUser()&&!INAPP)window.ZQ.prep().then(()=>{if((view==='set'||view==='paper')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render()})});
 (async()=>{const m=/^#p=(.+)$/.exec(location.hash);let x=null;if(m)try{x=dec(m[1])}catch(e){msg='這個考卷連結讀不出來。'}
  if(x)return open(x,{paper:'A4',edit:false},'do','這個考卷連結讀不出來。');
