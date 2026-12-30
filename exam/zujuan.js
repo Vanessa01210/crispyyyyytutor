@@ -40,9 +40,9 @@ const akOf=x=>{const q=String(x[4]);if(x[2]==='zy')return q.length<16&&!/[。，
 const chOf=x=>x[2]==='zy'?((/「([\u4e00-\u9fff])」/.exec(x[4])||[])[1]||x[5]):x[2]==='gz'?String(x[5]).split('→')[1]:'';
 /* 同樣內容的題目（不同版本也算）只有一個內容碼，用來記這個月出過沒有 */
 const hs=t=>{let h=0x811c9dc5;for(const c of t)h=Math.imul(h^c.codePointAt(0),0x01000193);return(h>>>0).toString(36)};
-window.QBLOAD=(k,L)=>{const S={CH:'ec',SO:'es',SC:'en'}[k.slice(0,2)],V={K:'康軒',H:'翰林',N:'南一'}[k[4]];L.forEach(x=>ITEMS[x[0]]={id:x[0],s:S,g:'g'+k[2],sem:k[3].toLowerCase(),ver:V,u:x[1],t:x[2],lv:x[3],secs:[x[2]],fig:x[10],sg:sgOf(x),ck:hs([x[2],x[4],x[5],...[...(x[6]||[])].sort()].join('|')),...(S==='ec'?{ak:akOf(x),ch:chOf(x),sgs:akOf(x)==='s'?[x[5],...x[6]].map(String):0}:{}),f:()=>mk(x)})};
+window.QBLOAD=(k,L)=>{nQ++;const S={CH:'ec',SO:'es',SC:'en'}[k.slice(0,2)],V={K:'康軒',H:'翰林',N:'南一'}[k[4]];L.forEach(x=>ITEMS[x[0]]={id:x[0],s:S,g:'g'+k[2],sem:k[3].toLowerCase(),ver:V,u:x[1],t:x[2],lv:x[3],secs:[x[2]],fig:x[10],sg:sgOf(x),ck:hs([x[2],x[4],x[5],...[...(x[6]||[])].sort()].join('|')),...(S==='ec'?{ak:akOf(x),ch:chOf(x),sgs:akOf(x)==='s'?[x[5],...x[6]].map(String):0}:{}),f:()=>mk(x)})};
 /* 共用題：同一題可以給不同版本用，SH[科目年級學期版本][題目代碼]＝那個版本的單元 */
-const SH={};window.QBSHARE=(k,M)=>{const m=SH[k]={};Object.entries(M).forEach(([u,L])=>L.forEach(id=>m[id]=[u]))};
+const SH={};window.QBSHARE=(k,M)=>{nQ++;const m=SH[k]={};Object.entries(M).forEach(([u,L])=>L.forEach(id=>m[id]=[u]))};
 const keyO=o=>({ec:'CH',es:'SO',en:'SC'}[o.s]||'')+o.g[1]+o.sem.toUpperCase()+({康軒:'K',翰林:'H',南一:'N'}[o.ver]||'');
 const EM={},emOf=o=>{const k=o.g+o.sem+o.ver;if(!EM[k]){const m=EM[k]={};((ZU.em.order||{})[k]||[]).forEach(([c,n,src])=>(src||[c]).forEach(r=>{r=String(r);const kk=r.includes(':')?r:o.g[1]+o.sem+':'+r;(m[kk]=m[kk]||[]).push(String(c))}))}return EM[k]};
 /* 這一題在目前選的版本裡屬於哪個單元；沒有就是空的 */
@@ -87,7 +87,7 @@ const stdV=o=>(ZU.std[o.s]||{})[o.g]||'';
 /* 國語的閱讀、填空、句型和語文常識放在每半學期的「綜合練習」；只選幾課時也從同一半學期借來用 */
 const usX=o=>{if(o.s!=='ec')return o.us;const U=unitsOf(o).map(u=>u[0]).filter(Boolean),C=U.filter(u=>/-9$/.test(u)),nu=u=>parseInt(u),r=new Set(o.us);let a=0;for(const c of C){if(U.some(u=>!/-9$/.test(u)&&nu(u)>a&&nu(u)<=nu(c)&&o.us.includes(u)&&!(o.g==='g1'&&o.sem==='a'&&nu(u)<10)))r.add(c);a=nu(c)}if(C.length&&o.us.some(u=>nu(u)>a))r.add(C[C.length-1]);return[...r]};
 /* 國語的閱讀、填空、句型和語文常識，這個範圍用完了，再借同年級其他「綜合練習」的；bw 是借來的題目要往後排多少 */
-let pc={},pn=0;const BWS=['cl','rd','sh','mc'],nIt=()=>Object.keys(LOADED).length*1e5+qi+bi;
+let pc={},pn='',nQ=0;const BWS=['cl','rd','sh','mc'],nIt=()=>[nQ,qi,bi].join();
 function poolB(o,sec){if(pn!==nIt()){pc={};pn=nIt()}const k=[o.s,o.g,o.sem,o.ver,sec,...o.us].join();if(pc[k])return pc[k];
  const us=new Set(usX(o)),b=o.s==='ec'&&BWS.includes(sec),o2=b?oS(o):null,h1=o.g==='g1'&&o.sem==='a'&&!o.us.some(u=>parseInt(u)>9),L=[],bw=new Map();
  for(const x of Object.values(ITEMS)){if(x.s!==o.s||!secsOf(x).includes(sec))continue;const u=uIn(x,o);if(u.some(v=>us.has(v)))L.push(x);
@@ -252,7 +252,8 @@ function submit(){const say=document.getElementById('say'),b=blankCount();if(b&&
  document.getElementById('res').innerHTML=`<div class="card" data-nofrac><p class="score">${got}<small>分，滿分 ${max} 分</small></p>${hand?`<p class="hint c">另外 ${hand} 分是手寫題，請老師批改。</p>`:''}<div class="bars">${Object.entries(R).map(([k,v])=>`<div><span>${ZU.secs[P.o.s].find(x=>x[0]===k)[1]}</span><i><u style="width:${v[1]?v[0]/v[1]*100:0}%"></u></i><b>${v[0]} 分</b></div>`).join('')}</div><div class="bs c"><button type="button" class="btn s" data-do="copyres">複製成績給老師</button></div><p class="hint c" id="say2" role="status"></p></div>`;document.getElementById('res').scrollIntoView({behavior:'smooth',block:'center'})}
 
 /* ---------- 下載 PDF：A4 直式或 B4 雙欄 ---------- */
-const js=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+/* 同一個檔案同時要兩次時，都等到真的載入完才算好（以前第二次會直接當成好了，網路慢時會顯示題目不夠） */
+const JSP={},js=src=>JSP[src]=JSP[src]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();delete JSP[src];no()};document.head.appendChild(s)});
 /* 考卷編號：同一份考卷永遠一樣，換題以後會變 */
 const paperNo=()=>{let h=0x811c9dc5,k=0x1b873593;for(const c of JSON.stringify([P.o,P.qs.map(q=>[q.id,q.seed])])){h=Math.imul(h^c.charCodeAt(0),0x01000193);k=Math.imul(k^c.charCodeAt(0),0x5bd1e995)}const A='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<7;i++){s+=A[(i<4?h>>>(i*5):k>>>((i-4)*5))&31]}return s};
 function layout(kind){const vt=!!P.vert,b4=P.paper==='B4',key=kind==='a',root=document.getElementById('print');root.innerHTML='';const W=b4?1376:vt?1123:794,H=b4?971:vt?794:1123,pages=[],s=P.o.s,SC=ZU.secs[s],NO=numbers(),code=paperNo(),D=new Date(),pw=vt?(b4?18:13.5):b4?31:15.5;
