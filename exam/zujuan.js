@@ -21,7 +21,7 @@ const RW=(id,f)=>f&&(()=>window.RWQ(id,f()));
 function reg(){const QB=window.QB||[],BANK=window.BANK||[];
  /* 已停用題目的編號起點（bc0.js），讓其他題目的代碼不變 */
  if(window.BC0){Object.entries(window.BC0).forEach(([k,n])=>bc[k]=(bc[k]||0)+n);window.BC0=null}
- for(;qi<QB.length;qi++){const x=QB[qi],k=`JM-7A-K-${x.u.replace('-','')}-${TT[x.t]}`;jc[k]=(jc[k]||0)+1;const id=`${k}-${p3(jc[k])}`;if(!OFF.has(id))ITEMS[id]={...x,id,secs:[x.t],f:RW(id,x.f)}}
+ for(;qi<QB.length;qi++){const x=QB[qi],k=`JM-7${x.sem.toUpperCase()}-K-${x.u.replace('-','')}-${TT[x.t]}`;jc[k]=(jc[k]||0)+1;const id=`${k}-${p3(jc[k])}`;if(!OFF.has(id))ITEMS[id]={...x,id,secs:[x.t],f:RW(id,x.f)}}
  for(;bi<BANK.length;bi++){const b=BANK[bi],k=`MA-${b.g[1]}${b.sem.toUpperCase()}-0-${String(b.hu).padStart(2,'0')}-${TT[b.type]}${b.nb?'N':b.fixed?'H':''}`;bc[k]=(bc[k]||0)+1;const id=`${k}-${p3(bc[k])}`;if(!OFF.has(id))ITEMS[id]={id,s:'em',g:b.g,sem:b.sem,u:String(b.hu),lv:b.lv||1,fixed:b.fixed,sc:b.sc,part:b.part,f:b.fixed?b.f:RW(id,b.f),raw:b}}}
 /* 試算表匯入的固定題目 */
 const tx=t=>esc(t).replace(/\n/g,'<br>');
@@ -46,7 +46,7 @@ const SH={};window.QBSHARE=(k,M)=>{nQ++;const m=SH[k]={};Object.entries(M).forEa
 const keyO=o=>({ec:'CH',es:'SO',en:'SC'}[o.s]||'')+o.g[1]+o.sem.toUpperCase()+({康軒:'K',翰林:'H',南一:'N'}[o.ver]||'');
 const EM={},emOf=o=>{const k=o.g+o.sem+o.ver;if(!EM[k]){const m=EM[k]={};((ZU.em.order||{})[k]||[]).forEach(([c,n,src])=>(src||[c]).forEach(r=>{r=String(r);const kk=r.includes(':')?r:o.g[1]+o.sem+':'+r;(m[kk]=m[kk]||[]).push(String(c))}))}return EM[k]};
 /* 這一題在目前選的版本裡屬於哪個單元；沒有就是空的 */
-const uIn=(x,o)=>x.s!==o.s?[]:x.s==='em'?['',...((ZU.em.part||{})[x.id]||x.part||'')].flatMap(p=>emOf(o)[x.g[1]+x.sem+':'+x.u+p]||[]):x.g===o.g&&x.sem===o.sem&&x.ver===o.ver?[x.u]:(SH[keyO(o)]||{})[x.id]||[];
+const uIn=(x,o)=>x.s!==o.s?[]:x.s==='jm'?(x.g===o.g&&x.sem===o.sem?[x.u]:[]):x.s==='em'?['',...((ZU.em.part||{})[x.id]||x.part||'')].flatMap(p=>emOf(o)[x.g[1]+x.sem+':'+x.u+p]||[]):x.g===o.g&&x.sem===o.sem&&x.ver===o.ver?[x.u]:(SH[keyO(o)]||{})[x.id]||[];
 /* 選到哪一科才載入哪一科的題庫 */
 const VER=document.documentElement.dataset.v?'?v='+document.documentElement.dataset.v:'';const LOADED={};const low=o=>o.g==='g1'||o.g==='g2';
 const oS=o=>({...o,sem:o.sem==='a'?'b':'a'});
@@ -79,9 +79,11 @@ const ck=()=>S.s+(S.s==='ec'&&S.g==='g1'?'1':''),conf0=k=>k==='ec1'?ZU.ec1.map((
 const conf=()=>S.conf[ck()]||(S.conf[ck()]=conf0(ck()));
 const unitsOf=o=>{const D=ZU[o.s];if(!D)return[];const L=D.units[o.g+o.sem+(D.vers?o.ver:'')]||[];return o.s==='em'?(D.order[o.g+o.sem+o.ver]||[]).map(([u,n],i)=>[String(u),`${i+1}. ${n}`]):L};
 /* 段考範圍：單元（課次）分成前後兩半；一年級上學期的國語是注音首冊和國字課文。只有一種範圍時不顯示 */
-const rngOf=o=>{const L=unitsOf(o).filter(u=>u[0]).map(u=>u[0]),nu=u=>parseInt(u),mx=Math.max(0,...L.map(nu)),h=o.s==='ec'&&o.g==='g1'&&o.sem==='a'?9:Math.ceil(mx/2),A=o.s==='jm'?L:L.filter((u,i)=>o.s==='em'?i<Math.ceil(L.length/2):nu(u)<=h),B=L.filter(u=>!A.includes(u));return A.length&&B.length?[['第一次段考',A],['第二次段考',B]]:[]};
+/* 國中一學期考三次：上學期各一章，下學期依課程計畫的評量週 */
+const JR={a:[/^1/,/^2/,/^3/],b:[/^1|2-1/,/2-2|^3/,/^[456]/]};
+const rngOf=o=>{if(o.s==='jm'){const L=unitsOf(o).map(u=>u[0]).filter(Boolean);return L.length?JR[o.sem].map((r,i)=>['第'+'一二三'[i]+'次段考',L.filter(u=>r.test(u))]):[]}const L=unitsOf(o).filter(u=>u[0]).map(u=>u[0]),nu=u=>parseInt(u),mx=Math.max(0,...L.map(nu)),h=o.s==='ec'&&o.g==='g1'&&o.sem==='a'?9:Math.ceil(mx/2),A=L.filter((u,i)=>o.s==='em'?i<Math.ceil(L.length/2):nu(u)<=h),B=L.filter(u=>!A.includes(u));return A.length&&B.length?[['第一次段考',A],['第二次段考',B]]:[]};
 /* 預設帶入最近的段考：上學期 11 月起、下學期 5 月起是第二次 */
-const defU=o=>{const R=rngOf(o),m=new Date().getMonth()+1;if(!R.length)return unitsOf(o).filter(u=>u[0]).map(u=>u[0]);return[...R[(o.sem==='a'?[11,12,1]:[5,6,7]).includes(m)?1:0][1]]};
+const defU=o=>{const R=rngOf(o),m=new Date().getMonth()+1;if(!R.length)return unitsOf(o).filter(u=>u[0]).map(u=>u[0]);if(R.length===3)return[...R[(o.sem==='a'?{11:1,12:2,1:2,2:2}:{4:1,5:1,6:2,7:2,8:2})[m]||0][1]];return[...R[(o.sem==='a'?[11,12,1]:[5,6,7]).includes(m)?1:0][1]]};
 const same=(a,b)=>a.length===b.length&&b.every(x=>a.includes(x));
 const stdV=o=>(ZU.std[o.s]||{})[o.g]||'';
 /* 國語的閱讀、填空、句型和語文常識放在每半學期的「綜合練習」；只選幾課時也從同一半學期借來用 */
@@ -174,14 +176,14 @@ const blankN=q=>(String(q.q).match(/＿＿/g)||[]).length;
 const inl=q=>q.kind==='num'&&blankN(q)===q.fields.length;
 const mark=(s,i)=>`(${(s==='jm'?'ABCD':'1234')[i]})`;
 /* 選項排成幾欄：w 是一行放得下幾個字；分數上下排，寬度只算一半 */
-const olen=x=>String(x).replace(VS,'').replace(/<span class="fs">[\s\S]*?<\/span>/g,'00').replace(/<[^>]+>/g,'').replace(/[\x20-\x7e]{2}/g,'字').length;
-const optCls=(o,w=34)=>{if(low(P.o))w/=1.5;const n=Math.max(...o.map(olen))+2.9;return n*4<=w?'c4':n*2<=w?'c2':'c1'};
+const olen=x=>String(x).replace(VS,'').replace(/<span class="sys">[\s\S]*?<i>([\s\S]*?)<\/i><i>([\s\S]*?)<\/i><\/span><\/span>/g,(m,a,b)=>'字'+(a.length>b.length?a:b)).replace(/<span class="fs">[\s\S]*?<\/span>/g,'00').replace(/<[^>]+>/g,'').replace(/[\x20-\x7e]{2}/g,'字').length;
+const optCls=(o,w=34)=>{if(o.some(x=>/<table/.test(x)))return'c1';if(o.some(x=>/<svg/.test(x)))return'c2';if(low(P.o))w/=1.5;const n=Math.max(...o.map(olen))+2.9;return n*4<=w?'c4':n*2<=w?'c2':'c1'};
 const fmt=x=>{const v=+(+x).toFixed(10);return v<0?'－'+Math.abs(v):String(v)};
 const fl=f=>f.l==='答案'?'':f.l;
 const fracT=q=>{const A=q.ans,t=A.w*A.d+A.n,F=window.MU.F;if(q.form==='improper'||/化成假分數|用假分數/.test(q.q))return F(t,A.d);const w=Math.floor(t/A.d),r=t%A.d;return r?F(r,A.d,w):String(w)};
 const ansText=(q,s,n=1)=>q.kind==='mc'?(q._tf||q.sec==='tf'?q.opts[q.a]:`${mark(s,q.a)} ${q.opts[q.a]}`):q.kind==='frac'?fracT(q)
  :q.kind==='text'?q.fields.map(f=>(f.l?f.l+'：':'')+f.acc[0]).join('　'):q.kind==='cloze'?q.ans.map((a,i)=>`(${i+1}) ${'ABCDEFGH'[a]}　${q.words[a]}`).join('　'):q.kind==='read'?q.subs.map((x,i)=>`${n+i}. ${mark(s,x.a)}`).join('　'):q.kind==='hand'?`參考答案：${q.ref}`
- :q.fields.map(f=>`${fl(f)}${fl(f)&&!/＝$/.test(f.l)?' ':''}${fmt(f.ans)}${f.u||''}`).join('、');
+ :q.fields.map(f=>`${fl(f)}${fl(f)&&!/＝$/.test(f.l)?' ':''}${f.h||fmt(f.ans)}${f.u||''}`).join('、');
 /* mode：edit 編輯畫面、print 列印、do 線上寫 */
 function body(q,s,mode,k,n=1){const doing=mode==='do',pw=mode==='print'?(P.paper==='B4'?31:15.5):34;
  const box=(i,w)=>doing?`<input class="bx" id="f${k}-${i}" data-f="${i}" aria-label="第 ${i+1} 格" autocomplete="off" style="width:${w||6}em">`:`<span class="ln" style="min-width:${w||6}em"></span>`;
@@ -195,7 +197,8 @@ function body(q,s,mode,k,n=1){const doing=mode==='do',pw=mode==='print'?(P.paper
  const an=q.kind==='frac'?(doing?`<span class="fr-in">${['整數','分子','分母'].map((n,i)=>`<label>${n}${box(i,3)}</label>`).join('')}</span>`:'<span class="ln" style="min-width:7em"></span>'):q.fields.map((f,i)=>`<label class="nw">${fl(f)}${box(i,5)}${f.u||''}</label>`).join('　');
  const work=mode==='print'&&P.space&&(q.sec==='calc'||q.sec==='app')?`<div class="wk" style="height:${q.sec==='calc'?88:nb(q)>2?120:84}px"></div>`:'';
  if(mode==='print'&&!P.space&&(q.sec==='calc'||q.sec==='app'))return`<div class="qq">${q.q}</div>`;
- return`<div class="qq">${q.q}</div>${work}<div class="an">${doing?'':'答：'}${an}</div>`}
+ const tip=doing&&q.fields?q.fields.some(f=>f.acc)?'<p class="hint" data-nofrac>寫成 x&gt;3 這種形式，大於等於可以寫 &gt;=，小於等於可以寫 &lt;=。分數寫成 3/4。</p>':q.fields.some(f=>f.fr)?'<p class="hint" data-nofrac>分數寫成 3/4，負的寫成 -3/4，要約到最簡。</p>':'':'';
+ return`<div class="qq">${q.q}</div>${work}<div class="an">${doing?'':'答：'}${an}</div>${tip}`}
 const steps=(q,n=1)=>(q.kind==='read'?q.subs.map((x,i)=>`${n+i}. ${x.why}`):q.steps||[]).filter(Boolean);
 
 /* ---------- 畫面一：設定 ---------- */
@@ -234,6 +237,9 @@ const norm=t=>String(t).trim().replace(/[\s　]/g,'').replace(/[−－–—]/g,
 function doView(){const SC=ZU.secs[P.o.s];const NO=numbers();let si=0,k=0;app.innerHTML=`<div class="col do"><button type="button" class="tx" data-do="undo-do">${P.edit?'← 回到編輯':'← 回到首頁'}</button><div class="sheet${low(P.o)?' k12':''}"><h1 class="c">${esc(P.title)}</h1><p class="hint c" data-nofrac>${esc(P.range)}　作答時間 ${P.mins} 分鐘　滿分 ${total()} 分</p>
  ${SC.map(x=>{const L=P.qs.map((q,i)=>[q,i]).filter(([q])=>q.sec===x[0]);if(!L.length)return'';return`<section class="sec"><h2>${CN[si++]}、${x[1]}<small>${x[2]}</small></h2>${L.map(([q,i],n)=>`<article class="q" data-i="${i}"><div class="tl"><span class="no">${noText(q,NO[i])}</span><span class="pt" data-nofrac>${parts(q)>1?`每格 ${q.p} 分`:`${q.p} 分`}</span></div><div class="bd">${body(q,P.o.s,'do',k++,NO[i])}</div><div class="rs"></div></article>`).join('')}</section>`}).join('')}
  <div class="go"><button type="button" class="btn big" data-do="submit">交卷</button><p class="hint warn" id="say" role="status"></p></div><div id="res"></div></div></div>`}
+/* 國中數學的答案：不等式（x>3 或 3<x 都可以）、分數（3/4、-3/4、1 1/4，要約到最簡） */
+const nrm2=t=>norm(t).replace(/＞/g,'>').replace(/＜/g,'<').replace(/≧|≥|>=/g,'≥').replace(/≦|≤|<=/g,'≤').replace(/／/g,'/').toLowerCase().replace(/ｘ/g,'x');
+const frIn=x=>{const s=String(x).trim().replace(/／/g,'/').replace(/[−－–—]/g,'-').replace(/又/,' ');const m=/^(-?)\s*(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(s);if(!m)return norm(x);const n=+m[3],d=+m[4];if(!d||window.MU.gcd(n,d)!==1)return'x';return String((m[1]?-1:1)*((+m[2]||0)+n/d))};
 function judge(q,el){const v=[...el.querySelectorAll('[data-f]')].map(x=>x.value);
  if(q.kind==='hand')return null;
  if(q.kind==='mc'){const b=el.querySelector('[data-op][aria-pressed=true]');return[!!b&&+b.dataset.op===q.a]}
@@ -241,7 +247,7 @@ function judge(q,el){const v=[...el.querySelectorAll('[data-f]')].map(x=>x.value
  if(q.kind==='read')return q.subs.map((x,i)=>{const b=el.querySelector(`[data-sub="${i}"][aria-pressed=true]`);return!!b&&+b.dataset.op===x.a});
  if(q.kind==='text')return[q.fields.every((f,i)=>f.acc.map(norm).includes(norm(v[i])))];
  if(q.kind==='frac'){const[w,n,d]=v.map(x=>parseInt(norm(x)||'0',10)),A=q.ans,imp=q.form==='improper'||/化成假分數|用假分數/.test(q.q);if(!d&&!n)return[A.w*A.d+A.n===w*A.d&&!!norm(v[0])];return[d>0&&(w*d+n)*A.d===(A.w*A.d+A.n)*d&&!(q.form==='mixed'&&(n>=d||!w))&&!(imp&&w)&&(q.nosimp||window.MU.gcd(n,d)===1||!n)]}
- return[q.fields.every((f,i)=>{const t=norm(v[i]);return t!==''&&!isNaN(+t)&&Math.abs(+t-f.ans)<1e-6*Math.max(1,Math.abs(f.ans))})]}
+ return[q.fields.every((f,i)=>{if(f.acc)return f.acc.map(nrm2).includes(nrm2(v[i]));const t=frIn(v[i]);return t!==''&&!isNaN(+t)&&Math.abs(+t-f.ans)<1e-6*Math.max(1,Math.abs(f.ans))})]}
 const blankCount=()=>[...app.querySelectorAll('.q')].filter(el=>{const q=P.qs[+el.dataset.i];if(q.kind==='hand')return false;if(q.kind==='mc')return!el.querySelector('[aria-pressed=true]');if(q.kind==='read')return el.querySelectorAll('[aria-pressed=true]').length<q.subs.length;const f=[...el.querySelectorAll('[data-f]')];return q.kind==='frac'?f.every(x=>!x.value.trim()):f.some(x=>!x.value.trim())}).length;
 function submit(){const say=document.getElementById('say'),b=blankCount();if(b&&!work.warn){work.warn=true;say.textContent=`還有 ${b} 題沒寫完。確定要交卷，就再按一次「交卷」。`;return}
  const NO=numbers(),R={};let got=0,max=0,hand=0,wrong=[];app.querySelectorAll('.q').forEach(el=>{const q=P.qs[+el.dataset.i],r=judge(q,el),box=el.querySelector('.rs'),no=el.querySelector('.no').textContent;el.querySelectorAll('input,select,.op button').forEach(x=>x.disabled=true);

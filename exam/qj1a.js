@@ -146,4 +146,5 @@ J(u,'app',1,()=>{const [t,un,d,n]=pick([['某種病毒的直徑大約是','公�
 J(u,'app',2,()=>{const m=pick([20,30]),h=R(2,3),c=R(2,9)*10,k=h*60/m;return F(`某種細菌每 ${m} 分鐘分裂一次，1 個變成 2 個。培養皿裡原本有 ${c} 個細菌，${h} 小時後有幾個？`,[['',c*2**k,'個']],[`${h} 小時是 ${h*60} 分鐘，共分裂 ${k} 次。`,`${c}×${pw(2,k)}＝${c}×${2**k}＝${c*2**k}`])});
 J(u,'app',2,()=>{const a=pick([2,4,5]),m=pick([3,4]),p=R(2,4);const tot=a*p*10**m;const s=String(a*p),n=m+s.length-1;const d=s.replace(/0+$/,'');return F(`每人每天節省 ${a} 公升的水，一個有 ${p}×${pw(10,m)} 人的小鎮，每天一共節省多少公升的水？用科學記號 a×10<sup>n</sup> 表示，a、n 各是多少？`,[['a＝',+coef(d)],['n＝',n]],[`${a}×${p}×${pw(10,m)}＝${tot}`,`寫成科學記號是 ${sci(coef(d),n)}。`])});
 J(u,'app',3,()=>{const t=pick([200,400,500,600,800]);const d=3*t*1e5;const s=String(d).replace(/0+$/,'');const n=String(d).length-1;return F(`光每秒大約前進 3×${pw(10,5)} 公里。某顆行星和太陽的距離大約是 ${sci(coef(s),n)} 公里，光從太陽照到這顆行星大約需要幾秒？`,[['',t,'秒']],[`${sci(coef(s),n)}＝${d.toLocaleString('en-US')}，3×${pw(10,5)}＝300,000`,`${d.toLocaleString('en-US')}÷300,000＝${t}`])});
+window.JH={Q,R,pick,sg,shuf,fx,S,N,P,pw,W,wide,MC,SV,TB,NL,cnt};
 })();
