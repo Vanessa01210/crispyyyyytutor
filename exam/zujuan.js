@@ -12,8 +12,10 @@ function seeded(seed,f){const o=Math.random;let a=seed>>>0;Math.random=()=>{a=(a
 const plain=q=>String(q.q).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table[\s\S]*?<\/table>/g,'表').replace(/<[^>]+>/g,'');
 const cjk=q=>(plain(q).match(/[\u4e00-\u9fff]/g)||[]).length,hasFig=q=>/<svg|<table|<img/.test(q.q);
 const isCalc=q=>{if(/^看圖列式/.test(q.q))return true;const t=plain(q).replace(/^[^：:]{0,40}[：:]/,'').replace(/（[^）]{0,12}）$/,'');return!hasFig(q)&&(t.match(/[\u4e00-\u9fff]/g)||[]).length<=3&&/[×÷＋−+\-]/.test(t)};
+/* 時間的算式（3 小時 20 分鐘 × 4）算計算題，不放進填充題；舊考卷存過的填充題照樣打得開 */
+const isTm=q=>{const t=plain(q).replace(/週|日|小時|分鐘|分|秒/g,'');return!hasFig(q)&&/\d\s*(小時|分鐘|分|秒|日)/.test(plain(q))&&!/[\u4e00-\u9fff]/.test(t)&&/[×÷]/.test(t)};
 const nb=q=>q.fields?q.fields.length:1;
-const FIT={mc:q=>q.kind==='mc'&&!q._tf,fill:q=>q.kind!=='mc'&&nb(q)<=2&&cjk(q)<60&&!isCalc(q),calc:q=>q.kind!=='mc'&&nb(q)<=2&&isCalc(q),app:q=>q.kind!=='mc'&&!isCalc(q)&&(cjk(q)>=18||hasFig(q)),tf:q=>!!q._tf};
+const FIT={mc:q=>q.kind==='mc'&&!q._tf,fill:q=>q.kind!=='mc'&&nb(q)<=2&&cjk(q)<60&&!isCalc(q),calc:q=>q.kind!=='mc'&&nb(q)<=2&&(isCalc(q)||isTm(q)),app:q=>q.kind!=='mc'&&!isCalc(q)&&(cjk(q)>=18||hasFig(q)),tf:q=>!!q._tf};
 /* 國小數學沿用數學教室的題庫，轉成同一種格式；一種題型可以放進哪些大題，出一次看看就知道 */
 const ITEMS={};let qi=0,bi=0;const bc={},jc={},OFF=new Set(window.QBOFF||[]),TT={mc:'MC',app:'AP',sy:'SY',tf:'TF',fill:'FI',calc:'CA'},p3=n=>String(n).padStart(3,'0');
 /* 代碼規則和題庫試算表一樣，兩邊可以互相對照 */
@@ -53,7 +55,7 @@ const oS=o=>({...o,sem:o.sem==='a'?'b':'a'});
 const filesOf=o=>{const F=ZU.files[o.s],one=q=>(F&&F[q.g+q.sem+q.ver])||[],L=Array.isArray(F)?F:o.s==='ec'?[...new Set([...one(o),...one(oS(o))])]:one(o);return low(o)?['zy-1',...L]:o.s==='ec'&&o.g==='g3'?['zy-3',...L]:L};
 const ready=o=>filesOf(o).every(f=>LOADED[f]);
 async function need(o){for(const f of filesOf(o))if(!LOADED[f]){await js(f+'.js'+VER);LOADED[f]=1}reg()}
-function secsOf(it){if(it.secs)return it.secs;if(it.raw.type==='tf')return it.secs=['tf'];const q=seeded(7,it.f)||seeded(99,it.f);if(!q)return it.secs=[];if(it.sc)return it.secs=['app'];return it.secs=['mc','fill','calc','app'].filter(s=>FIT[s](q))}
+function secsOf(it){if(it.secs)return it.secs;if(it.raw.type==='tf')return it.secs=['tf'];const q=seeded(7,it.f)||seeded(99,it.f);if(!q)return it.secs=[];if(it.sc)return it.secs=['app'];return it.secs=['mc','fill','calc','app'].filter(s=>FIT[s](q)&&!(s!=='calc'&&isTm(q)))}
 /* 注音：一、二年級全部標，三年級國語只標破音字。考讀音的題目，「」裡的字和選項不標，才不會洩漏答案 */
 const VS=/[\u{E01E0}-\u{E01EF}]/gu;
 function zyq(q,it){const full=low(it),M=full?window.ZY1:it.s==='ec'&&it.g==='g3'?window.ZY3:null;if(!M)return q;
